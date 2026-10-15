@@ -1,0 +1,14 @@
+# Office temporary files
+~$*.doc*
+~$*.ppt*
+~$*.xls*
+
+# Windows / OS files
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+.DS_Store
+
+# Logs and temp files
+*.tmp
+*.bak
