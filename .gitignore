@@ -12,3 +12,11 @@ ehthumbs.db
 # Logs and temp files
 *.tmp
 *.bak
+
+
+# Node.js / Vite
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.log

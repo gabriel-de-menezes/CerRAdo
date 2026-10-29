@@ -1,0 +1,52 @@
+[
+  {
+    "asset": "Lobo-guará (Ilustração)",
+    "origem": "Wikimedia Commons",
+    "autor": "Jonathan Wilkins",
+    "licenca": "CC BY-SA 3.0",
+    "link": "https://commons.wikimedia.org/wiki/File:Lobo_Guar%C3%A1_andando.jpg"
+  },
+  {
+    "asset": "Tamanduá-bandeira (Ilustração)",
+    "origem": "Wikimedia Commons",
+    "autor": "Malene Thyssen",
+    "licenca": "CC BY-SA 3.0",
+    "link": "https://commons.wikimedia.org/wiki/File:Myresluger2.jpg"
+  },
+  {
+    "asset": "Seriema (Ilustração)",
+    "origem": "Wikimedia Commons",
+    "autor": "Giles Laurent",
+    "licenca": "CC BY-SA 4.0",
+    "link": "https://commons.wikimedia.org/wiki/File:174_Red-legged_seriema_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg"
+  },
+  {
+    "asset": "Onça-pintada (Ilustração)",
+    "origem": "Wikimedia Commons",
+    "autor": "USFWS",
+    "licenca": "Domínio público",
+    "link": "https://commons.wikimedia.org/wiki/File:Standing_jaguar.jpg"
+  },
+  {
+    "asset": "Sucuri (Ilustração)",
+    "origem": "Wikimedia Commons",
+    "autor": "MKAMPIS",
+    "licenca": "CC BY-SA 4.0",
+    "link": "https://commons.wikimedia.org/wiki/File:Sucuri_verde.jpg"
+  },
+  {
+    "asset": "MindAR",
+    "origem": "npm / GitHub",
+    "autor": "HiuKim Yau",
+    "licenca": "MIT",
+    "link": "https://github.com/hiukim/mind-ar-js"
+  },
+  {
+    "asset": "Three.js",
+    "origem": "npm / GitHub",
+    "autor": "Ricardo Cabello (Mr.doob)",
+    "licenca": "MIT",
+    "link": "https://github.com/mrdoob/three.js"
+  }
+]
+

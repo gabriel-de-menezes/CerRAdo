@@ -1,0 +1,137 @@
+[
+  {
+    "id": "lobo-guara",
+    "targetIndex": 0,
+    "nomeComum": "Lobo-guará",
+    "nomeCientifico": "Chrysocyon brachyurus",
+    "statusConservacao": "Vulnerável (ICMBio)",
+    "statusRevisao": "confirmado",
+    "fonteRevisao": "ICMBio / IUCN",
+    "dieta": "Onívoro (frutos do cerrado como lobeira, e pequenos animais)",
+    "habitat": "Campos abertos e savanas do Cerrado",
+    "tituloCuriosidade": "O maior canídeo da América do Sul.",
+    "curiosidades": [
+      "Maior canídeo da América do Sul, com pernas longas adaptadas à vegetação alta.",
+      "A fruta-do-lobo (lobeira) compõe até metade de sua dieta e ajuda no combate a parasitas.",
+      "Costuma ser solitário e usa urina com odor característico para demarcar seu território."
+    ],
+    "hotspot": {
+      "label": "Audição & Percepção",
+      "info": "As orelhas grandes e eretas do lobo-guará giram independentemente para detectar roedores e presas na vegetação densa do Cerrado."
+    },
+    "carta": "/cards/card-lobo-guara.png",
+    "modelo": "/models/lobo-guara.glb",
+    "audio": {
+      "narracao": "/audio/narracao/lobo-guara.mp3",
+      "som": "/audio/sfx/lobo-guara.mp3"
+    }
+  },
+  {
+    "id": "tamandua-bandeira",
+    "targetIndex": 1,
+    "nomeComum": "Tamanduá-bandeira",
+    "nomeCientifico": "Myrmecophaga tridactyla",
+    "statusConservacao": "Vulnerável (ICMBio / IUCN)",
+    "statusRevisao": "confirmado",
+    "fonteRevisao": "ICMBio / IUCN",
+    "dieta": "Insetívoro (formigas e cupins)",
+    "habitat": "Campos, savanas e matas de galeria",
+    "tituloCuriosidade": "Consome até 30 mil insetos por dia.",
+    "curiosidades": [
+      "Pode consumir até 30 mil formigas e cupins em um único dia.",
+      "Não possui dentes e sua língua pode medir até 60 centímetros.",
+      "A cauda volumosa em forma de bandeira serve como cobertor térmico."
+    ],
+    "hotspot": {
+      "label": "Garras Poderosas",
+      "info": "Garras frontais extremamente afiadas e fortes, capazes de romper cupinzeiros duros como concreto e afastar predadores."
+    },
+    "carta": "/cards/card-tamandua-bandeira.png",
+    "modelo": "/models/tamandua-bandeira.glb",
+    "audio": {
+      "narracao": "/audio/narracao/tamandua-bandeira.mp3",
+      "som": "/audio/sfx/tamandua-bandeira.mp3"
+    }
+  },
+  {
+    "id": "seriema",
+    "targetIndex": 2,
+    "nomeComum": "Seriema",
+    "nomeCientifico": "Cariama cristata",
+    "statusConservacao": "Pouco Preocupante (IUCN)",
+    "statusRevisao": "confirmado",
+    "fonteRevisao": "IUCN / WikiAves",
+    "dieta": "Onívora (insetos, répteis, roedores e sementes)",
+    "habitat": "Pastagens, campos sujos e bordas de mata",
+    "tituloCuriosidade": "Veloz corredora de até 50 km/h.",
+    "curiosidades": [
+      "Prefere correr a voar, atingindo velocidades de até 50 km/h.",
+      "Seu canto potente pode ser ouvido a mais de um quilômetro de distância.",
+      "Parente viva mais próxima das extintas 'aves do terror' pré-históricas."
+    ],
+    "hotspot": {
+      "label": "Penacho & Crista",
+      "info": "A crista de penas na fronte é única entre as aves brasileiras e serve para comunicação visual e territorialidade."
+    },
+    "carta": "/cards/card-seriema.png",
+    "modelo": "/models/seriema.glb",
+    "audio": {
+      "narracao": "/audio/narracao/seriema.mp3",
+      "som": "/audio/sfx/seriema.mp3"
+    }
+  },
+  {
+    "id": "onca-pintada",
+    "targetIndex": 3,
+    "nomeComum": "Onça-pintada",
+    "nomeCientifico": "Panthera onca",
+    "statusConservacao": "Vulnerável no Brasil (ICMBio)",
+    "statusRevisao": "confirmado",
+    "fonteRevisao": "ICMBio / WWF-Brasil",
+    "dieta": "Carnívora estrita (capivaras, veados, tatus, jacarés)",
+    "habitat": "Florestas e matas ciliares no bioma Cerrado",
+    "tituloCuriosidade": "A mordida mais forte das Américas.",
+    "curiosidades": [
+      "Maior felino das Américas e o terceiro maior do mundo.",
+      "Possui a mordida proporcionalmente mais forte entre todos os grandes felinos.",
+      "Cada indivíduo tem padrão único de rosetas, como uma impressão digital."
+    ],
+    "hotspot": {
+      "label": "Padrão de Rosetas",
+      "info": "Cada onça possui um padrão de manchas totalmente exclusivo, permitindo identificar e monitorar cada indivíduo na natureza."
+    },
+    "carta": "/cards/card-onca-pintada.png",
+    "modelo": "/models/onca-pintada.glb",
+    "audio": {
+      "narracao": "/audio/narracao/onca-pintada.mp3",
+      "som": "/audio/sfx/onca-pintada.mp3"
+    }
+  },
+  {
+    "id": "sucuri",
+    "targetIndex": 4,
+    "nomeComum": "Sucuri-verde",
+    "nomeCientifico": "Eunectes murinus",
+    "statusConservacao": "Pouco Preocupante (IUCN)",
+    "statusRevisao": "confirmado",
+    "fonteRevisao": "IUCN / Instituto Butantan",
+    "dieta": "Carnívora (aves aquáticas, peixes, mamíferos de médio porte)",
+    "habitat": "Rios, lagoas e áreas alagadas do Cerrado",
+    "tituloCuriosidade": "Gigante das águas do Cerrado.",
+    "curiosidades": [
+      "Uma das maiores serpentes do planeta em peso e circunferência.",
+      "Não é venenosa; caça por constrição impedindo o fluxo sanguíneo da presa.",
+      "Passa grande parte do tempo na água com apenas narinas e olhos para fora."
+    ],
+    "hotspot": {
+      "label": "Visão & Narinas no Topo",
+      "info": "Olhos e narinas no topo do crânio permitem que a sucuri fique quase toda submersa e imperceptível à espreita de presas."
+    },
+    "carta": "/cards/card-sucuri.png",
+    "modelo": "/models/sucuri.glb",
+    "audio": {
+      "narracao": "/audio/narracao/sucuri.mp3",
+      "som": "/audio/sfx/sucuri.mp3"
+    }
+  }
+]

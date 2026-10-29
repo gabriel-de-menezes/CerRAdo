@@ -20,3 +20,6 @@ Projeto de Realidade Aumentada focado na fauna do bioma Cerrado, desenvolvido no
   - `apresentacao/CerRAdo_apresentacao.pptx`: Slides da apresentação do projeto.
   - `apresentacao/CerRAdo_apresentacao.pdf`: Versão em PDF da apresentação.
   - `apresentacao/creditos_imagens.md`: Atribuição e fontes das imagens utilizadas.
+
+- **Aplicação WebAR:**
+  - `cerrado-ra/`: Aplicação em React + Vite + Three.js + MindAR com suporte a HTTPS e testes em mobile.

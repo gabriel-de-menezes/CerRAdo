@@ -1,0 +1,8 @@
+/* Custom styles for CerRAdo */
+button {
+  transition: all 0.2s ease-in-out;
+}
+
+button:active {
+  transform: scale(0.97);
+}
