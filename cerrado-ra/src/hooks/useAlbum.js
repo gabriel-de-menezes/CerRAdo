@@ -1,46 +1,34 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import animalsData from '../data/animals.json'
+import { readJSON, removeKey, writeJSON } from '../lib/storage'
 
 const STORAGE_KEY = 'cerrado_ra_album_unlocked'
+const KNOWN_IDS = new Set(animalsData.map((animal) => animal.id))
+
+function sanitize(value) {
+  if (!Array.isArray(value)) return []
+  return [...new Set(value.filter((id) => typeof id === 'string' && KNOWN_IDS.has(id)))]
+}
 
 export function useAlbum() {
-  const [unlockedAnimals, setUnlockedAnimals] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY)
-      return saved ? JSON.parse(saved) : []
-    } catch (e) {
-      console.warn('Falha ao ler localStorage (cookies bloqueados ou modo anônimo):', e)
-      return []
-    }
-  })
+  const [unlocked, setUnlocked] = useState(() => readJSON(STORAGE_KEY, [], sanitize))
 
-  const unlockAnimal = (animalId) => {
-    setUnlockedAnimals((prev) => {
-      if (prev.includes(animalId)) return prev
-      const updated = [...prev, animalId]
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
-      } catch (e) {
-        console.warn('Falha ao salvar no localStorage:', e)
-      }
-      return updated
+  const unlockAnimal = useCallback((animalId) => {
+    if (!KNOWN_IDS.has(animalId)) return
+    setUnlocked((previous) => {
+      if (previous.includes(animalId)) return previous
+      const next = [...previous, animalId]
+      writeJSON(STORAGE_KEY, next)
+      return next
     })
-  }
+  }, [])
 
-  const isUnlocked = (animalId) => unlockedAnimals.includes(animalId)
+  const isUnlocked = useCallback((animalId) => unlocked.includes(animalId), [unlocked])
 
-  const resetAlbum = () => {
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch (e) {
-      console.warn('Falha ao limpar localStorage:', e)
-    }
-    setUnlockedAnimals([])
-  }
+  const resetAlbum = useCallback(() => {
+    removeKey(STORAGE_KEY)
+    setUnlocked([])
+  }, [])
 
-  return {
-    unlockedAnimals,
-    unlockAnimal,
-    isUnlocked,
-    resetAlbum,
-  }
+  return { unlocked, unlockAnimal, isUnlocked, resetAlbum }
 }

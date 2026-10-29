@@ -1,156 +1,66 @@
 /* ============================================================
-   CerRAdo Design System — Tokens
-   Fauna do Cerrado Brasileiro em Realidade Aumentada
-   
-   Extraído da apresentação PPTX (tema "CerRAdo Guia de Campo")
-   e adaptado para a aplicação WebAR em React + Vite.
+   CerRAdo — tokens do guia de campo
+   Paleta do tema "CerRAdo Guia de Campo" aplicada a superfícies claras.
+   Contrastes conferidos sobre --paper (#F3EBDD):
+   --ink 10,1:1 · --ink-brown 8,9:1 · --ink-soft 5,9:1 · --ocre 5,3:1
+   --terracota 5,0:1 · --terracota-deep 6,8:1 · branco sobre --terracota 6,0:1
+   --ink-soft sobre --paper-sunk 5,2:1 · --rule-control 3,5:1 (contorno)
+   --dourado é só decorativo (fios e marcadores), nunca texto.
    ============================================================ */
 
 :root {
-  /* ──────────────────────────────────────────────────────────
-     1. PALETA DE CORES (do tema PPTX)
-     ────────────────────────────────────────────────────────── */
+  /* Superfícies */
+  --paper: #f3ebdd;          /* pergaminho, fundo principal */
+  --paper-raised: #faf6ee;   /* avisos e opções */
+  --paper-sunk: #e8dcc6;     /* palco do modelo 3D */
 
-  /* --- Neutros / Base --- */
-  --color-dark-1:        #2A2418;  /* dk1 — marrom-escuro, usado como texto principal em fundo claro */
-  --color-dark-2:        #2F3A22;  /* dk2 — verde-escuro profundo, para elementos de destaque pesado */
-  --color-light-1:       #FFFFFF;  /* lt1 — branco puro */
-  --color-light-2:       #F3EBDD;  /* lt2 — pergaminho, fundo principal do tema claro */
+  /* Tinta */
+  --ink: #2f3a22;            /* verde-mata: títulos e texto */
+  --ink-brown: #4e3b28;      /* texto de apoio */
+  --ink-soft: #6a5638;       /* legendas e notas */
 
-  /* --- Acentos (cores temáticas do Cerrado) --- */
-  --color-terracota:     #A6461F;  /* accent1 — terra/argila, cor primária de ação */
-  --color-dourado:       #D9A32B;  /* accent2 — dourado do cerrado, destaque e marca no título */
-  --color-verde-folha:   #6B7A3A;  /* accent3 — verde-folha, ação secundária, ecologia */
-  --color-ocre:          #8C6A3C;  /* accent4 — ocre/couro, auxiliar de apoio */
-  --color-verde-mata:    #3E4A2A;  /* accent5 — verde-mata escuro, fundo denso */
-  --color-areia:         #C9B48A;  /* accent6 — areia/bege, texto sutil, linhas decorativas */
+  /* Acentos */
+  --terracota: #a6461f;      /* ação principal */
+  --terracota-deep: #8a3816; /* hover e links de ação */
+  --ocre: #7a5a2e;           /* "RA" da marca, citações */
+  --dourado: #d9a32b;        /* fios e marcadores decorativos */
 
-  /* --- Derivadas (usadas nos slides para detalhes) --- */
-  --color-bege-claro:    #E6D9C1;  /* fundo dos círculos de destaque nos slides */
-  --color-texto-muted:   #6E6450;  /* texto secundário/descritivo */
+  /* Estados */
+  --right: #3e5a1e;
+  --right-bg: #eceedb;
+  --wrong: #8a2f1a;
+  --wrong-bg: #f6e3da;
 
-  /* ──────────────────────────────────────────────────────────
-     2. CORES SEMÂNTICAS (aplicação WebAR)
-     ────────────────────────────────────────────────────────── */
+  /* Linhas */
+  --rule: rgba(47, 58, 34, 0.16);   /* divisórias */
+  --rule-control: #8c7a5c;          /* contorno de controles, 3,5:1 */
+  --focus: #2f3a22;
 
-  /* --- Superfícies --- */
-  --surface-bg:          var(--color-dark-1);       /* fundo principal do app (modo escuro — mobile AR) */
-  --surface-card:        rgba(47, 58, 34, 0.85);    /* cards com glassmorphism verde-mata */
-  --surface-card-solid:  var(--color-verde-mata);    /* cards sem transparência */
-  --surface-overlay:     rgba(42, 36, 24, 0.70);    /* overlay escuro sobre câmera AR */
-  --surface-pergaminho:  var(--color-light-2);       /* fundo para modo claro / cartas */
+  /* Tipografia: fontes do sistema, sem dependência de CDN */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
+    'URW Palladio L', P052, Georgia, serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue',
+    Arial, sans-serif;
 
-  /* --- Texto --- */
-  --text-primary:        var(--color-light-2);       /* F3EBDD — sobre fundo escuro */
-  --text-secondary:      var(--color-areia);         /* C9B48A — subtítulos, metadados */
-  --text-muted:          var(--color-texto-muted);   /* 6E6450 — legendas e notas */
-  --text-on-light:       var(--color-dark-1);        /* 2A2418 — texto em superfície clara */
-  --text-accent:         var(--color-dourado);       /* D9A32B — título "RA" no logo */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+  --step-4: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  --step-5: clamp(3rem, 2rem + 5vw, 5.25rem);
 
-  /* --- Ações / Interações --- */
-  --action-primary:      var(--color-terracota);     /* A6461F — botões CTA, hotspots */
-  --action-primary-hover: #C4552A;                   /* variante hover (15% mais claro) */
-  --action-secondary:    var(--color-verde-folha);   /* 6B7A3A — botões secundários */
-  --action-secondary-hover: #7D8E48;                 /* variante hover */
-  --action-highlight:    var(--color-dourado);       /* D9A32B — badges, alertas, "estamos aqui" */
-
-  /* --- Estado --- */
-  --state-success:       var(--color-verde-folha);   /* desbloqueio no álbum */
-  --state-locked:        rgba(201, 180, 138, 0.45);  /* animal bloqueado (areia 45% opaco) */
-  --state-danger:        #C44F35;                    /* erro, quiz resposta errada */
-
-  /* --- Bordas e Decoração --- */
-  --border-default:      rgba(201, 180, 138, 0.30);  /* areia com transparência */
-  --border-card:         var(--color-bege-claro);     /* borda de cards em fundo claro */
-  --border-focus:        var(--color-terracota);      /* anel de foco acessibilidade */
-  --line-deco:           var(--color-areia);          /* linhas tracejadas decorativas */
-
-  /* ──────────────────────────────────────────────────────────
-     3. TIPOGRAFIA
-     ────────────────────────────────────────────────────────── */
-
-  /* Fontes da apresentação com fallback para Google Fonts */
-  --font-heading:        'Libre Baskerville', 'Bookman Old Style', 'Georgia', serif;
-  --font-body:           'Inter', 'Calibri', 'Segoe UI', system-ui, -apple-system, sans-serif;
-
-  /* Equivalentes web explícitos */
-  --font-heading-web:    'Libre Baskerville', 'Bookman Old Style', 'Georgia', serif;
-  --font-body-web:       'Inter', 'Calibri', system-ui, sans-serif;
-
-  /* Escala tipográfica */
-  --text-xs:    0.75rem;    /* 12px — legendas, notas */
-  --text-sm:    0.875rem;   /* 14px — corpo menor */
-  --text-base:  1rem;       /* 16px — corpo padrão */
-  --text-lg:    1.125rem;   /* 18px — subtítulos */
-  --text-xl:    1.25rem;    /* 20px — títulos de seção */
-  --text-2xl:   1.5rem;     /* 24px — títulos de tela */
-  --text-3xl:   1.875rem;   /* 30px — destaque */
-  --text-4xl:   2.25rem;    /* 36px — splash / hero */
-  --text-hero:  3rem;       /* 48px — nome do app */
-
-  /* Pesos */
-  --font-normal:  400;
-  --font-medium:  500;
-  --font-semibold: 600;
-  --font-bold:    700;
-
-  /* ──────────────────────────────────────────────────────────
-     4. ESPAÇAMENTO
-     ────────────────────────────────────────────────────────── */
-
-  --space-1:   4px;
-  --space-2:   8px;
-  --space-3:   12px;
-  --space-4:   16px;
-  --space-5:   20px;
-  --space-6:   24px;
-  --space-8:   32px;
-  --space-10:  40px;
-  --space-12:  48px;
-  --space-16:  64px;
-
-  /* ──────────────────────────────────────────────────────────
-     5. RAIOS DE BORDA
-     ────────────────────────────────────────────────────────── */
-
-  --radius-sm:    6px;
-  --radius-md:    10px;
-  --radius-lg:    14px;
-  --radius-xl:    20px;
-  --radius-pill:  9999px;
-  --radius-circle: 50%;
-
-  /* ──────────────────────────────────────────────────────────
-     6. SOMBRAS
-     ────────────────────────────────────────────────────────── */
-
-  --shadow-sm:    0 1px 3px rgba(42, 36, 24, 0.12);
-  --shadow-md:    0 4px 10px rgba(42, 36, 24, 0.18);
-  --shadow-lg:    0 8px 24px rgba(42, 36, 24, 0.25);
-  --shadow-card:  0 4px 16px rgba(140, 106, 60, 0.18);  /* sombra ocre suave */
-
-  /* ──────────────────────────────────────────────────────────
-     7. ANIMAÇÕES E TRANSIÇÕES
-     ────────────────────────────────────────────────────────── */
-
-  --transition-fast:   150ms ease;
-  --transition-normal: 250ms ease;
-  --transition-slow:   400ms ease-out;
-
-  --ease-bounce:   cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-smooth:   cubic-bezier(0.25, 0.1, 0.25, 1);
-
-  /* ──────────────────────────────────────────────────────────
-     8. Z-INDEX (camadas da interface AR)
-     ────────────────────────────────────────────────────────── */
-
-  --z-camera:    0;
-  --z-ar-model:  10;
-  --z-hotspot:   20;
-  --z-toolbar:   30;
-  --z-panel:     40;
-  --z-overlay:   50;
-  --z-modal:     60;
-  --z-toast:     70;
+  /* Layout */
+  --shell: 76rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --touch: max(2.75rem, 44px);
+  --radius: 6px;
 }
 
+html[data-font-size='large'] {
+  font-size: 112.5%;
+}
+
+html[data-font-size='larger'] {
+  font-size: 125%;
+}

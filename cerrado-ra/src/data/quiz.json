@@ -1,63 +1,86 @@
-[
-  {
-    "id": 1,
-    "pergunta": "Qual fruta típica do Cerrado compõe grande parte da alimentação do Lobo-guará?",
-    "opcoes": [
-      "Pequi",
-      "Fruta-do-lobo (Lobeira)",
-      "Buriti",
-      "Baru"
-    ],
-    "respostaCorreta": 1,
-    "explicacao": "A lobeira ou fruta-do-lobo pode constituir até 50% da dieta do lobo-guará e tem ação terapêutica contra parasitas intestinais."
-  },
-  {
-    "id": 2,
-    "pergunta": "Quantas formigas e cupins um Tamanduá-bandeira pode consumir por dia?",
-    "opcoes": [
-      "Até 300",
-      "Até 3.000",
-      "Até 30.000",
-      "Até 300.000"
-    ],
-    "respostaCorreta": 2,
-    "explicacao": "Um tamanduá-bandeira adulto consome até cerca de 30.000 formigas e cupins diariamente com sua língua comprida e pegajosa."
-  },
-  {
-    "id": 3,
-    "pergunta": "Como a Seriema costuma fugir de ameaças no Cerrado?",
-    "opcoes": [
-      "Voando alto nas copas das árvores",
-      "Correndo em alta velocidade pelo chão",
-      "Mergulhando em rios e córregos",
-      "Escavando tocas subterrâneas"
-    ],
-    "respostaCorreta": 1,
-    "explicacao": "A seriema prefere correr a voar, atingindo velocidades de até 50 km/h pelo solo do Cerrado."
-  },
-  {
-    "id": 4,
-    "pergunta": "O padrão de manchas (rosetas) na pele da Onça-pintada funciona como:",
-    "opcoes": [
-      "Um identificador único de cada indivíduo, como uma impressão digital",
-      "Um aviso exclusivo para atrair presas",
-      "Uma característica idêntica em todos os indivíduos",
-      "Um padrão que muda a cada estação do ano"
-    ],
-    "respostaCorreta": 0,
-    "explicacao": "Assim como as impressões digitais humanas, o arranjo de rosetas e pontos dentro delas é exclusivo para cada onça-pintada."
-  },
-  {
-    "id": 5,
-    "pergunta": "A Sucuri-verde mata suas presas principalmente por meio de:",
-    "opcoes": [
-      "Veneno altamente neurotóxico",
-      "Constrição (aperto muscular que interrompe a circulação)",
-      "Descargas elétricas na água",
-      "Mordida perfurante venenosa"
-    ],
-    "respostaCorreta": 1,
-    "explicacao": "A sucuri não possui veneno peçonhento; ela imobiliza a presa e causa constrição, bloqueando a circulação sanguínea."
-  }
-]
-
+{
+  "lobo-guara": [
+    {
+      "id": "lobo-dieta",
+      "pergunta": "Qual fruto é citado na ficha como importante na dieta do lobo-guará?",
+      "opcoes": ["Pequi", "Lobeira, a fruta-do-lobo", "Buriti", "Baru"],
+      "respostaCorreta": 1,
+      "explicacao": "A lobeira é um fruto importante na dieta do lobo-guará. Ao comer esses frutos, ele ajuda a dispersar as sementes pelo Cerrado."
+    },
+    {
+      "id": "lobo-pernas",
+      "pergunta": "Como as pernas longas ajudam o lobo-guará?",
+      "opcoes": [
+        "A nadar em rios fundos",
+        "A se deslocar e enxergar por cima do capim alto",
+        "A subir em árvores",
+        "A cavar tocas profundas"
+      ],
+      "respostaCorreta": 1,
+      "explicacao": "As pernas longas ajudam o lobo-guará a se deslocar e a enxergar por cima do capim alto dos campos do Cerrado."
+    },
+    {
+      "id": "lobo-ameaca",
+      "pergunta": "Qual destas situações é uma ameaça ao lobo-guará?",
+      "opcoes": [
+        "Atropelamentos em estradas que cortam o Cerrado",
+        "A dispersão de sementes da lobeira",
+        "A proteção de áreas de Cerrado nativo",
+        "A vacinação de cães domésticos"
+      ],
+      "respostaCorreta": 0,
+      "explicacao": "Atropelamentos estão entre as principais ameaças, junto com a perda do Cerrado nativo e doenças transmitidas por cães domésticos."
+    }
+  ],
+  "tamandua-bandeira": [
+    {
+      "id": 2,
+      "pergunta": "Quantas formigas e cupins um Tamanduá-bandeira pode consumir por dia?",
+      "opcoes": ["Até 300", "Até 3.000", "Até 30.000", "Até 300.000"],
+      "respostaCorreta": 2,
+      "explicacao": "Um tamanduá-bandeira adulto consome até cerca de 30.000 formigas e cupins diariamente com sua língua comprida e pegajosa."
+    }
+  ],
+  "seriema": [
+    {
+      "id": 3,
+      "pergunta": "Como a Seriema costuma fugir de ameaças no Cerrado?",
+      "opcoes": [
+        "Voando alto nas copas das árvores",
+        "Correndo em alta velocidade pelo chão",
+        "Mergulhando em rios e córregos",
+        "Escavando tocas subterrâneas"
+      ],
+      "respostaCorreta": 1,
+      "explicacao": "A seriema prefere correr a voar, atingindo velocidades de até 50 km/h pelo solo do Cerrado."
+    }
+  ],
+  "onca-pintada": [
+    {
+      "id": 4,
+      "pergunta": "O padrão de manchas (rosetas) na pele da Onça-pintada funciona como:",
+      "opcoes": [
+        "Um identificador único de cada indivíduo, como uma impressão digital",
+        "Um aviso exclusivo para atrair presas",
+        "Uma característica idêntica em todos os indivíduos",
+        "Um padrão que muda a cada estação do ano"
+      ],
+      "respostaCorreta": 0,
+      "explicacao": "Assim como as impressões digitais humanas, o arranjo de rosetas e pontos dentro delas é exclusivo para cada onça-pintada."
+    }
+  ],
+  "sucuri": [
+    {
+      "id": 5,
+      "pergunta": "A Sucuri-verde mata suas presas principalmente por meio de:",
+      "opcoes": [
+        "Veneno altamente neurotóxico",
+        "Constrição (aperto muscular que interrompe a circulação)",
+        "Descargas elétricas na água",
+        "Mordida perfurante venenosa"
+      ],
+      "respostaCorreta": 1,
+      "explicacao": "A sucuri não possui veneno peçonhento; ela imobiliza a presa e causa constrição, bloqueando a circulação sanguínea."
+    }
+  ]
+}

@@ -12,7 +12,7 @@
     "tituloCuriosidade": "O maior canídeo da América do Sul.",
     "curiosidades": [
       "Maior canídeo da América do Sul, com pernas longas adaptadas à vegetação alta.",
-      "A fruta-do-lobo (lobeira) compõe até metade de sua dieta e ajuda no combate a parasitas.",
+      "A fruta-do-lobo (lobeira) é um fruto importante em sua dieta, e ele ajuda a dispersar suas sementes.",
       "Costuma ser solitário e usa urina com odor característico para demarcar seu território."
     ],
     "hotspot": {
@@ -21,6 +21,42 @@
     },
     "carta": "/cards/card-lobo-guara.png",
     "modelo": "/models/lobo-guara.glb",
+    "disponivel": true,
+    "resumo": "O maior canídeo da América do Sul vive nos campos abertos do Cerrado. Tem pernas longas, orelhas grandes e pelagem avermelhada.",
+    "observar": [
+      {
+        "titulo": "Pernas longas",
+        "texto": "Ajudam o lobo-guará a se deslocar e enxergar por cima do capim alto.",
+        "vista": "lado"
+      },
+      {
+        "titulo": "Orelhas grandes",
+        "texto": "Captam o som de pequenos animais escondidos na vegetação.",
+        "vista": "frente"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Um corpo feito para o campo",
+        "texto": "As pernas longas ajudam o lobo-guará a se deslocar e a enxergar por cima do capim alto. As orelhas grandes captam o som de pequenos animais escondidos na vegetação."
+      },
+      {
+        "titulo": "O que ele come",
+        "texto": "É onívoro: come frutos e pequenos animais. A lobeira, também chamada de fruta-do-lobo, é um fruto importante em sua dieta. Ao comer esses frutos, ele espalha as sementes pelo Cerrado."
+      },
+      {
+        "titulo": "Como vive",
+        "texto": "Costuma viver sozinho em campos abertos e savanas, e marca o território com urina de cheiro forte."
+      },
+      {
+        "titulo": "Por que está ameaçado",
+        "texto": "O ICMBio classifica a espécie como Vulnerável. As principais ameaças são a perda do Cerrado nativo para lavouras, pastos e cidades, os atropelamentos em estradas e doenças transmitidas por cães domésticos."
+      },
+      {
+        "titulo": "Como ajudar",
+        "texto": "Proteger áreas de Cerrado nativo, respeitar a velocidade nas estradas que cortam o bioma e manter cães vacinados reduzem os riscos para o lobo-guará."
+      }
+    ],
     "audio": {
       "narracao": "/audio/narracao/lobo-guara.mp3",
       "som": "/audio/sfx/lobo-guara.mp3"
