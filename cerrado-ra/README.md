@@ -6,23 +6,22 @@ A versão atual traz **uma espécie: o lobo-guará**, a única com `"disponivel"
 
 ---
 
-## 🚀 Como abrir o app
+## 🚀 Como executar o projeto
 
-### 1. No celular (endereço público HTTPS)
-A câmera exige HTTPS. A publicação no GitHub Pages está preparada, mas ainda não foi realizada. Depois de publicada, basta abrir no navegador do celular, **sem instalar certificados**. Endereço previsto:
-
-**https://gabriel-de-menezes.github.io/CerRAdo/**
-
-Publicação: o workflow `.github/workflows/deploy-pages.yml` compila e publica a cada push no `main` (ou manualmente em Actions > *Deploy GitHub Pages* > *Run workflow*). Antes do primeiro deploy, habilite **uma vez** em Settings > Pages > Source: **GitHub Actions**.
-
-> A validação em aparelhos reais a partir do endereço publicado ainda está pendente.
-
-### 2. Desenvolvimento local
+### 1. Iniciar o servidor de desenvolvimento em HTTPS
 ```bash
 npm install
 npm run dev
 ```
-O servidor usa HTTPS autoassinado (`@vitejs/plugin-basic-ssl`) e `host: true`. Serve para desenvolvimento no computador; no celular, o certificado autoassinado costuma bloquear a câmera, então use o endereço publicado.
+O servidor usa HTTPS autoassinado (`@vitejs/plugin-basic-ssl`) e `host: true`.
+
+### 2. Acessar no celular
+1. Conecte o celular na **mesma rede Wi-Fi** do computador.
+2. Abra no navegador do celular o endereço exibido no terminal (ex: `https://192.168.x.x:5173`).
+3. Aceite o aviso de certificado autoassinado para prosseguir.
+4. Conceda permissão de acesso à câmera, se for usar a tela Câmera.
+
+*(Se a rede local bloquear conexões diretas entre dispositivos, utilize um túnel como `cloudflared tunnel --url https://localhost:5173` ou `ngrok`).*
 
 ### 3. Usar a RA com a carta
 
