@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
-import animalsData from './data/animals.json'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useAlbum } from './hooks/useAlbum'
 import { useHashRoute } from './hooks/useHashRoute'
 import { usePreferences } from './hooks/usePreferences'
-import { RouteChangeContext } from './lib/routeContext'
+import { RouteContext } from './lib/routeContext'
+import { configureSound, playEffect, unlockSound } from './lib/soundscape'
+import { getSpecies } from './lib/species'
 import Home from './screens/Home'
 import Explore from './screens/Explore'
 import Camera from './screens/Camera'
@@ -11,19 +12,58 @@ import Learn from './screens/Learn'
 import Quiz from './screens/Quiz'
 import Album from './screens/Album'
 import Help from './screens/Help'
+import PrintCards from './screens/PrintCards'
 import Settings from './screens/Settings'
 import Credits from './screens/Credits'
 
 export default function App() {
-  const { route, changes } = useHashRoute()
+  const routeState = useHashRoute()
+  const { route, speciesId, missingId } = routeState
   const album = useAlbum()
   const { preferences, updatePreference } = usePreferences()
+  // parseHash só devolve rotas de espécie com um ID válido.
+  const animal = speciesId ? getSpecies(speciesId) : null
 
-  // Nesta versão só o lobo-guará tem modelo 3D; as demais espécies seguem
-  // nos dados para versões futuras.
-  const animal = useMemo(() => animalsData.find((item) => item.disponivel) || animalsData[0], [])
-  const availableAnimals = useMemo(() => animalsData.filter((item) => item.disponivel), [])
-  const discovered = album.isUnlocked(animal.id)
+  useEffect(() => {
+    configureSound({
+      muted: preferences.muted,
+      ambientOn: preferences.ambientOn,
+      ambientVolume: preferences.ambientVolume,
+      effectsOn: preferences.effectsOn,
+      effectsVolume: preferences.effectsVolume,
+    })
+  }, [
+    preferences.muted,
+    preferences.ambientOn,
+    preferences.ambientVolume,
+    preferences.effectsOn,
+    preferences.effectsVolume,
+  ])
+
+  // O navegador só libera áudio após um gesto da pessoa.
+  useEffect(() => {
+    const onGesture = () => unlockSound()
+    window.addEventListener('pointerdown', onGesture)
+    window.addEventListener('keydown', onGesture)
+    return () => {
+      window.removeEventListener('pointerdown', onGesture)
+      window.removeEventListener('keydown', onGesture)
+    }
+  }, [])
+
+  const { isUnlocked, unlockAnimal } = album
+  const register = useCallback(
+    (id) => {
+      if (!isUnlocked(id)) playEffect('register')
+      unlockAnimal(id)
+    },
+    [isUnlocked, unlockAnimal]
+  )
+
+  const routeValue = useMemo(
+    () => ({ route, speciesId, changes: routeState.changes }),
+    [route, speciesId, routeState.changes]
+  )
 
   let screen
   switch (route) {
@@ -31,26 +71,38 @@ export default function App() {
       screen = (
         <Explore
           animal={animal}
-          discovered={discovered}
-          onModelLoaded={() => album.unlockAnimal(animal.id)}
-          autoRotate={preferences.autoRotate}
+          discovered={isUnlocked(animal.id)}
+          isUnlocked={isUnlocked}
+          onModelLoaded={() => register(animal.id)}
+          preferences={preferences}
+        />
+      )
+      break
+    case 'ficha':
+      screen = (
+        <Learn
+          animal={animal}
+          discovered={isUnlocked(animal.id)}
+          isUnlocked={isUnlocked}
+          onRegister={() => register(animal.id)}
+          preferences={preferences}
         />
       )
       break
     case 'camera':
-      screen = <Camera animal={animal} onModelShown={() => album.unlockAnimal(animal.id)} />
-      break
-    case 'ficha':
-      screen = <Learn animal={animal} />
+      screen = <Camera onModelShown={register} preferences={preferences} />
       break
     case 'quiz':
-      screen = <Quiz animal={animal} discovered={discovered} />
+      screen = <Quiz />
       break
     case 'album':
-      screen = <Album animals={availableAnimals} isUnlocked={album.isUnlocked} />
+      screen = <Album isUnlocked={isUnlocked} missingId={missingId} />
       break
     case 'como-usar':
       screen = <Help />
+      break
+    case 'imprimir':
+      screen = <PrintCards />
       break
     case 'preferencias':
       screen = (
@@ -66,18 +118,19 @@ export default function App() {
       screen = <Credits />
       break
     default:
-      screen = <Home animal={animal} discovered={discovered} />
+      screen = <Home count={album.unlocked.length} isUnlocked={isUnlocked} />
   }
 
   return (
-    <RouteChangeContext.Provider value={changes}>
+    <RouteContext.Provider value={routeValue}>
       <a className="skip-link" href="#conteudo" onClick={skipToContent}>
         Pular para o conteúdo
       </a>
-      <div key={route} className="screen">
+      {/* Rota + espécie na chave: trocar de animal recria a tela e zera seus estados. */}
+      <div key={`${route}:${speciesId || missingId || ''}`} className="screen">
         {screen}
       </div>
-    </RouteChangeContext.Provider>
+    </RouteContext.Provider>
   )
 }
 

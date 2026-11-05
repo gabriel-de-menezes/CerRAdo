@@ -1,87 +1,295 @@
 /* ============================================================
    CerRAdo — composição das telas
-   Mobile primeiro (360 px); colunas a partir de 56–60rem.
+   Mobile primeiro (360 px). As grades usam rem dentro de min()/minmax()
+   para que, com o texto ampliado (até 200%), as colunas diminuam sozinhas.
+   Recortes das pranchas: carta 1000×1400; a cena vai de y=156 a y=1046.
+   margin-top do <img> = −(y inicial − 156 + 156) / 850 da largura do recorte.
    ============================================================ */
 
 /* ---------- Início ---------- */
 
-.home {
-  display: grid;
-  gap: 1.75rem;
+.home-intro {
+  max-width: 44rem;
 }
 
-.home__plate {
-  order: -1;
+.home-intro .actions {
+  margin-top: var(--space-4);
 }
 
-/* No celular, recorte mais baixo centrado no lobo para os botões ficarem à vista. */
-.home__plate .plate__crop {
-  aspect-ratio: 850 / 584;
+.home-intro__progress {
+  margin-top: var(--space-4);
 }
 
-.home__plate .plate__crop img {
-  margin-top: -41.18%;
-}
-
-.home-nav {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 3rem;
-  padding-top: 1.5rem;
+/* Friso das cinco pranchas: duas colunas no celular, a quinta em faixa
+   larga; uma fileira escalonada a partir de 60rem. */
+.frieze {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--rule);
 }
 
-.home-nav__link {
+.frieze__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-3);
+  list-style: none;
+}
+
+.frieze__item {
+  min-width: 0;
+}
+
+.frieze__item--5 {
+  grid-column: 1 / -1;
+}
+
+.frieze__link {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 0.625rem;
   min-height: var(--touch);
-  padding: 0.625rem 0;
   color: var(--ink);
-  font-weight: 600;
   text-decoration: none;
 }
 
-.home-nav__link .icon {
-  margin-top: 0.05rem;
+/* Quadrado (76, 196)–(926, 1046): a metade de baixo da cena, onde está o animal. */
+.frieze__item:not(.frieze__item--5) .plate__crop {
+  aspect-ratio: 1;
+}
+
+.frieze__item:not(.frieze__item--5) .plate__crop img {
+  margin-top: -23.06%;
+}
+
+.frieze__caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+
+.frieze__number {
+  grid-row: 1 / span 2;
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--ocre);
 }
 
-.home-nav__link small {
-  display: block;
+.frieze__name {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.frieze__latin {
+  font-family: var(--font-display);
   font-size: var(--step--1);
-  font-weight: 400;
   color: var(--ink-soft);
 }
 
-.home-nav__link:hover > span {
+.frieze__link:hover .frieze__name {
   text-decoration: underline;
+  text-decoration-color: var(--dourado);
+  text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
 }
 
-@media (min-width: 56rem) {
-  .home {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: center;
-    gap: clamp(3rem, 6vw, 6rem);
+.frieze__link:focus-visible {
+  outline-offset: 4px;
+}
+
+@media (min-width: 60rem) {
+  .frieze__list {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2vw, 2rem);
   }
 
-  .home__plate {
-    order: 0;
+  .frieze__item--5 {
+    grid-column: auto;
   }
 
-  .home__plate .plate__crop {
+  /* Na fileira, as cinco pranchas usam a cena inteira, na mesma altura. */
+  .frieze__item .plate__crop,
+  .frieze__item:not(.frieze__item--5) .plate__crop {
     aspect-ratio: 850 / 890;
   }
 
-  .home__plate .plate__crop img {
+  .frieze__item .plate__crop img,
+  .frieze__item:not(.frieze__item--5) .plate__crop img {
     margin-top: -18.35%;
   }
 
-  .home-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) repeat(3, auto);
-    column-gap: 2.5rem;
-    margin-top: 4rem;
+  /* Escalonamento leve, como pranchas presas numa parede de campo. */
+  .frieze__item--2,
+  .frieze__item--4 {
+    margin-top: var(--space-5);
+  }
+}
+
+.home-quiz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.home-quiz > div {
+  flex: 1 1 22rem;
+  max-width: 40rem;
+}
+
+.home-quiz p {
+  color: var(--ink-brown);
+}
+
+.home-help {
+  margin-top: var(--space-4);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 30rem) {
+  .home-quiz > .button {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Álbum ---------- */
+
+.specimens {
+  display: grid;
+  margin-top: var(--space-5);
+  list-style: none;
+}
+
+/* Celular: linha de ficha, prancha quadrada à esquerda. */
+.specimen {
+  display: grid;
+  grid-template-columns: min(7rem, 34%) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.specimen:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+
+.specimen__figure {
+  display: block;
+}
+
+.specimen .plate__crop {
+  aspect-ratio: 1;
+  transition: filter 200ms ease;
+}
+
+.specimen .plate__crop img {
+  margin-top: -23.06%;
+}
+
+/* Ainda não encontrado: a prancha mantém as cores; o carimbo indica o estado. */
+.specimen:not(.is-found) .plate__crop img {
+  filter: contrast(0.9);
+}
+
+.specimen__body {
+  min-width: 0;
+}
+
+.specimen__number {
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ocre);
+}
+
+.specimen__name {
+  margin-top: 0.125rem;
+  font-size: var(--step-2);
+}
+
+.specimen__name a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.specimen__name a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--dourado);
+  text-decoration-thickness: 2px;
+}
+
+.specimen__latin {
+  margin-top: 0.125rem;
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.specimen__state {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.specimen.is-found .specimen__state {
+  color: var(--oliva);
+}
+
+.specimen__links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.125rem;
+  margin-top: 0.25rem;
+  list-style: none;
+}
+
+.specimen__links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-weight: 600;
+}
+
+/* Telas maiores: grade de pranchas, cada uma com a cena inteira. */
+@media (min-width: 40rem) {
+  .specimens {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-5) clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .specimen,
+  .specimen:last-child {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .specimen .plate__crop {
+    aspect-ratio: 850 / 890;
+  }
+
+  .specimen .plate__crop img {
+    margin-top: -18.35%;
+  }
+
+  .specimen__body {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule-strong);
   }
 }
 
@@ -89,7 +297,7 @@
 
 .explore {
   display: grid;
-  gap: 1.25rem;
+  gap: var(--space-4);
   grid-template-areas:
     'head'
     'viewer'
@@ -118,6 +326,12 @@
   background: var(--paper-sunk);
 }
 
+/* Espécie sem modelo: contorno tracejado deixa claro que é uma forma provisória. */
+.viewer__frame--placeholder {
+  outline: 1.5px dashed var(--rule-control);
+  outline-offset: -1.5px;
+}
+
 .viewer__stage {
   position: absolute;
   inset: 0;
@@ -139,15 +353,96 @@
   cursor: grabbing;
 }
 
+.viewer__label {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 1;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.25rem 0.625rem;
+  border-left: 3px solid var(--dourado);
+  background: var(--paper-raised);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-brown);
+  pointer-events: none;
+}
+
+/* Ponto de destaque: a posição vem do ModelViewer via transform. */
+.viewer__hotspot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.viewer__hotspot::before {
+  content: '';
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid var(--paper-raised);
+  border-radius: 50%;
+  background: var(--terracota);
+  outline: 1px solid var(--ink);
+}
+
+.viewer__hotspot::after {
+  content: '';
+  position: absolute;
+  inset: 0.4rem;
+  border: 2px solid var(--dourado);
+  border-radius: 50%;
+  animation: hotspot-ring 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.viewer__hotspot:hover::before {
+  background: var(--terracota-deep);
+}
+
+.viewer__hotspot:focus-visible {
+  outline-offset: 0;
+}
+
+@keyframes hotspot-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer__hotspot::after {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
 .viewer__overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
   padding: 1.5rem;
+  overflow-y: auto;
   text-align: center;
   background: var(--paper-sunk);
 }
@@ -155,6 +450,10 @@
 .viewer__overlay p {
   max-width: 26rem;
   margin: 0;
+}
+
+.viewer__overlay .actions {
+  margin-top: 0.25rem;
 }
 
 .viewer__overlay-title {
@@ -167,8 +466,7 @@
   width: min(16rem, 70%);
   height: 4px;
   overflow: hidden;
-  border-radius: 2px;
-  background: rgba(47, 58, 34, 0.15);
+  background: var(--rule);
 }
 
 .meter span {
@@ -196,18 +494,79 @@
   text-decoration: underline;
 }
 
+/* Clipes de animação que vieram no GLB. */
+.viewer__clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.viewer__clips .button {
+  text-decoration: none;
+}
+
+.viewer__clips .button[aria-pressed='true'] {
+  color: var(--terracota-deep);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
 .viewer__hint {
   margin-top: 0.5rem;
   font-size: var(--step--1);
   color: var(--ink-soft);
 }
 
-.explore__panel .notice {
-  margin-bottom: 1.5rem;
+.explore__panel > .notice {
+  margin-bottom: var(--space-4);
+}
+
+/* Aviso de modelo em preparação: a ilustração assume o lugar do animal. */
+.placeholder-note {
+  display: grid;
+  grid-template-columns: min(6.5rem, 30%) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) 0;
+  border-block: 1px solid var(--rule);
+}
+
+.placeholder-note__plate .plate__crop {
+  aspect-ratio: 1;
+}
+
+.placeholder-note__plate .plate__crop img {
+  margin-top: -23.06%;
+}
+
+.placeholder-note__title {
+  font-size: var(--step-1);
+}
+
+.placeholder-note p {
+  margin-top: 0.375rem;
+  font-size: var(--step--1);
+  color: var(--ink-brown);
 }
 
 .panel-section + .panel-section {
-  margin-top: 2rem;
+  margin-top: var(--space-5);
+}
+
+.panel-section > p {
+  color: var(--ink-brown);
+}
+
+.panel-section .section-title:focus-visible {
+  outline-offset: 4px;
+}
+
+.explore__panel > .resource-state {
+  margin-top: var(--space-4);
 }
 
 .observe-list {
@@ -226,32 +585,6 @@
 .observe-list p {
   margin-top: 0.25rem;
   color: var(--ink-brown);
-}
-
-.fact-list {
-  list-style: none;
-}
-
-.fact-list li {
-  position: relative;
-  padding-left: 1.25rem;
-  color: var(--ink-brown);
-}
-
-.fact-list li + li {
-  margin-top: 0.75rem;
-}
-
-/* Marcador facetado: losango dourado, eco do low poly das cartas. */
-.fact-list li::before {
-  content: '';
-  position: absolute;
-  top: 0.55em;
-  left: 0.15rem;
-  width: 0.45rem;
-  height: 0.45rem;
-  background: var(--dourado);
-  transform: rotate(45deg);
 }
 
 @media (min-width: 60rem) {
@@ -276,190 +609,11 @@
   }
 }
 
-/* ---------- Câmera ---------- */
-
-.camera__status {
-  max-width: 44rem;
-  margin-top: 1.75rem;
-}
-
-.camera__grid {
-  display: grid;
-  gap: 2.5rem;
-  margin-top: 3rem;
-}
-
-.camera__card .card-image {
-  margin: 1rem 0;
-}
-
-.camera__card .card-image + p {
-  max-width: 22rem;
-}
-
-.camera__card .button {
-  margin-top: 1rem;
-}
-
-@media (min-width: 56rem) {
-  .camera__grid {
-    grid-template-columns: minmax(0, 20rem) minmax(0, 36rem);
-    gap: clamp(3rem, 6vw, 6rem);
-  }
-}
-
-.ar-view {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  background: #000;
-  isolation: isolate;
-}
-
-.ar-scene {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-  /* Os gestos de girar e aproximar valem só na área da câmera. */
-  touch-action: none;
-}
-
-.ar-scene video,
-.ar-scene canvas {
-  pointer-events: none;
-}
-
-.ar-view__bar {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding: max(env(safe-area-inset-top), 0.75rem) max(env(safe-area-inset-right), 1rem) 0.75rem
-    max(env(safe-area-inset-left), 1rem);
-  background: rgba(47, 58, 34, 0.9);
-  color: var(--paper);
-}
-
-.ar-view__bar :focus-visible {
-  outline-color: var(--paper);
-}
-
-.ar-view__status {
-  flex: 1 1 14rem;
-  font-weight: 600;
-}
-
-.ar-view__tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* Moldura da carta enquanto ela não é reconhecida. */
-.ar-view__guide {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  z-index: 1;
-  width: min(62vw, 42dvh);
-  aspect-ratio: 5 / 7;
-  border: 3px dashed rgba(243, 235, 221, 0.85);
-  border-radius: 12px;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.ar-sheet {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  max-height: 55dvh;
-  border-radius: 14px 14px 0 0;
-  background: var(--paper-raised);
-  color: var(--ink);
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.3);
-}
-
-.ar-sheet__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 1rem max(env(safe-area-inset-right), 1.25rem) 0.75rem
-    max(env(safe-area-inset-left), 1.25rem);
-  border-bottom: 1px solid var(--rule);
-}
-
-.ar-sheet__title {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
-.ar-sheet__latin {
-  color: var(--ink-soft);
-}
-
-.ar-sheet__body {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem max(env(safe-area-inset-right), 1.25rem) max(env(safe-area-inset-bottom), 1.25rem)
-    max(env(safe-area-inset-left), 1.25rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
-
-.ar-sheet__subtitle {
-  margin-bottom: 0.25rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-}
-
-.ar-sheet__list {
-  display: grid;
-  gap: 0.5rem;
-  padding-left: 1.25rem;
-  list-style: disc;
-}
-
-.ar-sheet__source {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-/* Celular deitado: o painel fica à direita para não cobrir a carta. */
-@media (orientation: landscape) and (max-height: 32rem) {
-  .ar-view__bar {
-    padding-top: max(env(safe-area-inset-top), 0.5rem);
-    padding-bottom: 0.5rem;
-  }
-
-  .ar-sheet {
-    left: auto;
-    width: min(26rem, 55vw);
-    max-height: 72dvh;
-    border-radius: 14px 0 0 0;
-  }
-}
-
 /* ---------- Ficha ---------- */
 
 .learn {
   display: grid;
-  gap: 2.25rem;
+  gap: var(--space-5);
   grid-template-areas:
     'head'
     'aside'
@@ -471,6 +625,15 @@
   grid-area: head;
 }
 
+.learn__tagline {
+  margin-top: 1rem;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--ocre);
+}
+
 .learn__aside {
   grid-area: aside;
   max-width: 24rem;
@@ -480,46 +643,90 @@
   margin-top: 1.25rem;
 }
 
+.learn__aside .text-button {
+  margin-top: 0.5rem;
+}
+
 .learn__body {
   grid-area: body;
 }
 
 .learn__section + .learn__section {
-  margin-top: 2rem;
+  margin-top: var(--space-5);
 }
 
 .learn__section p {
-  max-width: 38rem;
+  max-width: var(--measure);
   font-size: 1.0625rem;
   line-height: 1.65;
 }
 
-.next-step {
-  grid-area: next;
-  padding-top: 2rem;
-  border-top: 1px solid var(--rule);
-}
-
-.speech {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 1rem;
-  margin-top: 1.25rem;
-}
-
-.speech .button--quiet {
-  margin-left: -0.5rem;
-}
-
-.speech__note,
 .source-note {
+  margin-top: 0.75rem;
   font-size: var(--step--1);
   color: var(--ink-soft);
 }
 
-.source-note {
+/* Leitura em voz alta */
+.narration {
+  margin-top: 1.25rem;
+}
+
+.narration__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.narration__row .button--quiet {
+  margin-left: -0.5rem;
+}
+
+.narration__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.learn__head > .narration__note {
+  margin-top: 1.25rem;
+}
+
+.captions {
+  max-width: var(--measure);
   margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--dourado);
+  background: var(--paper-raised);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.next-step {
+  grid-area: next;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.next-step > p {
+  color: var(--ink-brown);
+}
+
+.next-step > .next-step__state {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--oliva);
+}
+
+.next-step__state:focus-visible {
+  outline-offset: 4px;
 }
 
 @media (min-width: 60rem) {
@@ -531,6 +738,7 @@
       'next aside';
     justify-content: space-between;
     column-gap: clamp(3rem, 6vw, 6rem);
+    row-gap: var(--space-5);
     align-items: start;
   }
 
@@ -540,10 +748,10 @@
   }
 }
 
-/* ---------- Perguntas ---------- */
+/* ---------- Quiz ---------- */
 
 .quiz {
-  margin-top: 2rem;
+  margin-top: var(--space-5);
 }
 
 .quiz__progress {
@@ -561,12 +769,11 @@
 .quiz__steps span {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
-  background: rgba(47, 58, 34, 0.15);
+  background: var(--rule-strong);
 }
 
 .quiz__steps .is-done {
-  background: var(--ink);
+  background: var(--oliva);
 }
 
 .quiz__steps .is-current {
@@ -582,7 +789,7 @@
 .quiz__options {
   display: grid;
   gap: 0.625rem;
-  margin-top: 1.5rem;
+  margin-top: var(--space-4);
   list-style: none;
 }
 
@@ -602,7 +809,6 @@
 
 .option:hover:not([aria-disabled='true']) {
   border-color: var(--ink);
-  background: #fff;
 }
 
 .option[aria-disabled='true'] {
@@ -621,9 +827,14 @@
   font-weight: 700;
 }
 
+.option__text {
+  flex: 1;
+  min-width: 0;
+}
+
 .option__mark {
   display: inline-flex;
-  margin-left: auto;
+  flex: none;
 }
 
 .option.is-correct {
@@ -634,7 +845,7 @@
 .option.is-correct .option__letter {
   border-color: var(--right);
   background: var(--right);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .option.is-correct .option__mark {
@@ -674,81 +885,451 @@
 }
 
 .quiz-result {
-  margin-top: 2rem;
+  margin-top: var(--space-5);
 }
 
 .quiz-result__score {
   font-size: var(--step-4);
 }
 
-/* ---------- Álbum ---------- */
-
-.album__count {
-  margin-top: 1rem;
-  font-weight: 600;
-  color: var(--ink-brown);
-}
-
-.album {
-  display: grid;
-  gap: 2rem;
-  margin-top: 2.5rem;
-  list-style: none;
-}
-
-.specimen {
-  display: grid;
-  gap: 1.5rem;
-  padding-top: 2rem;
+.quiz-result__conservation {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--rule);
 }
 
-.specimen .card-image {
-  max-width: 15rem;
-}
-
-.specimen__slot {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  max-width: 9rem;
-  aspect-ratio: 1000 / 1400;
-  border: 1.5px dashed var(--rule-control);
-  border-radius: 4.5% / 3.2%;
-  color: var(--ink-soft);
-}
-
-.specimen__name {
-  font-size: var(--step-3);
-}
-
-.specimen__state {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.75rem;
-  font-weight: 600;
-  color: var(--right);
-}
-
-.specimen--empty .specimen__state {
+.quiz-result__conservation > p {
   color: var(--ink-brown);
 }
 
-.specimen .definition-list {
-  margin-top: 1.25rem;
-  max-width: 32rem;
+.status-list {
+  margin-top: var(--space-3);
+  list-style: none;
 }
 
-@media (min-width: 45rem) {
-  .specimen {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    gap: 3rem;
-    align-items: start;
+.status-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.125rem 1rem;
+  align-items: baseline;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+.status-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.status-list__status {
+  grid-column: 1;
+  font-size: var(--step--1);
+  color: var(--ink-brown);
+}
+
+.status-list__answer {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* ---------- Câmera ---------- */
+
+.camera__status {
+  max-width: 44rem;
+  margin-top: var(--space-4);
+}
+
+.camera__status > * + * {
+  margin-top: 1rem;
+}
+
+.camera__status > .actions {
+  margin-top: var(--space-4);
+}
+
+.camera__grid {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+/* Inventário das cinco cartas */
+.card-inventory {
+  margin-top: 0.75rem;
+  list-style: none;
+  counter-reset: card;
+}
+
+.card-inventory li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--rule);
+  counter-increment: card;
+}
+
+.card-inventory li::before {
+  content: counter(card, decimal-leading-zero);
+  grid-row: 1 / span 2;
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ocre);
+}
+
+.card-inventory__name {
+  grid-column: 2;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+.card-inventory__state {
+  grid-column: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+/* Marcador: losango vazio em preparação, cheio quando reconhecida. */
+.card-inventory__state::before {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1.5px solid var(--rule-control);
+  transform: rotate(45deg);
+}
+
+.card-inventory .is-ready .card-inventory__state {
+  color: var(--oliva);
+  font-weight: 600;
+}
+
+.card-inventory .is-ready .card-inventory__state::before {
+  border-color: var(--oliva);
+  background: var(--oliva);
+}
+
+.card-inventory a {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-weight: 600;
+}
+
+.camera__more {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-brown);
+}
+
+@media (max-width: 30rem) {
+  .card-inventory li {
+    grid-template-columns: 2rem minmax(0, 1fr);
   }
 
-  .specimen__slot {
-    max-width: 15rem;
+  .card-inventory a {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+}
+
+@media (min-width: 56rem) {
+  .camera__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}
+
+/* RA em tela cheia: cobre a página (a barra de navegação não é desenhada). */
+:root:has(.ar-view),
+:root:has(.ar-view) body {
+  overflow: hidden;
+}
+
+.ar-view {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #000;
+  isolation: isolate;
+}
+
+.ar-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  /* Os gestos de girar e aproximar valem só na área da câmera. */
+  touch-action: none;
+}
+
+.ar-scene video,
+.ar-scene canvas {
+  pointer-events: none;
+}
+
+.ar-view__bar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: max(env(safe-area-inset-top), 0.75rem) max(env(safe-area-inset-right), 1rem) 0.75rem
+    max(env(safe-area-inset-left), 1rem);
+  border-bottom: 2px solid var(--dourado);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ar-view__bar :focus-visible {
+  outline-color: var(--paper);
+}
+
+.ar-view__status {
+  flex: 1 1 14rem;
+  font-weight: 600;
+}
+
+.ar-view__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* No celular os botões da barra ficam compactos para sobrar câmera. */
+@media (max-width: 40rem) {
+  .ar-view__bar .button {
+    min-height: var(--touch);
+    padding: 0.375rem 0.75rem;
+    font-size: var(--step--1);
+  }
+
+  /* Fechar e ferramentas no alto; a mensagem de estado logo abaixo. */
+  .ar-view__status {
+    flex-basis: 100%;
+    order: 3;
+    font-size: var(--step--1);
+  }
+
+  .ar-view__tools {
+    order: 2;
+  }
+}
+
+/* Moldura da carta enquanto ela não é reconhecida. */
+.ar-view__guide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: min(62vw, 42dvh);
+  aspect-ratio: 5 / 7;
+  border: 3px dashed rgba(243, 235, 221, 0.85);
+  border-radius: 12px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* Ponto de destaque sobre o modelo na câmera: a posição vem da ArScene. */
+.ar-view__hotspot {
+  width: max(3rem, 48px);
+  min-height: max(3rem, 48px);
+  padding: 0;
+  border: 2px solid var(--dourado);
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+.ar-view__hotspot:hover {
+  background: var(--paper-raised);
+}
+
+.ar-view__hotspot:focus-visible {
+  outline-color: var(--paper);
+  outline-offset: 2px;
+}
+
+/* Painel de informações: não modal, ocupa só a parte de baixo. */
+.ar-sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  max-height: 55dvh;
+  border-top: 3px solid var(--dourado);
+  border-radius: 10px 10px 0 0;
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+
+.ar-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 1rem max(env(safe-area-inset-right), 1.25rem) 0.75rem
+    max(env(safe-area-inset-left), 1.25rem);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ar-sheet__title {
+  font-size: var(--step-3);
+  line-height: 1.2;
+}
+
+.ar-sheet__latin {
+  font-family: var(--font-display);
+  color: var(--ink-soft);
+}
+
+.ar-sheet__close {
+  margin-right: -0.5rem;
+}
+
+.ar-sheet__body {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem max(env(safe-area-inset-right), 1.25rem) max(env(safe-area-inset-bottom), 1.25rem)
+    max(env(safe-area-inset-left), 1.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.ar-sheet__body p {
+  color: var(--ink-brown);
+}
+
+.ar-sheet__subtitle {
+  margin-bottom: 0.375rem;
+  font-size: var(--step-1);
+}
+
+.ar-sheet__source {
+  font-size: var(--step--1);
+}
+
+.ar-sheet__body .ar-sheet__source {
+  color: var(--ink-soft);
+}
+
+/* Prévia da foto: acima do painel, com rolagem própria. */
+.ar-photo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: calc(100dvh - 4.5rem);
+  padding: 1rem max(env(safe-area-inset-right), 1.25rem) max(env(safe-area-inset-bottom), 1.25rem)
+    max(env(safe-area-inset-left), 1.25rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 3px solid var(--dourado);
+  border-radius: 10px 10px 0 0;
+  background: var(--paper-raised);
+  color: var(--ink);
+}
+
+.ar-photo__title {
+  font-size: var(--step-2);
+}
+
+.ar-photo__image {
+  display: block;
+  width: 100%;
+  max-height: 52dvh;
+  object-fit: contain;
+  border-radius: 3px;
+  background: var(--paper-sunk);
+}
+
+.ar-photo__note {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.ar-photo .actions {
+  margin-top: 0;
+}
+
+/* Sobre o papel, o botão claro ganha contorno, como o secundário. */
+.ar-photo .button--light {
+  border-color: var(--ink);
+}
+
+.ar-photo .button--light:hover {
+  background: var(--hover);
+}
+
+@media (min-width: 40rem) {
+  .ar-photo {
+    right: auto;
+    left: 50%;
+    width: min(32rem, 100%);
+    transform: translateX(-50%);
+  }
+}
+
+/* Celular deitado: painéis à direita para não cobrir a carta. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .ar-view__bar {
+    padding-top: max(env(safe-area-inset-top), 0.5rem);
+    padding-bottom: 0.5rem;
+  }
+
+  .ar-view__status {
+    flex-basis: 14rem;
+    order: 0;
+  }
+
+  .ar-sheet,
+  .ar-photo {
+    top: auto;
+    right: 0;
+    left: auto;
+    width: min(26rem, 55vw);
+    max-height: 72dvh;
+    border-radius: 10px 0 0 0;
+    transform: none;
+  }
+
+  .ar-photo__image {
+    max-height: 40dvh;
   }
 }
 
@@ -756,37 +1337,44 @@
 
 .steps {
   display: grid;
-  gap: 2rem;
-  margin-top: 2.5rem;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
   list-style: none;
   counter-reset: step;
 }
 
+/* Numeração de guia de campo: algarismo serifado e fio dourado. */
 .steps > li {
   position: relative;
-  padding-left: 3.25rem;
+  padding: 0.75rem 0 0 3.25rem;
+  border-top: 1px solid var(--rule);
   counter-increment: step;
 }
 
 .steps > li::before {
-  content: counter(step);
+  content: counter(step, decimal-leading-zero);
   position: absolute;
-  top: -0.2rem;
+  top: 0.5rem;
   left: 0;
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1.5px solid var(--terracota);
-  border-radius: 50%;
-  color: var(--terracota);
   font-family: var(--font-display);
+  font-size: var(--step-3);
   font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ocre);
+}
+
+.steps > li > p {
+  color: var(--ink-brown);
+}
+
+.steps .text-button {
+  margin-top: 0.5rem;
 }
 
 .help-section {
-  margin-top: 3rem;
-  padding-top: 2rem;
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--rule);
 }
 
@@ -794,30 +1382,85 @@
   margin-top: 1rem;
 }
 
+.download-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-top: 0.75rem;
+  list-style: none;
+}
+
+.download-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: var(--touch);
+  font-weight: 600;
+}
+
 /* ---------- Preferências ---------- */
 
 .settings {
   display: grid;
-  gap: 2.5rem;
-  margin-top: 2.25rem;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
 }
 
 .setting {
   min-width: 0;
   margin: 0;
-  padding: 0;
+  padding: var(--space-4) 0 0;
   border: 0;
+  border-top: 1px solid var(--rule);
 }
 
+/* A legenda de um fieldset não acompanha o padding; o fio fica acima dela. */
 .setting legend {
+  float: left;
+  width: 100%;
   padding: 0;
+}
+
+.setting legend + * {
+  clear: left;
+}
+
+.setting__label {
+  padding-top: 0.875rem;
+  font-weight: 600;
+}
+
+.setting__subtitle {
+  margin-top: var(--space-4);
+  font-size: var(--step-1);
+}
+
+.setting__note {
+  margin-top: 0.5rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.setting__note:empty {
+  display: none;
+}
+
+.setting > p:not([class]) {
+  margin-top: 0.75rem;
+  color: var(--ink-brown);
+}
+
+.setting > p + .button,
+.setting > .button {
+  margin-top: 0.5rem;
+  margin-left: -0.5rem;
 }
 
 .segmented {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.875rem;
+  margin-top: 0.625rem;
 }
 
 .segmented__option {
@@ -838,19 +1481,28 @@
   display: inline-flex;
   align-items: center;
   min-height: max(3rem, 48px);
-  padding: 0.5rem 1.25rem;
+  padding: 0.5rem 1.125rem;
   border: 1px solid var(--rule-control);
   border-radius: var(--radius);
   background: var(--paper-raised);
   font-weight: 600;
 }
 
-.segmented__option:nth-child(2) span {
-  font-size: 1.125rem;
+/* Cada opção mostra o próprio tamanho, em relação ao texto atual. */
+.segmented__option--large span {
+  font-size: 1.125em;
 }
 
-.segmented__option:nth-child(3) span {
-  font-size: 1.25rem;
+.segmented__option--larger span {
+  font-size: 1.25em;
+}
+
+.segmented__option--largest span {
+  font-size: 1.375em;
+}
+
+.segmented__option:hover input:not(:checked) + span {
+  border-color: var(--ink);
 }
 
 .segmented__option input:checked + span {
@@ -864,36 +1516,26 @@
   outline-offset: 3px;
 }
 
-.check {
+.check-field + .check-field,
+.volume + .check-field,
+.volume-row + .check-field {
+  margin-top: 0.25rem;
+}
+
+.volume-row {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  min-height: var(--touch);
-  margin-top: 0.875rem;
-  cursor: pointer;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 1rem;
 }
 
-.check input {
-  flex: none;
-  width: 1.375rem;
-  height: 1.375rem;
-  margin: 0.1rem 0 0;
-  accent-color: var(--terracota);
+.volume-row .volume {
+  flex: 1 1 16rem;
 }
 
-.setting__note {
-  margin-top: 0.5rem;
-  font-size: var(--step--1);
-  color: var(--ink-soft);
-}
-
-.setting__note:empty {
-  display: none;
-}
-
-.setting > p + .button {
-  margin-top: 0.75rem;
-  margin-left: -0.5rem;
+.volume input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .confirm {
@@ -918,7 +1560,16 @@
 }
 
 .credits-section {
-  margin-top: 3rem;
+  margin-top: var(--space-5);
+}
+
+.credits-section > p {
+  color: var(--ink-brown);
+}
+
+.credits-section .definition-list,
+.credits-section .attribution-list {
+  margin-top: 0.75rem;
 }
 
 .attribution-list {
@@ -930,10 +1581,110 @@
   border-top: 1px solid var(--rule);
 }
 
+.attribution-list li p {
+  color: var(--ink-brown);
+}
+
 .attribution-list li p + p {
   margin-top: 0.15rem;
 }
 
-.attribution-list__asset {
+.attribution-list .attribution-list__asset {
   font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- Imprimir as cartas ---------- */
+
+.print-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+  list-style: none;
+}
+
+.print-sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  outline: 1px solid var(--rule);
+}
+
+/* ---------- Impressão ---------- */
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff;
+  }
+
+  #root {
+    overflow: visible;
+  }
+
+  .skip-link,
+  .masthead,
+  .primary-nav,
+  .colophon,
+  .back-link,
+  .no-print,
+  .viewer__toolbar,
+  .viewer__clips,
+  .narration,
+  .actions {
+    display: none !important;
+  }
+
+  .page {
+    min-height: 0;
+    display: block;
+  }
+
+  .page__main {
+    max-width: none;
+    padding: 0;
+  }
+
+  :focus,
+  :focus-visible {
+    outline: none !important;
+  }
+
+  .learn__aside,
+  .viewer {
+    position: static;
+  }
+
+  /* Cartas: 2 × 2 por folha A4, ~94 × 132 mm (perto do A6), com fio de corte. */
+  .print-sheet {
+    display: grid;
+    grid-template-columns: repeat(2, 94mm);
+    justify-content: center;
+    gap: 6mm;
+    margin: 0;
+  }
+
+  .print-sheet li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-sheet li:nth-child(4n + 1):not(:first-child) {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  .print-sheet img {
+    width: 94mm;
+    height: auto;
+    max-height: none;
+    outline: 0.2mm dashed #999;
+    outline-offset: 0;
+  }
 }

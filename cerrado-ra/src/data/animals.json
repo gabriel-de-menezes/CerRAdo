@@ -17,11 +17,11 @@
     ],
     "hotspot": {
       "label": "Audição & Percepção",
-      "info": "As orelhas grandes e eretas do lobo-guará giram independentemente para detectar roedores e presas na vegetação densa do Cerrado."
+      "info": "As orelhas grandes e eretas do lobo-guará giram independentemente para detectar roedores e presas na vegetação densa do Cerrado.",
+      "point": [0.1, 0.5, 0.8]
     },
     "carta": "/cards/card-lobo-guara.png",
     "modelo": "/models/lobo-guara.glb",
-    "disponivel": true,
     "resumo": "O maior canídeo da América do Sul vive nos campos abertos do Cerrado. Tem pernas longas, orelhas grandes e pelagem avermelhada.",
     "observar": [
       {

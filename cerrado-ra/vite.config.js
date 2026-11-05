@@ -1,4 +1,4 @@
-import { statSync } from 'node:fs'
+import { readdirSync, statSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
@@ -11,6 +11,30 @@ function arTargetPresent() {
   } catch {
     return false
   }
+}
+
+// Inventário dos modelos e áudios que existem de fato em public/. O app só
+// pede ao servidor arquivos listados aqui; caminhos previstos em animals.json
+// sem arquivo correspondente aparecem como "em preparação".
+function publicInventory(folders = ['models', 'audio']) {
+  const files = []
+  const walk = (relative) => {
+    let entries
+    try {
+      entries = readdirSync(new URL(`./public/${relative}/`, import.meta.url), {
+        withFileTypes: true,
+      })
+    } catch {
+      return
+    }
+    entries.forEach((entry) => {
+      const path = `${relative}/${entry.name}`
+      if (entry.isDirectory()) walk(path)
+      else if (statSync(new URL(`./public/${path}`, import.meta.url)).size > 0) files.push(path)
+    })
+  }
+  folders.forEach(walk)
+  return files
 }
 
 // https://vite.dev/config/
@@ -35,5 +59,6 @@ export default defineConfig({
   },
   define: {
     'import.meta.env.VITE_AR_TARGET_PRESENT': JSON.stringify(String(arTargetPresent())),
+    'import.meta.env.VITE_PUBLIC_INVENTORY': JSON.stringify(JSON.stringify(publicInventory())),
   },
 })

@@ -2,7 +2,19 @@
 
 Aplicação web desenvolvida em React + Vite + Three.js + MindAR para o Projeto Aplicado V (UnDF · 2026.2).
 
-A versão atual traz **uma espécie: o lobo-guará**, a única com `"disponivel": true` em `src/data/animals.json`. As demais espécies permanecem nos dados para versões futuras e são filtradas pelo app, sem aparecer na navegação.
+O guia traz **cinco espécies navegáveis**: lobo-guará, tamanduá-bandeira, seriema, onça-pintada e sucuri (`src/data/animals.json`). Todas têm ficha, carta, pergunta no quiz e lugar no álbum. Recursos de mídia são detectados pelo inventário real de `public/` no build: o que não existe aparece como "em preparação" e nunca é pedido ao servidor.
+
+| Recurso | Situação nesta versão |
+|---------|-----------------------|
+| Fichas, quiz, álbum, cartas para imprimir | As 5 espécies |
+| Reconhecimento das cartas pela câmera | As 5 cartas, compiladas em `public/targets/cartas.mind` |
+| Modelo 3D (galeria e câmera) | Só o lobo-guará (`public/models/lobo-guara.glb`); nas outras 4, forma neutra e aviso "Modelo 3D em preparação" |
+| Animações dos modelos | Pendentes (o app toca a primeira animação de um GLB, se ela existir) |
+| Som real dos animais e narração gravada | Pendentes (caminhos previstos em `animals.json`, sem arquivos em `public/`) |
+| Leitura das fichas em voz alta | Voz sintetizada pelo navegador (Web Speech), quando suportada |
+| Som ambiente e efeitos | Sintetizados no aparelho com Web Audio; desligados por padrão |
+
+O app **não está publicado**: as instruções abaixo valem para execução local.
 
 ---
 
@@ -23,47 +35,71 @@ O servidor usa HTTPS autoassinado (`@vitejs/plugin-basic-ssl`) e `host: true`.
 
 *(Se a rede local bloquear conexões diretas entre dispositivos, utilize um túnel como `cloudflared tunnel --url https://localhost:5173` ou `ngrok`).*
 
-### 3. Usar a RA com a carta
+### 3. Usar a RA com as cartas
 
-A RA reconhece **apenas a carta do lobo-guará** (`public/cards/card-lobo-guara.png`, índice 0 do alvo).
+A câmera reconhece **as cinco cartas** (`public/cards/card-*.png`). Não é preciso escolher o animal antes: a carta reconhecida define o animal mostrado.
 
-1. Tenha a carta em mãos: baixe-a na tela Câmera (**Baixar a carta**) e imprima (A6 ou A5), ou abra a imagem em outra tela (computador ou tablet).
+1. Tenha as cartas em mãos: imprima pela tela **Imprimir** (`#/imprimir`), baixe uma a uma na tela Câmera ou em Como usar, ou abra a imagem em outra tela.
 2. Escolha um lugar com **boa luz**, sem reflexos sobre a carta. Deixe a carta plana, de preferência sobre a mesa.
 3. Abra a tela **Câmera** e toque em **Abrir câmera**. A câmera só é pedida depois desse toque, usando a câmera traseira e sem microfone.
    - **Android (Chrome):** toque em *Permitir* no pedido de câmera. Se negou antes, libere em ⋮ > Configurações > Configurações do site > Câmera.
    - **iPhone (Safari):** toque em *Permitir*. Se negou antes, libere em Ajustes > Safari > Câmera (ou em aA > Ajustes do Site, na barra de endereço).
-4. Aponte para a carta inteira. A barra superior mostra o estado: carregando, procurando, **carta reconhecida** ou **carta perdida**. O lobo aparece em pé sobre a carta apenas enquanto ela é reconhecida; se a carta sair da imagem, o modelo some e o app pede para apontar de novo.
-5. Arraste com um dedo para girar o lobo e use dois dedos para aproximar ou afastar. **Restaurar posição** volta ao enquadramento inicial.
-6. Toque em **Informações** para abrir o painel com resumo, dieta, habitat, conservação, curiosidades e ficha. A câmera continua aberta; role o painel e feche com **Fechar informações** (ou Esc no teclado).
+4. Aponte para a carta inteira. A barra superior mostra o estado: carregando, procurando, **carta reconhecida** (com o nome do animal) ou **carta perdida**. Uma carta por vez é rastreada.
+   - **Lobo-guará:** o modelo 3D é baixado só quando a carta é reconhecida pela primeira vez e fica em memória enquanto a câmera estiver aberta. Durante o download a barra mostra "Carregando o modelo 3D…". Se o download falhar, a câmera continua aberta e uma nova tentativa acontece quando a carta for reconhecida de novo. Sobre o modelo aparece um ponto de destaque (botão acessível) que abre as informações na seção correspondente.
+   - **Demais espécies:** aparece uma forma neutra (um seixo low-poly) e o aviso "Modelo 3D em preparação". Nenhum outro animal é mostrado no lugar.
+5. Arraste com um dedo para girar e use dois dedos para aproximar ou afastar. **Restaurar posição** volta ao enquadramento inicial do animal atual.
+6. Toque em **Informações** para abrir o painel com leitura em voz alta, resumo, dieta, habitat, conservação, destaque e curiosidades. O painel não fecha a câmera; ao reconhecer outra carta ele passa a mostrar o novo animal e a leitura anterior é interrompida. Feche com **Fechar informações** (ou Esc).
 7. Toque em **Fechar câmera** para sair. A câmera também é desligada ao trocar de aba, bloquear a tela ou sair da página; para voltar, toque de novo em **Abrir câmera**.
 
-Em caso de erro (permissão negada, sem câmera, câmera em uso, página sem HTTPS, sem WebGL, falha no alvo ou no modelo, ou demora excessiva), a tela explica o motivo e oferece **Tentar de novo**, **Explorar em 3D** e **Voltar ao início**.
+Em caso de erro (permissão negada, sem câmera, câmera em uso, página sem HTTPS, sem WebGL, falha no arquivo de reconhecimento ou demora excessiva), a tela explica o motivo e oferece **Tentar de novo**, **Abrir a galeria** e **Voltar ao início**.
 
-> As instruções acima descrevem o comportamento implementado; a RA não foi testada pela equipe de desenvolvimento em todos os modelos de iPhone e Android.
+#### Foto
+Com a carta reconhecida, **Tirar foto** junta o quadro da câmera e a cena 3D numa imagem JPEG gerada no aparelho. A prévia oferece **Salvar foto** (download) e, quando o navegador permite compartilhar arquivos (`navigator.canShare`), **Compartilhar**, em um toque separado. Cancelar o compartilhamento não abre nada nem baixa a foto. Sem essas APIs, a prévia orienta a tocar e segurar a imagem. A foto fica só na memória da página até a pessoa salvar ou compartilhar, e é descartada ao tirar outra, descartar, fechar a câmera ou sair da tela.
+
+> As instruções acima descrevem o comportamento implementado. O reconhecimento das cinco cartas foi validado com o detector e o matcher do MindAR em CPU, a partir das imagens das cartas; o uso com cartas impressas e câmeras de celulares reais ainda precisa ser verificado.
+
+---
+
+## 🔊 Som e acessibilidade
+
+- **Leitura em voz alta:** fichas e painel da câmera usam a voz sintetizada do navegador, só por toque da pessoa, com legendas opcionais. Não é gravação.
+- **Som ambiente e efeitos:** vento e toques curtos sintetizados com Web Audio, desligados por padrão e ativados em Preferências. O áudio é preparado no próprio toque que liga a opção (exigência do Safari no iPhone); nada toca sozinho ao abrir o app. Volume e "Desligar todos os sons" valem na hora. O som para quando a página fica oculta.
+- **Leitura e contraste:** quatro tamanhos de texto e alto contraste, aplicados a todas as telas.
+- **Movimento:** o giro automático do modelo na galeria pode ser desligado e respeita "reduzir movimento" do sistema.
+- **Teclado e leitores de tela:** galeria 3D operável por teclado (setas, + e −, 0), painéis não modais com foco gerenciado, mensagens de estado anunciadas.
 
 ---
 
 ## 🧭 Fluxo e rotas
 
-A navegação usa rotas por hash (`src/hooks/useHashRoute.js`), o que funciona em qualquer hospedagem estática. Hash desconhecido volta para o início.
+A navegação usa rotas por hash (`src/hooks/useHashRoute.js`), o que funciona em qualquer hospedagem estática. Hash desconhecido volta para o início; ID de espécie inválido volta ao álbum com aviso.
 
 | Rota | Tela | Conteúdo |
 |------|------|----------|
 | `#/` | `Home` | Início |
-| `#/explorar` | `Explore` | Modelo 3D do lobo-guará no navegador, sem câmera |
-| `#/camera` | `Camera` | Realidade aumentada sobre a carta (depende do alvo, ver abaixo) |
-| `#/ficha` | `Learn` | Ficha da espécie, com leitura em voz pelo navegador quando suportada |
-| `#/quiz` | `Quiz` | Perguntas sobre o lobo-guará |
-| `#/album` | `Album` | Espécies desbloqueadas |
-| `#/como-usar` | `Help` | Instruções de uso |
-| `#/preferencias` | `Settings` | Preferências do usuário |
+| `#/album` | `Album` | As 5 espécies, com o progresso do álbum |
+| `#/explorar/<id>` | `Explore` | Galeria 3D da espécie, sem câmera (modelo real ou forma neutra) |
+| `#/ficha/<id>` | `Learn` | Ficha da espécie, leitura em voz alta e **Registrar no álbum** |
+| `#/camera` | `Camera` | Realidade aumentada sobre as cartas |
+| `#/quiz` | `Quiz` | Cinco perguntas, uma por espécie |
+| `#/imprimir` | `PrintCards` | As cinco cartas prontas para imprimir |
+| `#/como-usar` | `Help` | Instruções e download das cartas |
+| `#/preferencias` | `Settings` | Texto, contraste, sons e movimento |
 | `#/creditos` | `Credits` | Equipe, orientação e créditos de mídia |
 
-Progresso e preferências são salvos no `localStorage`; se ele estiver indisponível ou falhar, os dados ficam apenas em memória durante a sessão (`src/lib/storage.js`).
+`<id>`: `lobo-guara`, `tamandua-bandeira`, `seriema`, `onca-pintada`, `sucuri`.
+
+### Álbum
+Um animal entra no álbum quando o **modelo 3D real** é exibido (galeria ou câmera com a carta visível) ou quando a pessoa toca em **Registrar no álbum** na ficha. A forma neutra não registra nada sozinha. Progresso e preferências ficam no `localStorage`; se ele estiver indisponível ou falhar, os dados ficam apenas em memória durante a sessão (`src/lib/storage.js`).
 
 ### Alvo de RA (`cartas.mind`)
 
-`public/targets/cartas.mind` contém **um único alvo, índice 0: a carta do lobo-guará**, compilado com o algoritmo do MindAR 1.2.5 (formato `.mind` v2) a partir do recorte da ilustração de `public/cards/card-lobo-guara.png`: região (80, 160, 920, 1040), 840×880 px, redimensionada para 600×629. A carta inteira não é o alvo (veja `public/targets/README.md`). O `vite.config.js` verifica se o arquivo existe ao iniciar o dev server ou o build; sem ele, a tela Câmera informa que a RA não está disponível e a exploração 3D continua funcionando. O app também confere, antes de abrir a câmera, se o arquivo baixado é um `.mind` versão 2 (e não uma página HTML de fallback da hospedagem). Depois de trocar o arquivo, reinicie `npm run dev` ou refaça o build.
+`public/targets/cartas.mind` contém **cinco alvos** (`.mind` v2, algoritmo oficial do MindAR 1.2.5), um por carta, nos índices iguais ao `targetIndex` de `animals.json`: 0 lobo-guará, 1 tamanduá-bandeira, 2 seriema, 3 onça-pintada, 4 sucuri. Cada alvo é o recorte da ilustração da carta, não a carta inteira (veja `public/targets/README.md`). Os índices usados pelo app estão em `COMPILED_TARGET_INDEXES` (`src/lib/arTarget.js`).
+
+O `vite.config.js` verifica se o arquivo existe ao iniciar o dev server ou o build; sem ele, a tela Câmera informa que a RA não está disponível e a galeria 3D continua funcionando. Antes de abrir a câmera, o app confere se o arquivo baixado é um `.mind` versão 2 (e não uma página HTML de fallback da hospedagem). Depois de trocar o arquivo, reinicie `npm run dev` ou refaça o build.
+
+### Privacidade
+Sem cadastro e sem envio de dados. A imagem da câmera é processada no aparelho; a câmera só liga após o toque em **Abrir câmera** e é desligada ao sair. Fotos só existem quando a pessoa toca em **Tirar foto** e só saem do aparelho se ela escolher salvar ou compartilhar.
 
 ---
 
@@ -72,18 +108,18 @@ Progresso e preferências são salvos no `localStorage`; se ele estiver indispon
 ```
 cerrado-ra/
 ├── public/
-│   ├── targets/          # Alvo compilado (cartas.mind, índice 0 = lobo-guará)
+│   ├── targets/          # cartas.mind (5 alvos) e README do alvo
 │   ├── models/           # lobo-guara.glb (único modelo disponível)
 │   ├── cards/            # Artes das cartas
 │   └── images/           # Imagens de apoio
 ├── src/
-│   ├── screens/          # Home, Explore, Camera, Learn, Quiz, Album, Help, Settings, Credits
-│   ├── ar/               # Cena AR com MindARThree e gestos
-│   ├── components/       # Page, ModelViewer, Plate, Icon, Wordmark, LoadBoundary
+│   ├── screens/          # Home, Album, Explore, Learn, Camera, Quiz, PrintCards, Help, Settings, Credits
+│   ├── ar/               # Cena de RA (MindAR), sessão segura, gestos, pose e forma neutra
+│   ├── components/       # Page, ModelViewer, ArInfoSheet, Narration, SpeciesSound, Icon, ...
 │   ├── data/             # animals.json, quiz.json, credits.json
 │   ├── design-system/    # tokens.css, components.css, screens.css
 │   ├── hooks/            # useHashRoute, useAlbum, usePreferences, useSpeech
-│   └── lib/              # storage, arTarget, assets, routeContext
+│   └── lib/              # species, resources, arTarget, arInventory, soundscape, storage, assets
 ```
 
 ---

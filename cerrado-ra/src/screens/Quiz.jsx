@@ -2,29 +2,46 @@ import { useEffect, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
 import quizData from '../data/quiz.json'
+import { playEffect } from '../lib/soundscape'
+import { getSpecies, SPECIES, speciesHref } from '../lib/species'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E']
 
+// Uma pergunta por espécie, na ordem das cartas.
+const QUESTIONS = SPECIES.map((animal) =>
+  quizData.find((question) => question.especie === animal.id)
+).filter(
+  (question) =>
+    question &&
+    Array.isArray(question.opcoes) &&
+    question.respostaCorreta >= 0 &&
+    question.respostaCorreta < question.opcoes.length
+)
+
+const VULNERABLE = SPECIES.filter((animal) => /vulnerável/i.test(animal.statusConservacao))
+
 function resultMessage(score, total) {
-  if (score === total) return 'Você domina a ficha do lobo-guará.'
-  if (score >= total - 1) return 'Quase tudo certo. Releia a ficha para revisar o que faltou.'
-  return 'Releia a ficha com calma e tente de novo.'
+  if (score === total) return 'Você acertou tudo. As fichas não têm segredo para você.'
+  if (score >= total - 1) return 'Quase tudo certo. Vale reler a ficha da pergunta que faltou.'
+  return 'Releia as fichas com calma e tente de novo quando quiser.'
 }
 
-export default function Quiz({ animal, discovered }) {
-  const questions = quizData[animal.id] || []
+export default function Quiz() {
   const [index, setIndex] = useState(0)
-  const [selected, setSelected] = useState(null)
-  const [score, setScore] = useState(0)
+  const [answers, setAnswers] = useState([])
   const [finished, setFinished] = useState(false)
   const questionRef = useRef(null)
   const nextRef = useRef(null)
   const resultRef = useRef(null)
   const lastStep = useRef({ index, finished })
 
-  const question = questions[index]
+  const total = QUESTIONS.length
+  const question = QUESTIONS[index]
+  const animal = question ? getSpecies(question.especie) : null
+  const selected = answers[index] ?? null
   const answered = selected !== null
-  const isLast = index === questions.length - 1
+  const isLast = index === total - 1
+  const score = answers.filter((answer, i) => answer === QUESTIONS[i].respostaCorreta).length
 
   useEffect(() => {
     if (answered) nextRef.current?.focus()
@@ -41,33 +58,34 @@ export default function Quiz({ animal, discovered }) {
 
   const choose = (optionIndex) => {
     if (answered) return
-    setSelected(optionIndex)
-    if (optionIndex === question.respostaCorreta) setScore((value) => value + 1)
+    setAnswers((previous) => {
+      const next = [...previous]
+      next[index] = optionIndex
+      return next
+    })
+    playEffect(optionIndex === question.respostaCorreta ? 'correct' : 'wrong')
   }
 
   const next = () => {
-    if (isLast) {
-      setFinished(true)
-      return
-    }
-    setIndex((value) => value + 1)
-    setSelected(null)
+    if (isLast) setFinished(true)
+    else setIndex((value) => value + 1)
   }
 
   const restart = () => {
     setIndex(0)
-    setSelected(null)
-    setScore(0)
+    setAnswers([])
     setFinished(false)
   }
 
   return (
-    <Page back={{ href: '#/ficha', label: 'Ficha' }} variant="narrow">
+    <Page variant="narrow">
       <header className="screen-head">
-        <PageTitle>Perguntas sobre o {animal.nomeComum.toLowerCase()}</PageTitle>
+        <p className="kicker">Quiz final</p>
+        <PageTitle>Cinco perguntas, cinco animais</PageTitle>
         {!finished && (
           <p className="lead">
-            Todas as respostas estão na <a href="#/ficha">ficha do lobo-guará</a>.
+            Uma pergunta sobre cada animal do guia. As respostas estão nas fichas, e você não
+            precisa ter completado o álbum.
           </p>
         )}
       </header>
@@ -75,10 +93,10 @@ export default function Quiz({ animal, discovered }) {
       {!finished && question && (
         <section className="quiz" aria-labelledby="quiz-question">
           <p className="quiz__progress">
-            Pergunta {index + 1} de {questions.length}
+            Pergunta {index + 1} de {total} · {animal?.nomeComum}
           </p>
           <div className="quiz__steps" aria-hidden="true">
-            {questions.map((item, itemIndex) => (
+            {QUESTIONS.map((item, itemIndex) => (
               <span
                 key={item.id}
                 className={itemIndex < index ? 'is-done' : itemIndex === index ? 'is-current' : ''}
@@ -144,6 +162,7 @@ export default function Quiz({ animal, discovered }) {
           {answered && (
             <button ref={nextRef} type="button" className="button button--primary" onClick={next}>
               {isLast ? 'Ver resultado' : 'Próxima pergunta'}
+              <Icon name="arrow" />
             </button>
           )}
         </section>
@@ -152,30 +171,41 @@ export default function Quiz({ animal, discovered }) {
       {finished && (
         <section className="quiz-result" aria-labelledby="quiz-result">
           <h2 id="quiz-result" ref={resultRef} tabIndex={-1} className="quiz-result__score">
-            Você acertou {score} de {questions.length}.
+            Você acertou {score} de {total}.
           </h2>
-          <p className="lead">{resultMessage(score, questions.length)}</p>
-          {!discovered && (
-            <p>Abra o modelo 3D para registrar o lobo-guará no seu álbum de campo.</p>
-          )}
+          <p className="lead">{resultMessage(score, total)}</p>
+
+          <div className="quiz-result__conservation">
+            <h3 className="section-title">E a conservação?</h3>
+            <p>
+              {VULNERABLE.length} dos {SPECIES.length} animais do guia aparecem como vulneráveis
+              nas fichas. Conhecer cada um é o primeiro passo para proteger o Cerrado.
+            </p>
+            <ul className="status-list">
+              {QUESTIONS.map((item, itemIndex) => {
+                const species = getSpecies(item.especie)
+                const right = answers[itemIndex] === item.respostaCorreta
+                return (
+                  <li key={item.id}>
+                    <a href={speciesHref('ficha', species.id)}>{species.nomeComum}</a>
+                    <span className="status-list__status">{species.statusConservacao}</span>
+                    <span className="status-list__answer">
+                      {right ? 'Você acertou' : 'Reveja a ficha'}
+                    </span>
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+
           <div className="actions">
             <button type="button" className="button button--primary" onClick={restart}>
               <Icon name="refresh" />
-              Refazer as perguntas
+              Refazer o quiz
             </button>
-            {discovered ? (
-              <a className="button button--secondary" href="#/album">
-                <Icon name="album" />
-                Abrir álbum
-              </a>
-            ) : (
-              <a className="button button--secondary" href="#/explorar">
-                <Icon name="cube" />
-                Explorar em 3D
-              </a>
-            )}
-            <a className="button button--quiet" href="#/ficha">
-              Reler a ficha
+            <a className="button button--secondary" href="#/album">
+              <Icon name="album" />
+              Abrir álbum
             </a>
           </div>
         </section>

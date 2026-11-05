@@ -6,10 +6,20 @@ import { clampScale } from './pose'
  * - 2 dedos: pinça para zoom, com escala limitada
  *
  * Sobre a carta, o eixo vertical é o Z da âncora (normal do papel).
+ * Aceita um grupo, uma lista (todos recebem a mesma transformação) ou uma
+ * função que devolve o grupo atual (ex.: só o da carta reconhecida); nesse
+ * caso a escala inicial vem de options.initialScale (padrão 1).
  */
-export function setupGestures(domElement, targetGroup, options = {}) {
+export function setupGestures(domElement, target, options = {}) {
   const axis = options.axis || 'z'
-  const initialScale = targetGroup.scale.x
+  const resolve = typeof target === 'function' ? target : () => target
+  const currentGroups = () => {
+    const value = resolve()
+    if (!value) return []
+    return Array.isArray(value) ? value : [value]
+  }
+  const initialScale =
+    typeof target === 'function' ? options.initialScale || 1 : currentGroups()[0].scale.x
   const minScale = initialScale * (options.minScale || 0.5)
   const maxScale = initialScale * (options.maxScale || 2.5)
   const pointers = new Map()
@@ -24,7 +34,8 @@ export function setupGestures(domElement, targetGroup, options = {}) {
     if (event.pointerType === 'mouse' && event.button !== 0) return
     domElement.setPointerCapture?.(event.pointerId)
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-    pinch = pointers.size === 2 ? { distance: distance(), scale: targetGroup.scale.x } : null
+    const first = currentGroups()[0]
+    pinch = pointers.size === 2 && first ? { distance: distance(), scale: first.scale.x } : null
   }
 
   const onPointerMove = (event) => {
@@ -33,10 +44,13 @@ export function setupGestures(domElement, targetGroup, options = {}) {
     const current = { x: event.clientX, y: event.clientY }
     pointers.set(event.pointerId, current)
     if (pointers.size === 1) {
-      targetGroup.rotation[axis] += (current.x - previous.x) * 0.01
+      const delta = (current.x - previous.x) * 0.01
+      currentGroups().forEach((group) => {
+        group.rotation[axis] += delta
+      })
     } else if (pointers.size === 2 && pinch && pinch.distance > 0) {
       const next = clampScale((pinch.scale * distance()) / pinch.distance, minScale, maxScale)
-      targetGroup.scale.setScalar(next)
+      currentGroups().forEach((group) => group.scale.setScalar(next))
     }
   }
 
@@ -46,8 +60,10 @@ export function setupGestures(domElement, targetGroup, options = {}) {
   }
 
   const resetTransform = () => {
-    targetGroup.rotation.set(0, 0, 0)
-    targetGroup.scale.setScalar(initialScale)
+    currentGroups().forEach((group) => {
+      group.rotation.set(0, 0, 0)
+      group.scale.setScalar(initialScale)
+    })
   }
 
   domElement.addEventListener('pointerdown', onPointerDown)

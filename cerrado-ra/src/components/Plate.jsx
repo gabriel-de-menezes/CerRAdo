@@ -1,14 +1,23 @@
 import { asset } from '../lib/assets'
 
-// Prancha com o recorte da ilustração da carta do lobo-guará: mostra só a
-// cena low poly, sem a moldura e o título impressos na carta.
-export default function Plate({ caption, className, loading = 'eager' }) {
+// Prancha com o recorte da ilustração low poly da carta: mostra só a cena,
+// sem a moldura e o título impressos. Todas as cartas usam o mesmo gabarito.
+// shape: tall (recorte inteiro) | wide (faixa central, para composições largas).
+export default function Plate({
+  animal,
+  caption,
+  className,
+  shape = 'tall',
+  loading = 'lazy',
+  decorative = false,
+}) {
+  const classes = ['plate', `plate--${shape}`, className].filter(Boolean).join(' ')
   return (
-    <figure className={className ? `plate ${className}` : 'plate'}>
+    <figure className={classes}>
       <div className="plate__crop">
         <img
-          src={asset('cards/card-lobo-guara.png')}
-          alt="Ilustração low poly de um lobo-guará caminhando no campo"
+          src={asset(animal.carta)}
+          alt={decorative ? '' : `Ilustração low poly: ${animal.nomeComum.toLowerCase()} no Cerrado`}
           width="1000"
           height="1400"
           loading={loading}

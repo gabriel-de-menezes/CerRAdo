@@ -13,16 +13,19 @@
   --paper: #f3ebdd;          /* pergaminho, fundo principal */
   --paper-raised: #faf6ee;   /* avisos e opções */
   --paper-sunk: #e8dcc6;     /* palco do modelo 3D */
+  --plate-ground: #e9c48a;   /* fundo das pranchas enquanto a imagem carrega */
 
   /* Tinta */
   --ink: #2f3a22;            /* verde-mata: títulos e texto */
   --ink-brown: #4e3b28;      /* texto de apoio */
   --ink-soft: #6a5638;       /* legendas e notas */
+  --on-accent: #fff;
 
   /* Acentos */
   --terracota: #a6461f;      /* ação principal */
   --terracota-deep: #8a3816; /* hover e links de ação */
-  --ocre: #7a5a2e;           /* "RA" da marca, citações */
+  --ocre: #7a5a2e;           /* "RA" da marca, numeração */
+  --oliva: #5f6b2f;          /* estado "encontrado" */
   --dourado: #d9a32b;        /* fios e marcadores decorativos */
 
   /* Estados */
@@ -33,8 +36,10 @@
 
   /* Linhas */
   --rule: rgba(47, 58, 34, 0.16);   /* divisórias */
+  --rule-strong: rgba(47, 58, 34, 0.32);
   --rule-control: #8c7a5c;          /* contorno de controles, 3,5:1 */
   --focus: #2f3a22;
+  --hover: rgba(47, 58, 34, 0.07);
 
   /* Tipografia: fontes do sistema, sem dependência de CDN */
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua',
@@ -42,25 +47,61 @@
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue',
     Arial, sans-serif;
 
+  --step--2: 0.8125rem;
   --step--1: 0.875rem;
   --step-0: 1rem;
   --step-1: 1.125rem;
   --step-2: 1.375rem;
   --step-3: 1.75rem;
   --step-4: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
-  --step-5: clamp(3rem, 2rem + 5vw, 5.25rem);
+  --step-5: clamp(2.5rem, 1.6rem + 4.2vw, 4.75rem);
+
+  /* Espaço */
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --space-6: 4rem;
 
   /* Layout */
   --shell: 76rem;
+  --measure: 40rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --touch: max(2.75rem, 44px);
   --radius: 6px;
+  --tabbar: 4rem;
 }
 
 html[data-font-size='large'] {
-  font-size: 112.5%;
+  font-size: 125%;
 }
 
 html[data-font-size='larger'] {
-  font-size: 125%;
+  font-size: 150%;
+}
+
+html[data-font-size='largest'] {
+  font-size: 200%;
+}
+
+/* Alto contraste: mesma paleta, tinta mais escura e fios mais fortes. */
+html[data-contrast='high'] {
+  --paper: #fffdf8;
+  --paper-raised: #ffffff;
+  --paper-sunk: #efe6d4;
+  --ink: #131a0b;
+  --ink-brown: #2b2016;
+  --ink-soft: #3a2e1f;
+  --terracota: #8a3816;
+  --terracota-deep: #6a2a0f;
+  --ocre: #5a4120;
+  --oliva: #3e4a14;
+  --right: #2a4410;
+  --wrong: #6e220f;
+  --rule: rgba(19, 26, 11, 0.45);
+  --rule-strong: rgba(19, 26, 11, 0.7);
+  --rule-control: #3a2e1f;
+  --focus: #000;
+  --hover: rgba(19, 26, 11, 0.1);
 }
