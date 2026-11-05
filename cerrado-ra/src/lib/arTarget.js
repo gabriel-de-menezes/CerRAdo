@@ -5,6 +5,11 @@ export const AR_TARGET_URL = asset('targets/cartas.mind')
 // Definido em vite.config.js a partir do inventário real de public/targets.
 export const AR_TARGET_IN_BUILD = import.meta.env.VITE_AR_TARGET_PRESENT === 'true'
 
+// Índices compilados no cartas.mind atual (veja public/targets/README.md):
+// 0 lobo-guará, 1 tamanduá-bandeira, 2 seriema, 3 onça-pintada, 4 sucuri,
+// iguais ao targetIndex de cada espécie em animals.json.
+export const COMPILED_TARGET_INDEXES = [0, 1, 2, 3, 4]
+
 // Um .mind do MindAR 1.2.5 é msgpack de { v: 2, dataList: [...] }: começa com
 // um mapa de 2 chaves (0x82), a chave "v" (0xa1 0x76) e o inteiro 2.
 // Páginas HTML devolvidas por hospedagens estáticas no lugar do arquivo

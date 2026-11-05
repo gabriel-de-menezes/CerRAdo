@@ -52,15 +52,49 @@ function createContactShadow() {
   return mesh
 }
 
-export default function ModelViewer({ src, label, autoRotate, onStatus, onProgress, ref }) {
+// Forma neutra para espécies ainda sem modelo: um seixo facetado, sem
+// pretender representar o animal. Serve só para os controles da galeria.
+function createPlaceholder() {
+  const group = new THREE.Group()
+  const geometry = new THREE.IcosahedronGeometry(1, 1)
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({ color: 0xcdb991, roughness: 1, metalness: 0, flatShading: true })
+  )
+  const edges = new THREE.LineSegments(
+    new THREE.EdgesGeometry(geometry),
+    new THREE.LineBasicMaterial({ color: 0x6a5638, transparent: true, opacity: 0.35 })
+  )
+  ;[mesh, edges].forEach((object) => object.scale.set(1.3, 0.78, 0.92))
+  group.add(mesh, edges)
+  return group
+}
+
+// src: URL do GLB. Sem src, mostra a forma neutra (placeholder).
+// hotspot: { point: [x, y, z] no espaço do modelo, label } — só é desenhado
+// quando a espécie tem um ponto real definido nos dados.
+export default function ModelViewer({
+  src,
+  label,
+  autoRotate,
+  hotspot,
+  onHotspot,
+  onStatus,
+  onProgress,
+  onClips,
+  ref,
+}) {
   const containerRef = useRef(null)
+  const hotspotRef = useRef(null)
   const apiRef = useRef(null)
-  const callbacksRef = useRef({ onStatus, onProgress })
+  const callbacksRef = useRef({ onStatus, onProgress, onClips })
   const autoRotateRef = useRef(autoRotate)
+  const hotspotPoint = hotspot?.point
+  const hotspotKey = Array.isArray(hotspotPoint) ? hotspotPoint.join(',') : ''
 
   useEffect(() => {
-    callbacksRef.current = { onStatus, onProgress }
-  }, [onStatus, onProgress])
+    callbacksRef.current = { onStatus, onProgress, onClips }
+  }, [onStatus, onProgress, onClips])
 
   useEffect(() => {
     autoRotateRef.current = autoRotate
@@ -75,6 +109,8 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
       tilt: (direction) => apiRef.current?.tilt(direction),
       view: (name) => apiRef.current?.view(name),
       reset: () => apiRef.current?.reset(),
+      playClip: (name) => apiRef.current?.playClip(name),
+      stopClip: () => apiRef.current?.stopClip(),
     }),
     []
   )
@@ -128,8 +164,15 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
     let modelReady = false
     let userAdjusted = false
     let tween = null
+    let model = null
+    let mixer = null
+    let actions = new Map()
+    const clock = new THREE.Clock()
     const spherical = new THREE.Spherical()
     const offset = new THREE.Vector3()
+    const hotspotLocal = hotspotKey ? new THREE.Vector3(...hotspotKey.split(',').map(Number)) : null
+    const hotspotWorld = new THREE.Vector3()
+    const toCamera = new THREE.Vector3()
 
     const computeFit = () => {
       const verticalFov = THREE.MathUtils.degToRad(camera.fov)
@@ -216,6 +259,16 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
       setAutoRotate(enabled) {
         controls.autoRotate = modelReady && enabled && !reducedMotion && !userAdjusted
       },
+      // Só clipes que vieram de fato no GLB.
+      playClip(name) {
+        const action = actions.get(name)
+        if (!action) return
+        actions.forEach((other) => other !== action && other.stop())
+        action.reset().play()
+      },
+      stopClip() {
+        actions.forEach((action) => action.stop())
+      },
     }
     apiRef.current = api
 
@@ -256,7 +309,27 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
     }
     canvas.addEventListener('webglcontextlost', onContextLost)
 
+    // Projeta o ponto de destaque na tela e o esconde quando fica atrás do corpo.
+    const updateHotspot = () => {
+      const element = hotspotRef.current
+      if (!element || !hotspotLocal) return
+      if (!model) {
+        element.hidden = true
+        return
+      }
+      hotspotWorld.copy(hotspotLocal).applyMatrix4(model.matrixWorld)
+      toCamera.copy(camera.position).sub(hotspotWorld)
+      const facing = hotspotWorld.dot(toCamera) > 0
+      const projected = hotspotWorld.clone().project(camera)
+      element.hidden = !facing || projected.z > 1
+      const x = ((projected.x + 1) / 2) * container.clientWidth
+      const y = ((1 - projected.y) / 2) * container.clientHeight
+      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
+    }
+
     renderer.setAnimationLoop(() => {
+      const delta = clock.getDelta()
+      mixer?.update(delta)
       if (tween) {
         const progress = Math.min((performance.now() - tween.start) / TWEEN_MS, 1)
         const eased = 1 - Math.pow(1 - progress, 3)
@@ -270,64 +343,86 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
       }
       controls.update()
       renderer.render(scene, camera)
+      updateHotspot()
     })
 
+    // Normaliza o objeto para a esfera de raio 1 e o coloca em cena.
+    const place = (object) => {
+      const bounds = new THREE.Box3().setFromObject(object)
+      const size = bounds.getSize(new THREE.Vector3())
+      const center = bounds.getCenter(new THREE.Vector3())
+      const modelRadius = size.length() / 2
+      if (!Number.isFinite(modelRadius) || modelRadius <= 0) return false
+      const scale = radius / modelRadius
+      object.scale.multiplyScalar(scale)
+      object.position.copy(center).multiplyScalar(-scale)
+
+      const shadow = createContactShadow()
+      shadow.scale.set(size.x * scale * 1.6, size.z * scale * 1.2, 1)
+      shadow.position.y = -size.y * scale * 0.5 + 0.002
+      scene.add(shadow)
+      scene.add(object)
+      object.updateMatrixWorld(true)
+      model = object
+      modelReady = true
+      api.setAutoRotate(autoRotateRef.current)
+      return true
+    }
+
     report('loading')
-    const loader = new GLTFLoader()
-    loader.load(
-      src,
-      (gltf) => {
-        const model = gltf.scene
-        if (disposed) {
-          disposeObject(model)
-          return
-        }
-        const bounds = new THREE.Box3().setFromObject(model)
-        const size = bounds.getSize(new THREE.Vector3())
-        const center = bounds.getCenter(new THREE.Vector3())
-        const modelRadius = size.length() / 2
-        if (!Number.isFinite(modelRadius) || modelRadius <= 0) {
-          disposeObject(model)
-          report('error')
-          return
-        }
-        const scale = radius / modelRadius
-        model.scale.setScalar(scale)
-        model.position.copy(center).multiplyScalar(-scale)
-
-        // Sem mapa de ambiente, superfícies metálicas ficariam escuras:
-        // preserva as cores da textura com acabamento fosco.
-        model.traverse((child) => {
-          if (!child.isMesh || !child.material) return
-          const materials = Array.isArray(child.material) ? child.material : [child.material]
-          materials.forEach((material) => {
-            if ('metalness' in material) material.metalness = 0
-            if ('roughness' in material) material.roughness = 1
+    if (!src) {
+      place(createPlaceholder())
+      report('ready')
+    } else {
+      const loader = new GLTFLoader()
+      loader.load(
+        src,
+        (gltf) => {
+          const loaded = gltf.scene
+          if (disposed) {
+            disposeObject(loaded)
+            return
+          }
+          // Sem mapa de ambiente, superfícies metálicas ficariam escuras:
+          // preserva as cores da textura com acabamento fosco.
+          loaded.traverse((child) => {
+            if (!child.isMesh || !child.material) return
+            const materials = Array.isArray(child.material) ? child.material : [child.material]
+            materials.forEach((material) => {
+              if ('metalness' in material) material.metalness = 0
+              if ('roughness' in material) material.roughness = 1
+            })
           })
-        })
-
-        const shadow = createContactShadow()
-        shadow.scale.set(size.x * scale * 1.6, size.z * scale * 1.2, 1)
-        shadow.position.y = -size.y * scale * 0.5 + 0.002
-        scene.add(shadow)
-        scene.add(model)
-
-        modelReady = true
-        api.setAutoRotate(autoRotateRef.current)
-        report('ready')
-      },
-      (event) => {
-        if (disposed || !event.lengthComputable || !event.total) return
-        callbacksRef.current.onProgress?.(event.loaded / event.total)
-      },
-      () => {
-        if (!disposed) report('error')
-      }
-    )
+          if (!place(loaded)) {
+            disposeObject(loaded)
+            report('error')
+            return
+          }
+          if (gltf.animations?.length) {
+            mixer = new THREE.AnimationMixer(loaded)
+            gltf.animations.forEach((clip, index) => {
+              actions.set(clip.name || `Animação ${index + 1}`, mixer.clipAction(clip))
+            })
+          }
+          callbacksRef.current.onClips?.([...actions.keys()])
+          report('ready')
+        },
+        (event) => {
+          if (disposed || !event.lengthComputable || !event.total) return
+          callbacksRef.current.onProgress?.(event.loaded / event.total)
+        },
+        () => {
+          if (!disposed) report('error')
+        }
+      )
+    }
 
     return () => {
       disposed = true
       apiRef.current = null
+      mixer?.stopAllAction()
+      mixer = null
+      actions = new Map()
       resizeObserver.disconnect()
       renderer.setAnimationLoop(null)
       controls.removeEventListener('start', onControlStart)
@@ -338,7 +433,7 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
       renderer.forceContextLoss()
       canvas.remove()
     }
-  }, [src])
+  }, [src, hotspotKey])
 
   const handleKeyDown = (event) => {
     const api = apiRef.current
@@ -361,14 +456,27 @@ export default function ModelViewer({ src, label, autoRotate, onStatus, onProgre
   }
 
   return (
-    <div
-      ref={containerRef}
-      className="viewer__stage"
-      role="group"
-      aria-roledescription="visualizador 3D"
-      aria-label={label}
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-    />
+    <>
+      <div
+        ref={containerRef}
+        className="viewer__stage"
+        role="group"
+        aria-roledescription="visualizador 3D"
+        aria-label={label}
+        tabIndex={0}
+        onKeyDown={handleKeyDown}
+      />
+      {hotspotKey && (
+        <button
+          ref={hotspotRef}
+          type="button"
+          className="viewer__hotspot"
+          hidden
+          onClick={() => onHotspot?.()}
+        >
+          <span className="visually-hidden">{hotspot.label}</span>
+        </button>
+      )}
+    </>
   )
 }

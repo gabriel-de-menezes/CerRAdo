@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
 import { FONT_SIZES } from '../hooks/usePreferences'
 import { speechSupported } from '../hooks/useSpeech'
+import { applySoundFromGesture, playEffect, webAudioSupported } from '../lib/soundscape'
 import { storageIsPersistent } from '../lib/storage'
 
 function useReducedMotion() {
@@ -19,6 +20,50 @@ function useReducedMotion() {
   return reduced
 }
 
+function Check({ checked, onChange, children, hint }) {
+  const hintId = useId()
+  return (
+    <div className="check-field">
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={(event) => onChange(event.target.checked)}
+          aria-describedby={hint ? hintId : undefined}
+        />
+        <span>{children}</span>
+      </label>
+      {hint && (
+        <p id={hintId} className="setting__note">
+          {hint}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Volume({ label, value, onChange, disabled }) {
+  const id = useId()
+  const percent = Math.round(value * 100)
+  return (
+    <div className="volume">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        value={percent}
+        disabled={disabled}
+        onChange={(event) => onChange(Number(event.target.value) / 100)}
+        aria-valuetext={`${percent}%`}
+      />
+      <output htmlFor={id}>{percent}%</output>
+    </div>
+  )
+}
+
 export default function Settings({ preferences, updatePreference, albumCount, onResetAlbum }) {
   const reducedMotion = useReducedMotion()
   const [confirming, setConfirming] = useState(false)
@@ -27,6 +72,21 @@ export default function Settings({ preferences, updatePreference, albumCount, on
   const confirmButtonRef = useRef(null)
   const progressTitleRef = useRef(null)
   const wasConfirming = useRef(false)
+  const set = (key) => (value) => updatePreference(key, value)
+  // Sons: além de salvar, o áudio é preparado e ajustado aqui mesmo, dentro
+  // do toque (exigência do iPhone); o efeito em App repete a mesma configuração.
+  const setSound = (key) => (value) => {
+    updatePreference(key, value)
+    applySoundFromGesture({
+      muted: preferences.muted,
+      ambientOn: preferences.ambientOn,
+      ambientVolume: preferences.ambientVolume,
+      effectsOn: preferences.effectsOn,
+      effectsVolume: preferences.effectsVolume,
+      [key]: value,
+    })
+  }
+  const { muted } = preferences
 
   // Ao abrir a confirmação, o foco vai para ela; ao fechar, volta ao botão
   // de origem ou, se ele ficou desativado, ao título da seção.
@@ -45,7 +105,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
   }
 
   return (
-    <Page back={{ href: '#/', label: 'Início' }} variant="narrow">
+    <Page variant="narrow">
       <header className="screen-head">
         <PageTitle>Preferências</PageTitle>
         <p className="lead">
@@ -57,10 +117,13 @@ export default function Settings({ preferences, updatePreference, albumCount, on
 
       <form className="settings" onSubmit={(event) => event.preventDefault()}>
         <fieldset className="setting">
-          <legend className="section-title">Tamanho do texto</legend>
-          <div className="segmented">
+          <legend className="section-title">Leitura</legend>
+          <p className="setting__label" id="tamanho-texto">
+            Tamanho do texto
+          </p>
+          <div className="segmented" role="radiogroup" aria-labelledby="tamanho-texto">
             {FONT_SIZES.map((size) => (
-              <label key={size.value} className="segmented__option">
+              <label key={size.value} className={`segmented__option segmented__option--${size.value}`}>
                 <input
                   type="radio"
                   name="font-size"
@@ -72,36 +135,117 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               </label>
             ))}
           </div>
-          <p className="setting__note">Vale para todas as telas do guia.</p>
+          <Check
+            checked={preferences.highContrast}
+            onChange={set('highContrast')}
+            hint="Texto mais escuro, fundo mais claro e contornos mais fortes."
+          >
+            Alto contraste
+          </Check>
+        </fieldset>
+
+        <fieldset className="setting">
+          <legend className="section-title">Som</legend>
+          <Check
+            checked={muted}
+            onChange={setSound('muted')}
+            hint="Silencia a leitura das fichas, o som ambiente e os efeitos."
+          >
+            Desligar todos os sons
+          </Check>
+
+          <h3 className="setting__subtitle">Leitura das fichas</h3>
+          {speechSupported ? (
+            <>
+              <Volume
+                label="Volume da leitura"
+                value={preferences.narrationVolume}
+                onChange={set('narrationVolume')}
+                disabled={muted}
+              />
+              <Check
+                checked={preferences.captions}
+                onChange={set('captions')}
+                hint="Mostra na tela o trecho que está sendo lido, com o mesmo texto da ficha."
+              >
+                Mostrar legendas da leitura
+              </Check>
+              <p className="setting__note">Voz sintetizada pelo navegador, não gravada.</p>
+            </>
+          ) : (
+            <p className="setting__unavailable">Leitura em voz alta não disponível neste navegador.</p>
+          )}
+
+          <h3 className="setting__subtitle">Ambiente e efeitos</h3>
+          {webAudioSupported ? (
+            <>
+              <Check
+                checked={preferences.ambientOn}
+                onChange={setSound('ambientOn')}
+                hint="Vento suave sintetizado no aparelho. Para quando a página fica oculta."
+              >
+                Tocar som ambiente
+              </Check>
+              {preferences.ambientOn && (
+                <Volume
+                  label="Volume do ambiente"
+                  value={preferences.ambientVolume}
+                  onChange={setSound('ambientVolume')}
+                  disabled={muted}
+                />
+              )}
+              <Check
+                checked={preferences.effectsOn}
+                onChange={setSound('effectsOn')}
+                hint="Toques curtos ao responder o quiz e ao registrar um animal no álbum."
+              >
+                Tocar efeitos discretos
+              </Check>
+              {preferences.effectsOn && (
+                <div className="volume-row">
+                  <Volume
+                    label="Volume dos efeitos"
+                    value={preferences.effectsVolume}
+                    onChange={setSound('effectsVolume')}
+                    disabled={muted}
+                  />
+                  {!muted && (
+                    <button
+                      type="button"
+                      className="button button--quiet"
+                      onClick={() => playEffect('register')}
+                    >
+                      <Icon name="play" />
+                      Ouvir exemplo
+                    </button>
+                  )}
+                </div>
+              )}
+              {muted && (preferences.ambientOn || preferences.effectsOn) && (
+                <p className="setting__note">Os sons estão desligados acima.</p>
+              )}
+            </>
+          ) : (
+            <p className="setting__unavailable">
+              Som ambiente e efeitos não disponíveis neste navegador.
+            </p>
+          )}
         </fieldset>
 
         <fieldset className="setting">
           <legend className="section-title">Movimento</legend>
-          <label className="check">
-            <input
-              type="checkbox"
-              checked={preferences.autoRotate}
-              onChange={(event) => updatePreference('autoRotate', event.target.checked)}
-            />
-            <span>Girar o lobo devagar ao abrir o modelo 3D</span>
-          </label>
-          <p className="setting__note">
-            {reducedMotion
-              ? 'Seu sistema pede movimento reduzido, por isso o modelo fica parado.'
-              : 'O giro para assim que você toca no modelo.'}
-          </p>
+          <Check
+            checked={preferences.autoRotate}
+            onChange={set('autoRotate')}
+            hint={
+              reducedMotion
+                ? 'Seu sistema pede movimento reduzido, por isso o modelo fica parado.'
+                : 'O giro para assim que você toca no modelo.'
+            }
+          >
+            Girar o modelo devagar ao abrir a galeria 3D
+          </Check>
         </fieldset>
-
-        <section className="setting" aria-labelledby="leitura">
-          <h2 id="leitura" className="section-title">
-            Leitura em voz alta
-          </h2>
-          <p>
-            {speechSupported
-              ? 'Disponível. Na ficha do lobo-guará, toque em Ouvir a ficha para escutar o texto com a voz do seu navegador.'
-              : 'Este navegador não oferece leitura em voz alta.'}
-          </p>
-        </section>
 
         <section className="setting" aria-labelledby="progresso">
           <h2 id="progresso" ref={progressTitleRef} tabIndex={-1} className="section-title">
@@ -109,8 +253,8 @@ export default function Settings({ preferences, updatePreference, albumCount, on
           </h2>
           <p>
             {albumCount === 0
-              ? 'Nenhuma espécie registrada.'
-              : `${albumCount} ${albumCount === 1 ? 'espécie registrada' : 'espécies registradas'}.`}
+              ? 'Nenhum animal registrado.'
+              : `${albumCount} ${albumCount === 1 ? 'animal registrado' : 'animais registrados'}.`}
           </p>
           {!confirming ? (
             <button

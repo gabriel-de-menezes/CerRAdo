@@ -1,14 +1,29 @@
 import { useEffect, useRef } from 'react'
+import { speechSupported } from '../hooks/useSpeech'
+import {
+  narrationSegments,
+  speciesFacts,
+  speciesHref,
+  speciesSheet,
+  speciesSummary,
+} from '../lib/species'
 import Icon from './Icon'
+import Narration from './Narration'
 
-// Painel de informações sobre a câmera. Não é modal: a câmera e a barra
-// continuam ativas atrás dele e ele ocupa só parte da tela.
-export default function ArInfoSheet({ animal, onClose }) {
+// Painel de informações do animal reconhecido pela câmera. Não é modal: a
+// câmera e a barra continuam ativas atrás dele e ele ocupa só parte da tela.
+// Quem abre recria o painel a cada animal (key), e ao desmontar a leitura em
+// voz alta é cancelada (useSpeech).
+// focus: title | hotspot — onde o foco entra ao abrir.
+export default function ArInfoSheet({ animal, preferences, modelPending, focus, onClose }) {
   const titleRef = useRef(null)
+  const hotspotRef = useRef(null)
 
   useEffect(() => {
-    titleRef.current?.focus()
-  }, [])
+    const element = focus === 'hotspot' ? hotspotRef.current || titleRef.current : titleRef.current
+    element?.focus()
+    if (focus === 'hotspot') element?.scrollIntoView?.({ block: 'nearest' })
+  }, [animal.id, focus])
 
   return (
     <section
@@ -34,15 +49,32 @@ export default function ArInfoSheet({ animal, onClose }) {
       </div>
 
       <div className="ar-sheet__body">
-        {animal.resumo && <p>{animal.resumo}</p>}
+        {preferences &&
+          (preferences.muted && speechSupported ? (
+            // Sem link para Preferências aqui: sair da tela fecharia a câmera.
+            <p className="narration__note">
+              <Icon name="speakerOff" size={20} />
+              Som desligado em Preferências.
+            </p>
+          ) : (
+            <Narration segments={narrationSegments(animal)} preferences={preferences} />
+          ))}
 
-        <dl className="definition-list">
+        {modelPending && (
+          <p className="notice">
+            Modelo 3D em preparação. A forma sobre a carta só indica que ela foi reconhecida.
+          </p>
+        )}
+
+        <p>{speciesSummary(animal)}</p>
+
+        <dl className="definition-list definition-list--compact">
           <div>
-            <dt>Dieta</dt>
+            <dt>Alimentação</dt>
             <dd>{animal.dieta}</dd>
           </div>
           <div>
-            <dt>Habitat</dt>
+            <dt>Onde vive</dt>
             <dd>{animal.habitat}</dd>
           </div>
           <div>
@@ -51,25 +83,37 @@ export default function ArInfoSheet({ animal, onClose }) {
           </div>
         </dl>
 
-        {animal.curiosidades?.length > 0 && (
-          <>
-            <h3 className="ar-sheet__subtitle">Curiosidades</h3>
-            <ul className="ar-sheet__list">
-              {animal.curiosidades.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </>
+        {animal.hotspot && (
+          <div>
+            <h3 className="ar-sheet__subtitle" ref={hotspotRef} tabIndex={-1}>
+              {animal.hotspot.label}
+            </h3>
+            <p>{animal.hotspot.info}</p>
+          </div>
         )}
 
-        {animal.ficha?.map((section) => (
-          <div key={section.titulo}>
-            <h3 className="ar-sheet__subtitle">{section.titulo}</h3>
-            <p>{section.texto}</p>
-          </div>
-        ))}
+        <div>
+          <h3 className="ar-sheet__subtitle">Curiosidades</h3>
+          <ul className="fact-list">
+            {speciesFacts(animal).map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
 
-        {animal.fonteRevisao && <p className="ar-sheet__source">Fonte: {animal.fonteRevisao}</p>}
+        {animal.ficha?.length > 0 &&
+          speciesSheet(animal).map((section) => (
+            <div key={section.titulo}>
+              <h3 className="ar-sheet__subtitle">{section.titulo}</h3>
+              <p>{section.texto}</p>
+            </div>
+          ))}
+
+        <p className="ar-sheet__source">
+          Fontes: {animal.fonteRevisao}.{' '}
+          <a href={speciesHref('ficha', animal.id)}>Abrir a ficha completa</a> (fecha a câmera)
+          {modelPending && '; nela você pode registrar o animal no álbum'}.
+        </p>
       </div>
     </section>
   )

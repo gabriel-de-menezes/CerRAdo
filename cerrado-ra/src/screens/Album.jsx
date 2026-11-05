@@ -1,85 +1,80 @@
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
+import Plate from '../components/Plate'
+import Progress from '../components/Progress'
 import { asset } from '../lib/assets'
+import { cardFileName, SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
 
-export default function Album({ animals, isUnlocked }) {
-  const count = animals.filter((animal) => isUnlocked(animal.id)).length
-  const total = animals.length
+export default function Album({ isUnlocked, missingId }) {
+  const count = SPECIES.filter((animal) => isUnlocked(animal.id)).length
 
   return (
-    <Page back={{ href: '#/', label: 'Início' }} variant="default">
+    <Page variant="wide">
       <header className="screen-head">
         <PageTitle>Álbum de campo</PageTitle>
         <p className="lead">
-          Uma espécie entra no álbum quando o modelo 3D dela termina de carregar. Nesta versão, o
-          guia traz uma espécie: o lobo-guará.
+          Os cinco animais do guia. Um animal entra no álbum quando você o vê em 3D, quando a
+          câmera reconhece a carta dele ou quando você registra depois de ler a ficha.
         </p>
-        <p className="album__count">
-          {count} de {total} {total === 1 ? 'espécie registrada' : 'espécies registradas'}
-        </p>
+        <Progress count={count} total={SPECIES_TOTAL} />
       </header>
 
-      <ul className="album">
-        {animals.map((animal) =>
-          isUnlocked(animal.id) ? (
-            <li key={animal.id} className="specimen">
-              <img
-                className="card-image"
-                src={asset(animal.carta)}
-                alt={`Carta do ${animal.nomeComum}`}
-                width="1000"
-                height="1400"
-                loading="lazy"
-                decoding="async"
-              />
+      {missingId && (
+        <p className="notice" role="status">
+          Não encontramos o animal “{missingId}”. Escolha um dos cinco abaixo.
+        </p>
+      )}
+
+      <ol className="specimens">
+        {SPECIES.map((animal) => {
+          const found = isUnlocked(animal.id)
+          return (
+            <li key={animal.id} className={found ? 'specimen is-found' : 'specimen'}>
+              <a
+                className="specimen__figure"
+                href={speciesHref('ficha', animal.id)}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <Plate animal={animal} decorative />
+              </a>
               <div className="specimen__body">
-                <h2 className="specimen__name">{animal.nomeComum}</h2>
-                <p className="sci-name">{animal.nomeCientifico}</p>
-                <p className="specimen__state">
-                  <Icon name="check" size={20} />
-                  Registrado no seu álbum
+                <p className="specimen__number">{speciesNumber(animal)}</p>
+                <h2 className="specimen__name">
+                  <a href={speciesHref('ficha', animal.id)}>{animal.nomeComum}</a>
+                </h2>
+                <p className="specimen__latin">
+                  <i>{animal.nomeCientifico}</i>
                 </p>
-                <dl className="definition-list definition-list--compact">
-                  <div>
-                    <dt>Conservação</dt>
-                    <dd>{animal.statusConservacao}</dd>
-                  </div>
-                  <div>
-                    <dt>Onde vive</dt>
-                    <dd>{animal.habitat}</dd>
-                  </div>
-                </dl>
-                <div className="actions">
-                  <a className="button button--secondary" href="#/explorar">
-                    <Icon name="cube" />
-                    Explorar de novo
-                  </a>
-                  <a className="button button--quiet" href="#/ficha">
-                    Ler a ficha
-                  </a>
-                </div>
-              </div>
-            </li>
-          ) : (
-            <li key={animal.id} className="specimen specimen--empty">
-              <div className="specimen__slot" aria-hidden="true">
-                <Icon name="card" size={40} />
-              </div>
-              <div className="specimen__body">
-                <h2 className="specimen__name">{animal.nomeComum}</h2>
-                <p className="specimen__state">Ainda não registrado.</p>
-                <p>Abra o modelo 3D do lobo-guará para colocá-lo no álbum.</p>
-                <div className="actions">
-                  <a className="button button--primary" href="#/explorar">
-                    <Icon name="cube" />
-                    Explorar em 3D
-                  </a>
-                </div>
+                <p className="specimen__state">
+                  {found ? (
+                    <>
+                      <Icon name="check" size={18} />
+                      Encontrado
+                    </>
+                  ) : (
+                    'Ainda não encontrado'
+                  )}
+                </p>
+                <ul className="specimen__links" aria-label={`Opções para ${animal.nomeComum}`}>
+                  <li>
+                    <a href={speciesHref('explorar', animal.id)}>Ver em 3D</a>
+                  </li>
+                  <li>
+                    <a href={speciesHref('ficha', animal.id)}>Ficha</a>
+                  </li>
+                  <li>
+                    <a href={asset(animal.carta)} download={cardFileName(animal)}>
+                      Carta
+                      <span className="visually-hidden"> (baixar imagem PNG)</span>
+                    </a>
+                  </li>
+                </ul>
               </div>
             </li>
           )
-        )}
-      </ul>
+        })}
+      </ol>
     </Page>
   )
 }

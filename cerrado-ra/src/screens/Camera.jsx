@@ -4,8 +4,10 @@ import Icon from '../components/Icon'
 import LoadBoundary from '../components/LoadBoundary'
 import Page, { PageTitle } from '../components/Page'
 import { cameraSupport } from '../ar/arLifecycle'
+import { AR_MODEL_IDS, AR_TARGETS, RECOGNIZABLE_IDS } from '../lib/arInventory'
 import { AR_TARGET_IN_BUILD, verifyArTarget } from '../lib/arTarget'
 import { asset } from '../lib/assets'
+import { cardFileName, getSpecies, SPECIES } from '../lib/species'
 
 // O motor de RA só é baixado quando a câmera é aberta de fato.
 const ArScene = lazy(() => import('../ar/ArScene'))
@@ -13,11 +15,11 @@ const ArScene = lazy(() => import('../ar/ArScene'))
 const PROBLEMS = {
   denied: {
     title: 'A câmera não foi liberada.',
-    text: 'Para ver o lobo sobre a carta, permita o acesso à câmera nas configurações do navegador (no iPhone: Ajustes > Safari > Câmera) e tente de novo.',
+    text: 'Para ver o animal sobre a carta, permita o acesso à câmera nas configurações do navegador (no iPhone: Ajustes > Safari > Câmera) e tente de novo.',
   },
   nocamera: {
     title: 'Nenhuma câmera foi encontrada.',
-    text: 'Use um celular ou computador com câmera, ou explore o lobo-guará em 3D.',
+    text: 'Use um celular ou computador com câmera, ou veja os animais na galeria 3D.',
   },
   inuse: {
     title: 'A câmera está ocupada.',
@@ -36,12 +38,8 @@ const PROBLEMS = {
     text: 'O navegador não ofereceu WebGL. Atualize o navegador ou tente em outro aparelho.',
   },
   target: {
-    title: 'O reconhecimento da carta não carregou.',
-    text: 'O arquivo que permite reconhecer a carta não pôde ser lido. Verifique a conexão e tente de novo.',
-  },
-  model: {
-    title: 'O modelo 3D não carregou.',
-    text: 'A câmera não foi aberta. Verifique a conexão com a internet e tente de novo.',
+    title: 'O reconhecimento das cartas não carregou.',
+    text: 'O arquivo que permite reconhecer as cartas não pôde ser lido. Verifique a conexão e tente de novo.',
   },
   timeout: {
     title: 'A câmera demorou demais para iniciar.',
@@ -53,37 +51,124 @@ const PROBLEMS = {
   },
 }
 
-const STATUS = {
-  loading: 'Carregando o modelo e a carta…',
-  camera: 'Abrindo a câmera… Permita o acesso se o navegador pedir.',
-  searching: 'Procurando a carta: aponte a câmera para a carta do lobo-guará.',
-  found: 'Carta reconhecida. Arraste para girar; use dois dedos para aproximar.',
-  lost: 'A carta saiu da imagem. Aponte a câmera para ela de novo.',
+// modelState: loading | ready | placeholder | error (da carta reconhecida)
+function foundText(animal, modelState) {
+  const name = animal ? `: ${animal.nomeComum}` : ''
+  switch (modelState) {
+    case 'loading':
+      return `Carta reconhecida${name}. Carregando o modelo 3D…`
+    case 'placeholder':
+      return `Carta reconhecida${name}. Modelo 3D em preparação; toque em Informações para conhecer o animal.`
+    case 'error':
+      return `Carta reconhecida${name}. O modelo 3D não carregou; afaste e aponte de novo para tentar outra vez.`
+    default:
+      return `Carta reconhecida${name}. Arraste para girar; use dois dedos para aproximar.`
+  }
 }
 
-export default function Camera({ animal, onModelShown }) {
+function statusText(status, animal, modelState) {
+  switch (status) {
+    case 'camera':
+      return 'Abrindo a câmera… Permita o acesso se o navegador pedir.'
+    case 'searching':
+      return 'Procurando a carta. Deixe a carta inteira e parada na tela.'
+    case 'found':
+      return foundText(animal, modelState)
+    case 'lost':
+      return 'A carta saiu da imagem. Aponte a câmera para ela de novo.'
+    default:
+      return 'Carregando o reconhecimento das cartas…'
+  }
+}
+
+const SHARE_TEXT = {
+  sharing: 'Abrindo o compartilhamento…',
+  done: 'Compartilhamento concluído.',
+  cancelled: 'Compartilhamento cancelado. A foto continua aqui.',
+  error: 'Não foi possível compartilhar. Use Salvar foto.',
+}
+
+// Compartilhar arquivos só existe em alguns navegadores (ex.: Safari no
+// iPhone, Chrome no Android); sem isso, fica o link de download.
+function canShareFile(file) {
+  try {
+    return (
+      typeof navigator.share === 'function' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [file] })
+    )
+  } catch {
+    return false
+  }
+}
+
+export default function Camera({ onModelShown, preferences }) {
   // target: checking | available | missing
-  const [target, setTarget] = useState(AR_TARGET_IN_BUILD ? 'checking' : 'missing')
+  const [target, setTarget] = useState(
+    AR_TARGET_IN_BUILD && AR_TARGETS.length > 0 ? 'checking' : 'missing'
+  )
   // phase: idle | running | problem
   const [phase, setPhase] = useState('idle')
   const [problem, setProblem] = useState(null)
   const [arStatus, setArStatus] = useState('loading')
-  const [recognized, setRecognized] = useState(false)
+  const [recognizedId, setRecognizedId] = useState(null)
+  const [modelState, setModelState] = useState(null) // { id, state }
   const [infoOpen, setInfoOpen] = useState(false)
+  const [infoFocus, setInfoFocus] = useState('title') // title | hotspot
   const [pausedNotice, setPausedNotice] = useState(false)
+  const [photo, setPhoto] = useState(null) // { url, id, file, shareable }
+  const [photoFailed, setPhotoFailed] = useState(false)
+  const [capturing, setCapturing] = useState(false)
+  const [share, setShare] = useState('idle') // idle | sharing | done | cancelled | error
   const openButtonRef = useRef(null)
   const closeButtonRef = useRef(null)
   const infoButtonRef = useRef(null)
+  const photoButtonRef = useRef(null)
+  const photoSaveRef = useRef(null)
   const controlsRef = useRef(null)
+  // Muda a cada abertura/fechamento: resultados assíncronos de outra sessão
+  // (foto, compartilhamento) são ignorados.
+  const sessionRef = useRef(0)
+  const capturingRef = useRef(false)
+  const recognized = recognizedId ? getSpecies(recognizedId) : null
+  const currentModelState = modelState?.id === recognizedId ? modelState.state : null
 
   useEffect(() => {
-    if (!AR_TARGET_IN_BUILD) return undefined
+    if (!AR_TARGET_IN_BUILD || AR_TARGETS.length === 0) return undefined
     const controller = new AbortController()
     verifyArTarget(controller.signal)
       .then((result) => setTarget(result))
       .catch(() => {})
     return () => controller.abort()
   }, [])
+
+  // A imagem da foto existe só na memória desta tela; o endereço temporário
+  // é revogado ao trocar, descartar, fechar a câmera ou sair da tela.
+  useEffect(() => {
+    if (!photo) return undefined
+    photoSaveRef.current?.focus()
+    return () => URL.revokeObjectURL(photo.url)
+  }, [photo])
+
+  // Muda a cada foto nova ou descartada: um compartilhamento antigo que
+  // termine depois não altera a mensagem da foto atual.
+  const shareRunRef = useRef(0)
+  const resetPhoto = useCallback(() => {
+    shareRunRef.current += 1
+    setPhoto(null)
+    setShare('idle')
+  }, [])
+
+  // Ao sair da tela, fotos e compartilhamentos ainda pendentes são ignorados
+  // (sem criar endereço temporário que nunca seria revogado).
+  useEffect(
+    () => () => {
+      sessionRef.current += 1
+      shareRunRef.current += 1
+      capturingRef.current = false
+    },
+    []
+  )
 
   // A câmera só é pedida aqui, depois do toque em "Abrir câmera"; o pedido
   // único acontece dentro da ArScene (MindAR), sem abrir e fechar antes.
@@ -98,22 +183,103 @@ export default function Camera({ animal, onModelShown }) {
       setPhase('problem')
       return
     }
+    sessionRef.current += 1
+    capturingRef.current = false
+    setCapturing(false)
     setProblem(null)
     setArStatus('loading')
-    setRecognized(false)
+    setRecognizedId(null)
+    setModelState(null)
     setInfoOpen(false)
+    resetPhoto()
+    setPhotoFailed(false)
     setPhase('running')
   }
 
   const closeCamera = useCallback(() => {
+    sessionRef.current += 1
+    capturingRef.current = false
+    setCapturing(false)
     setInfoOpen(false)
+    resetPhoto()
     setPhase('idle')
-  }, [])
+  }, [resetPhoto])
 
   const closeInfo = useCallback(() => {
     setInfoOpen(false)
     infoButtonRef.current?.focus()
   }, [])
+
+  const openInfo = useCallback((focus = 'title') => {
+    setInfoFocus(focus)
+    setInfoOpen(true)
+  }, [])
+
+  const discardPhoto = useCallback(() => {
+    resetPhoto()
+    photoButtonRef.current?.focus()
+  }, [resetPhoto])
+
+  const takePhoto = () => {
+    const controls = controlsRef.current
+    // Um toque por vez: evita duas capturas e duas imagens na memória.
+    if (!controls?.capture || capturingRef.current) return
+    const session = sessionRef.current
+    const id = recognizedId
+    capturingRef.current = true
+    setCapturing(true)
+    setPhotoFailed(false)
+    controls
+      .capture()
+      .then((blob) => {
+        // A câmera foi fechada ou reaberta enquanto a imagem era gerada.
+        if (sessionRef.current !== session) return
+        const name = `cerrado-${id || 'foto'}.jpg`
+        const file =
+          typeof File === 'function' ? new File([blob], name, { type: 'image/jpeg' }) : null
+        shareRunRef.current += 1
+        setShare('idle')
+        setPhoto({
+          url: URL.createObjectURL(blob),
+          id,
+          name,
+          file,
+          shareable: Boolean(file) && canShareFile(file),
+        })
+      })
+      .catch(() => {
+        if (sessionRef.current === session) setPhotoFailed(true)
+      })
+      .finally(() => {
+        if (sessionRef.current !== session) return
+        capturingRef.current = false
+        setCapturing(false)
+      })
+  }
+
+  // Precisa ser chamado direto no toque (ativação do usuário, exigida no iOS).
+  const sharePhoto = () => {
+    if (!photo?.shareable || share === 'sharing') return
+    const run = shareRunRef.current
+    setShare('sharing')
+    let request
+    try {
+      request = navigator.share({ files: [photo.file], title: 'CerRAdo' })
+    } catch {
+      setShare('error')
+      return
+    }
+    Promise.resolve(request).then(
+      () => {
+        if (shareRunRef.current === run) setShare('done')
+      },
+      (error) => {
+        if (shareRunRef.current !== run) return
+        // Cancelar a folha de compartilhamento não é erro: nada mais é aberto.
+        setShare(error?.name === 'AbortError' ? 'cancelled' : 'error')
+      }
+    )
+  }
 
   useEffect(() => {
     if (phase !== 'running') return undefined
@@ -141,12 +307,13 @@ export default function Camera({ animal, onModelShown }) {
     if (phase !== 'running') return undefined
     const onKey = (event) => {
       if (event.key !== 'Escape') return
-      if (infoOpen) closeInfo()
+      if (photo) discardPhoto()
+      else if (infoOpen) closeInfo()
       else closeCamera()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phase, infoOpen, closeCamera, closeInfo])
+  }, [phase, infoOpen, photo, closeCamera, closeInfo, discardPhoto])
 
   const wasRunning = useRef(false)
   useEffect(() => {
@@ -154,27 +321,48 @@ export default function Camera({ animal, onModelShown }) {
     wasRunning.current = phase === 'running'
   }, [phase])
 
-  const handleFailed = useCallback((kind) => {
-    setInfoOpen(false)
-    setProblem(PROBLEMS[kind] ? kind : 'error')
-    setPhase('problem')
-  }, [])
+  const handleFailed = useCallback(
+    (kind) => {
+      sessionRef.current += 1
+      capturingRef.current = false
+      setCapturing(false)
+      setInfoOpen(false)
+      resetPhoto()
+      setProblem(PROBLEMS[kind] ? kind : 'error')
+      setPhase('problem')
+    },
+    [resetPhoto]
+  )
   const handleStatus = useCallback((status) => {
     setArStatus(status)
-    if (status === 'found') setRecognized(true)
+    setPhotoFailed(false)
   }, [])
+  // Qualquer carta reconhecida passa a ser a selecionada; o painel aberto
+  // troca de animal sem fechar a câmera.
+  const handleRecognized = useCallback((id) => setRecognizedId(id), [])
+  const handleModelState = useCallback((id, state) => setModelState({ id, state }), [])
+  const handleHotspot = useCallback(
+    (id) => {
+      setRecognizedId(id)
+      openInfo('hotspot')
+    },
+    [openInfo]
+  )
 
   if (phase === 'running') {
+    const found = arStatus === 'found'
     return (
       <div className="ar-view" role="region" aria-label="Câmera com realidade aumentada">
         <LoadBoundary onError={() => handleFailed('error')}>
           <Suspense fallback={null}>
             <ArScene
-              modelUrl={asset(animal.modelo)}
-              targetIndex={animal.targetIndex}
+              targets={AR_TARGETS}
               onStatus={handleStatus}
               onFailed={handleFailed}
+              onRecognized={handleRecognized}
+              onModelState={handleModelState}
               onModelShown={onModelShown}
+              onHotspot={handleHotspot}
               controlsRef={controlsRef}
             />
           </Suspense>
@@ -193,10 +381,12 @@ export default function Camera({ animal, onModelShown }) {
             Fechar câmera
           </button>
           <p className="ar-view__status" role="status">
-            {STATUS[arStatus]}
+            {photoFailed
+              ? 'Não foi possível tirar a foto. Tente de novo.'
+              : statusText(arStatus, recognized, currentModelState)}
           </p>
-          <div className="ar-view__tools">
-            {recognized && (
+          {recognized && (
+            <div className="ar-view__tools">
               <button
                 type="button"
                 className="button button--light"
@@ -205,21 +395,85 @@ export default function Camera({ animal, onModelShown }) {
                 <Icon name="reset" />
                 Restaurar posição
               </button>
-            )}
-            <button
-              ref={infoButtonRef}
-              type="button"
-              className="button button--light"
-              aria-expanded={infoOpen}
-              aria-controls={infoOpen ? 'ar-sheet' : undefined}
-              onClick={() => (infoOpen ? closeInfo() : setInfoOpen(true))}
-            >
-              <Icon name="info" />
-              Informações
-            </button>
-          </div>
+              {found && (
+                <button
+                  ref={photoButtonRef}
+                  type="button"
+                  className="button button--light"
+                  onClick={takePhoto}
+                  disabled={capturing}
+                  aria-busy={capturing}
+                >
+                  <Icon name="camera" />
+                  {capturing ? 'Gerando foto…' : 'Tirar foto'}
+                </button>
+              )}
+              <button
+                ref={infoButtonRef}
+                type="button"
+                className="button button--light"
+                aria-expanded={infoOpen}
+                aria-controls={infoOpen ? 'ar-sheet' : undefined}
+                onClick={() => (infoOpen ? closeInfo() : openInfo('title'))}
+              >
+                <Icon name="info" />
+                Informações
+              </button>
+            </div>
+          )}
         </div>
-        {infoOpen && <ArInfoSheet animal={animal} onClose={closeInfo} />}
+        {infoOpen && recognized && (
+          // A chave recria o painel ao trocar de animal: a leitura em voz do anterior para.
+          <ArInfoSheet
+            key={recognized.id}
+            animal={recognized}
+            preferences={preferences}
+            modelPending={currentModelState === 'placeholder'}
+            focus={infoFocus}
+            onClose={closeInfo}
+          />
+        )}
+        {photo && (
+          <section className="ar-photo" role="dialog" aria-modal="false" aria-labelledby="ar-photo-titulo">
+            <h2 id="ar-photo-titulo" className="ar-photo__title">
+              Sua foto
+            </h2>
+            <img className="ar-photo__image" src={photo.url} alt="Foto da carta com o modelo 3D" />
+            <p className="ar-photo__note">
+              A foto fica só neste aparelho até você salvar ou compartilhar.
+              {!photo.shareable &&
+                ' Se Salvar foto não funcionar, toque e segure a imagem para guardá-la.'}
+            </p>
+            <div className="actions">
+              <a
+                ref={photoSaveRef}
+                className="button button--primary"
+                href={photo.url}
+                download={photo.name}
+              >
+                <Icon name="download" />
+                Salvar foto
+              </a>
+              {photo.shareable && (
+                <button
+                  type="button"
+                  className="button button--light"
+                  onClick={sharePhoto}
+                  disabled={share === 'sharing'}
+                >
+                  <Icon name="arrow" />
+                  Compartilhar
+                </button>
+              )}
+              <button type="button" className="button button--light" onClick={discardPhoto}>
+                Descartar
+              </button>
+            </div>
+            <p className="ar-photo__note" role="status">
+              {SHARE_TEXT[share] || ''}
+            </p>
+          </section>
+        )}
       </div>
     )
   }
@@ -227,31 +481,32 @@ export default function Camera({ animal, onModelShown }) {
   const problemInfo = phase === 'problem' ? PROBLEMS[problem] || PROBLEMS.error : null
 
   return (
-    <Page back={{ href: '#/', label: 'Início' }} variant="default">
+    <Page variant="default">
       <div className="camera">
         <header className="screen-head">
-          <PageTitle>Ver com a câmera</PageTitle>
+          <PageTitle>Câmera</PageTitle>
           <p className="lead">
-            Aponte a câmera do celular para a carta impressa do lobo-guará e veja o modelo 3D
-            aparecer sobre ela.
+            Aponte a câmera para uma das cinco cartas do CerRAdo e veja o animal sobre ela. Não é
+            preciso escolher o animal antes. Enquanto um modelo 3D está em preparação, a carta é
+            reconhecida, aparece uma forma neutra e as informações do animal ficam disponíveis.
           </p>
         </header>
 
         <section className="camera__status" aria-live="polite">
-          {target === 'checking' && <p className="notice">Verificando o reconhecimento da carta…</p>}
+          {target === 'checking' && <p className="notice">Verificando o reconhecimento das cartas…</p>}
 
           {target === 'missing' && (
             <div className="notice notice--block">
-              <h2 className="notice__title">O reconhecimento da carta ainda não está disponível.</h2>
+              <h2 className="notice__title">O reconhecimento das cartas ainda não está disponível.</h2>
               <p>
-                Esta versão do CerRAdo ainda não inclui o arquivo que permite à câmera reconhecer a
-                carta. Por isso a câmera não será aberta. Enquanto isso, você pode ver o mesmo
-                modelo 3D na tela.
+                Esta versão do CerRAdo ainda não inclui o arquivo que permite à câmera reconhecer as
+                cartas. Por isso a câmera não será aberta. Enquanto isso, veja os animais na galeria
+                3D.
               </p>
               <div className="actions">
-                <a className="button button--primary" href="#/explorar">
+                <a className="button button--primary" href="#/album">
                   <Icon name="cube" />
-                  Explorar em 3D
+                  Abrir a galeria
                 </a>
               </div>
             </div>
@@ -271,8 +526,8 @@ export default function Camera({ animal, onModelShown }) {
                   <Icon name="refresh" />
                   Tentar de novo
                 </button>
-                <a className="button button--secondary" href="#/explorar">
-                  Explorar em 3D
+                <a className="button button--secondary" href="#/album">
+                  Abrir a galeria
                 </a>
                 <a className="button button--quiet" href="#/">
                   Voltar ao início
@@ -293,42 +548,48 @@ export default function Camera({ animal, onModelShown }) {
               <button
                 ref={openButtonRef}
                 type="button"
-                className="button button--primary"
+                className="button button--primary button--large"
                 onClick={openCamera}
               >
                 <Icon name="camera" />
                 Abrir câmera
               </button>
-              <a className="button button--quiet" href="#/explorar">
-                Explorar em 3D
-              </a>
             </div>
           )}
         </section>
 
         <div className="camera__grid">
-          <section className="camera__card" aria-labelledby="carta-titulo">
-            <h2 id="carta-titulo" className="section-title">
-              A carta
+          <section aria-labelledby="cartas-titulo">
+            <h2 id="cartas-titulo" className="section-title">
+              Cartas nesta versão
             </h2>
-            <img
-              className="card-image"
-              src={asset(animal.carta)}
-              alt={`Carta do ${animal.nomeComum}: ilustração low poly com o nome comum e o nome científico ${animal.nomeCientifico}.`}
-              width="1000"
-              height="1400"
-              loading="lazy"
-              decoding="async"
-            />
-            <p>Imprima em papel comum, nos tamanhos A6 ou A5, ou abra a imagem em outra tela.</p>
-            <a
-              className="button button--secondary"
-              href={asset(animal.carta)}
-              download="carta-lobo-guara.png"
-            >
-              <Icon name="download" />
-              Baixar a carta (PNG)
-            </a>
+            <ul className="card-inventory">
+              {SPECIES.map((animal) => {
+                const ready = RECOGNIZABLE_IDS.has(animal.id)
+                let state = 'Reconhecimento em preparação'
+                if (ready) {
+                  state = AR_MODEL_IDS.has(animal.id)
+                    ? 'Reconhecida pela câmera, com modelo 3D'
+                    : 'Reconhecida pela câmera; modelo 3D em preparação'
+                }
+                return (
+                  <li key={animal.id} className={ready ? 'is-ready' : undefined}>
+                    <span className="card-inventory__name">{animal.nomeComum}</span>
+                    <span className="card-inventory__state">{state}</span>
+                    {ready && (
+                      <a href={asset(animal.carta)} download={cardFileName(animal)}>
+                        Baixar a carta
+                        <span className="visually-hidden"> de {animal.nomeComum} (PNG)</span>
+                      </a>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="camera__more">
+              <a href="#/imprimir">Imprimir as cinco cartas</a> ou{' '}
+              <a href="#/como-usar">baixar uma a uma</a>.
+            </p>
           </section>
 
           <section aria-labelledby="preparo-titulo">
@@ -337,18 +598,20 @@ export default function Camera({ animal, onModelShown }) {
             </h2>
             <dl className="definition-list">
               <div>
-                <dt>Iluminação</dt>
+                <dt>Luz</dt>
                 <dd>Use um lugar bem iluminado e evite reflexos de lâmpadas sobre a carta.</dd>
               </div>
               <div>
-                <dt>Enquadramento</dt>
-                <dd>Mantenha a carta inteira na tela, parada e sem dobras.</dd>
+                <dt>Parado</dt>
+                <dd>Deixe a carta plana, sem dobras, e mantenha o celular firme com a carta inteira na tela.</dd>
               </div>
               <div>
                 <dt>Privacidade</dt>
                 <dd>
-                  A câmera só liga depois que você tocar em Abrir câmera e desliga quando você sai.
-                  A imagem é processada no seu aparelho: nada é gravado ou enviado.
+                  A câmera só liga depois que você toca em Abrir câmera e desliga quando você sai. A
+                  imagem é processada no seu aparelho e nada é enviado. Fotos só são tiradas quando
+                  você toca em Tirar foto e ficam no aparelho até você escolher salvar ou
+                  compartilhar.
                 </dd>
               </div>
             </dl>

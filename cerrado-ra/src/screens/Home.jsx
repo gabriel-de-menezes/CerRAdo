@@ -1,69 +1,81 @@
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
 import Plate from '../components/Plate'
+import Progress from '../components/Progress'
+import { SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
 
-export default function Home({ animal, discovered }) {
+export default function Home({ count, isUnlocked }) {
   return (
     <Page variant="home">
-      <section className="home">
-        <div className="home__intro">
-          <PageTitle className="display">{animal.nomeComum}</PageTitle>
-          <p className="sci-name">{animal.nomeCientifico}</p>
-          <p className="lead">
-            Conheça de perto o maior canídeo da América do Sul. Gire o modelo 3D, observe as
-            pernas longas e as orelhas grandes e registre o lobo no seu álbum de campo.
-          </p>
-          <div className="actions">
-            <a className="button button--primary" href="#/explorar">
-              <Icon name="cube" />
-              Explorar em 3D
-            </a>
-            <a className="button button--secondary" href="#/camera">
-              <Icon name="camera" />
-              Ver com a câmera
-            </a>
-          </div>
+      <section className="home-intro" aria-labelledby="home-titulo">
+        <p className="kicker">Guia de campo · Fauna do Cerrado</p>
+        <PageTitle className="display">
+          <span id="home-titulo">Cinco animais do Cerrado, de perto.</span>
+        </PageTitle>
+        <p className="lead">
+          Aponte a câmera para as cartas, gire os animais em 3D, leia as fichas e monte o seu
+          álbum de campo.
+        </p>
+        <div className="actions">
+          <a className="button button--primary" href="#/camera">
+            <Icon name="camera" />
+            Abrir câmera
+          </a>
+          <a className="button button--secondary" href="#/album">
+            <Icon name="album" />
+            Conhecer os animais
+          </a>
         </div>
-
-        <Plate
-          className="home__plate"
-          caption={
-            <>
-              <span className="plate__caption-name">Lobo-guará no campo</span>
-              Ilustração low poly da carta CerRAdo. Espécie vulnerável segundo o ICMBio.
-            </>
-          }
-        />
+        <Progress count={count} total={SPECIES_TOTAL} className="home-intro__progress" />
       </section>
 
-      <nav className="home-nav" aria-label="Mais do guia">
-        <a className="home-nav__link" href="#/ficha">
-          <Icon name="book" />
-          <span>
-            Ficha e perguntas
-            <small>Leia sobre o lobo-guará e teste o que aprendeu</small>
-          </span>
+      <section className="frieze" aria-labelledby="frieze-titulo">
+        <h2 id="frieze-titulo" className="visually-hidden">
+          Os animais do guia
+        </h2>
+        <ol className="frieze__list">
+          {SPECIES.map((animal, index) => (
+            <li key={animal.id} className={`frieze__item frieze__item--${index + 1}`}>
+              <a className="frieze__link" href={speciesHref('ficha', animal.id)}>
+                <Plate
+                  animal={animal}
+                  shape={index === SPECIES_TOTAL - 1 ? 'wide' : 'tall'}
+                  loading={index < 2 ? 'eager' : 'lazy'}
+                  decorative
+                />
+                <span className="frieze__caption">
+                  <span className="frieze__number" aria-hidden="true">
+                    {speciesNumber(animal)}
+                  </span>
+                  <span className="frieze__name">{animal.nomeComum}</span>
+                  <i className="frieze__latin">{animal.nomeCientifico}</i>
+                  {isUnlocked(animal.id) && <span className="visually-hidden">, no seu álbum</span>}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="home-quiz" aria-labelledby="quiz-convite">
+        <div>
+          <h2 id="quiz-convite" className="section-title">
+            Quiz final
+          </h2>
+          <p>
+            Cinco perguntas, uma sobre cada animal. Dá para responder a qualquer momento, mesmo
+            sem o álbum completo.
+          </p>
+        </div>
+        <a className="button button--secondary" href="#/quiz">
+          <Icon name="quiz" />
+          Fazer o quiz
         </a>
-        <a className="home-nav__link" href="#/album">
-          <Icon name="album" />
-          <span>
-            Álbum de campo
-            <small>{discovered ? 'Lobo-guará registrado' : 'Nenhuma espécie registrada ainda'}</small>
-          </span>
-        </a>
-        <a className="home-nav__link" href="#/como-usar">
-          <Icon name="help" />
-          <span>Como usar</span>
-        </a>
-        <a className="home-nav__link" href="#/preferencias">
-          <Icon name="sliders" />
-          <span>Preferências</span>
-        </a>
-        <a className="home-nav__link" href="#/creditos">
-          <Icon name="info" />
-          <span>Créditos</span>
-        </a>
-      </nav>
+      </section>
+
+      <p className="home-help">
+        Primeira visita? <a href="#/como-usar">Veja como usar em três passos</a>.
+      </p>
     </Page>
   )
 }

@@ -89,6 +89,35 @@ const PATHS = {
       <path d="M9 7h6v6H9z" />
     </>
   ),
+  home: (
+    <>
+      <path d="M4 11l8-6.5 8 6.5" />
+      <path d="M6.5 9.5V20h11V9.5" />
+      <path d="M10 20v-5h4v5" />
+    </>
+  ),
+  quiz: (
+    <>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M10.2 8.6a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.3" />
+      <path d="M12 13.6v.1" />
+    </>
+  ),
+  print: (
+    <>
+      <path d="M7 9V3.5h10V9" />
+      <path d="M7 17H4.5V9h15v8H17" />
+      <path d="M7 14h10v6.5H7z" />
+    </>
+  ),
+  speakerOff: (
+    <>
+      <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
+    </>
+  ),
+  play: <path d="M8 5.5v13l10-6.5z" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
 }
 
 export default function Icon({ name, size = 22, className }) {
