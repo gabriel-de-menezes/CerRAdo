@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import ArInfoSheet from '../components/ArInfoSheet'
 import Icon from '../components/Icon'
 import LoadBoundary from '../components/LoadBoundary'
 import Page, { PageTitle } from '../components/Page'
+import { cameraSupport } from '../ar/arLifecycle'
 import { AR_TARGET_IN_BUILD, verifyArTarget } from '../lib/arTarget'
 import { asset } from '../lib/assets'
 
@@ -11,19 +13,39 @@ const ArScene = lazy(() => import('../ar/ArScene'))
 const PROBLEMS = {
   denied: {
     title: 'A câmera não foi liberada.',
-    text: 'Para ver o lobo sobre a carta, permita o acesso à câmera nas configurações do navegador e tente de novo.',
+    text: 'Para ver o lobo sobre a carta, permita o acesso à câmera nas configurações do navegador (no iPhone: Ajustes > Safari > Câmera) e tente de novo.',
   },
   nocamera: {
     title: 'Nenhuma câmera foi encontrada.',
     text: 'Use um celular ou computador com câmera, ou explore o lobo-guará em 3D.',
   },
+  inuse: {
+    title: 'A câmera está ocupada.',
+    text: 'Feche outros aplicativos ou abas que estejam usando a câmera e tente de novo.',
+  },
+  insecure: {
+    title: 'A câmera só abre em uma página segura (HTTPS).',
+    text: 'Abra o CerRAdo por um endereço https:// confiável. No celular, um endereço http:// da rede local não libera a câmera.',
+  },
   unsupported: {
     title: 'Este navegador não permite usar a câmera aqui.',
-    text: 'A câmera só funciona em páginas seguras (HTTPS) e em navegadores atualizados.',
+    text: 'Atualize o navegador ou use o Chrome no Android ou o Safari no iPhone.',
+  },
+  webgl: {
+    title: 'Este aparelho não conseguiu desenhar o modelo 3D.',
+    text: 'O navegador não ofereceu WebGL. Atualize o navegador ou tente em outro aparelho.',
+  },
+  target: {
+    title: 'O reconhecimento da carta não carregou.',
+    text: 'O arquivo que permite reconhecer a carta não pôde ser lido. Verifique a conexão e tente de novo.',
   },
   model: {
     title: 'O modelo 3D não carregou.',
-    text: 'A câmera foi fechada. Verifique a conexão com a internet e tente de novo.',
+    text: 'A câmera não foi aberta. Verifique a conexão com a internet e tente de novo.',
+  },
+  timeout: {
+    title: 'A câmera demorou demais para iniciar.',
+    text: 'A câmera foi fechada. Confira se o acesso foi permitido e tente de novo.',
   },
   error: {
     title: 'A câmera não pôde ser iniciada.',
@@ -31,29 +53,28 @@ const PROBLEMS = {
   },
 }
 
-function cameraProblem(error) {
-  if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') return 'denied'
-  if (error?.name === 'NotFoundError' || error?.name === 'OverconstrainedError') return 'nocamera'
-  return 'error'
+const STATUS = {
+  loading: 'Carregando o modelo e a carta…',
+  camera: 'Abrindo a câmera… Permita o acesso se o navegador pedir.',
+  searching: 'Procurando a carta: aponte a câmera para a carta do lobo-guará.',
+  found: 'Carta reconhecida. Arraste para girar; use dois dedos para aproximar.',
+  lost: 'A carta saiu da imagem. Aponte a câmera para ela de novo.',
 }
 
 export default function Camera({ animal, onModelShown }) {
   // target: checking | available | missing
   const [target, setTarget] = useState(AR_TARGET_IN_BUILD ? 'checking' : 'missing')
-  // phase: idle | requesting | running | problem
+  // phase: idle | running | problem
   const [phase, setPhase] = useState('idle')
   const [problem, setProblem] = useState(null)
-  const [tracking, setTracking] = useState('starting') // starting | searching | found
+  const [arStatus, setArStatus] = useState('loading')
+  const [recognized, setRecognized] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
+  const [pausedNotice, setPausedNotice] = useState(false)
   const openButtonRef = useRef(null)
   const closeButtonRef = useRef(null)
-  const mountedRef = useRef(true)
-
-  useEffect(() => {
-    mountedRef.current = true
-    return () => {
-      mountedRef.current = false
-    }
-  }, [])
+  const infoButtonRef = useRef(null)
+  const controlsRef = useRef(null)
 
   useEffect(() => {
     if (!AR_TARGET_IN_BUILD) return undefined
@@ -64,46 +85,68 @@ export default function Camera({ animal, onModelShown }) {
     return () => controller.abort()
   }, [])
 
-  const openCamera = async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setProblem('unsupported')
+  // A câmera só é pedida aqui, depois do toque em "Abrir câmera"; o pedido
+  // único acontece dentro da ArScene (MindAR), sem abrir e fechar antes.
+  const openCamera = () => {
+    const support = cameraSupport({
+      isSecureContext: window.isSecureContext,
+      mediaDevices: navigator.mediaDevices,
+    })
+    setPausedNotice(false)
+    if (support !== 'ok') {
+      setProblem(support)
       setPhase('problem')
       return
     }
-    setPhase('requesting')
-    try {
-      // Pede a permissão antes de iniciar o MindAR para distinguir recusa de
-      // outras falhas; o fluxo é liberado logo em seguida.
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: 'environment' },
-      })
-      stream.getTracks().forEach((track) => track.stop())
-      if (!mountedRef.current) return
-      setTracking('starting')
-      setPhase('running')
-    } catch (error) {
-      if (!mountedRef.current) return
-      setProblem(cameraProblem(error))
-      setPhase('problem')
-    }
+    setProblem(null)
+    setArStatus('loading')
+    setRecognized(false)
+    setInfoOpen(false)
+    setPhase('running')
   }
 
   const closeCamera = useCallback(() => {
+    setInfoOpen(false)
     setPhase('idle')
   }, [])
 
+  const closeInfo = useCallback(() => {
+    setInfoOpen(false)
+    infoButtonRef.current?.focus()
+  }, [])
+
   useEffect(() => {
-    if (phase === 'running') {
-      closeButtonRef.current?.focus()
-      const onKey = (event) => {
-        if (event.key === 'Escape') closeCamera()
-      }
-      window.addEventListener('keydown', onKey)
-      return () => window.removeEventListener('keydown', onKey)
+    if (phase !== 'running') return undefined
+    closeButtonRef.current?.focus()
+    // Ao trocar de aba, bloquear a tela ou sair da página, a câmera é liberada;
+    // para voltar, a pessoa toca de novo em "Abrir câmera". Câmera e
+    // processamento param aqui mesmo, sem esperar o React desmontar a cena.
+    const pause = () => {
+      controlsRef.current?.stop()
+      setPausedNotice(true)
+      closeCamera()
     }
-    return undefined
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') pause()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('pagehide', pause)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('pagehide', pause)
+    }
   }, [phase, closeCamera])
+
+  useEffect(() => {
+    if (phase !== 'running') return undefined
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      if (infoOpen) closeInfo()
+      else closeCamera()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [phase, infoOpen, closeCamera, closeInfo])
 
   const wasRunning = useRef(false)
   useEffect(() => {
@@ -112,12 +155,14 @@ export default function Camera({ animal, onModelShown }) {
   }, [phase])
 
   const handleFailed = useCallback((kind) => {
-    setProblem(kind === 'webgl' ? 'unsupported' : kind === 'model' ? 'model' : 'error')
+    setInfoOpen(false)
+    setProblem(PROBLEMS[kind] ? kind : 'error')
     setPhase('problem')
   }, [])
-  const handleStarted = useCallback(() => setTracking('searching'), [])
-  const handleFound = useCallback(() => setTracking('found'), [])
-  const handleLost = useCallback(() => setTracking('searching'), [])
+  const handleStatus = useCallback((status) => {
+    setArStatus(status)
+    if (status === 'found') setRecognized(true)
+  }, [])
 
   if (phase === 'running') {
     return (
@@ -127,14 +172,16 @@ export default function Camera({ animal, onModelShown }) {
             <ArScene
               modelUrl={asset(animal.modelo)}
               targetIndex={animal.targetIndex}
-              onStarted={handleStarted}
+              onStatus={handleStatus}
               onFailed={handleFailed}
-              onTargetFound={handleFound}
-              onTargetLost={handleLost}
               onModelShown={onModelShown}
+              controlsRef={controlsRef}
             />
           </Suspense>
         </LoadBoundary>
+        {(arStatus === 'searching' || arStatus === 'lost') && (
+          <div className="ar-view__guide" aria-hidden="true" />
+        )}
         <div className="ar-view__bar">
           <button
             ref={closeButtonRef}
@@ -146,11 +193,33 @@ export default function Camera({ animal, onModelShown }) {
             Fechar câmera
           </button>
           <p className="ar-view__status" role="status">
-            {tracking === 'starting' && 'Iniciando a câmera…'}
-            {tracking === 'searching' && 'Aponte para a carta do lobo-guará.'}
-            {tracking === 'found' && 'Carta reconhecida.'}
+            {STATUS[arStatus]}
           </p>
+          <div className="ar-view__tools">
+            {recognized && (
+              <button
+                type="button"
+                className="button button--light"
+                onClick={() => controlsRef.current?.reset()}
+              >
+                <Icon name="reset" />
+                Restaurar posição
+              </button>
+            )}
+            <button
+              ref={infoButtonRef}
+              type="button"
+              className="button button--light"
+              aria-expanded={infoOpen}
+              aria-controls={infoOpen ? 'ar-sheet' : undefined}
+              onClick={() => (infoOpen ? closeInfo() : setInfoOpen(true))}
+            >
+              <Icon name="info" />
+              Informações
+            </button>
+          </div>
         </div>
+        {infoOpen && <ArInfoSheet animal={animal} onClose={closeInfo} />}
       </div>
     )
   }
@@ -205,8 +274,18 @@ export default function Camera({ animal, onModelShown }) {
                 <a className="button button--secondary" href="#/explorar">
                   Explorar em 3D
                 </a>
+                <a className="button button--quiet" href="#/">
+                  Voltar ao início
+                </a>
               </div>
             </div>
+          )}
+
+          {target === 'available' && !problemInfo && pausedNotice && (
+            <p className="notice">
+              A câmera foi desligada porque você saiu da página. Toque em Abrir câmera para
+              continuar.
+            </p>
           )}
 
           {target === 'available' && !problemInfo && (
@@ -216,10 +295,9 @@ export default function Camera({ animal, onModelShown }) {
                 type="button"
                 className="button button--primary"
                 onClick={openCamera}
-                disabled={phase === 'requesting'}
               >
                 <Icon name="camera" />
-                {phase === 'requesting' ? 'Aguardando permissão…' : 'Abrir câmera'}
+                Abrir câmera
               </button>
               <a className="button button--quiet" href="#/explorar">
                 Explorar em 3D

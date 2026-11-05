@@ -1,87 +1,68 @@
+import { clampScale } from './pose'
+
 /**
- * Utilitários de gestos de toque para manipular modelos 3D em RA:
- * - 1 dedo: rotação em torno do eixo Y
- * - 2 dedos: pinça para zoom (escala com limites mín/máx)
+ * Gestos para manipular o modelo em RA, ouvidos só no elemento da cena:
+ * - 1 dedo (ou mouse): gira em torno do eixo vertical do conteúdo
+ * - 2 dedos: pinça para zoom, com escala limitada
+ *
+ * Sobre a carta, o eixo vertical é o Z da âncora (normal do papel).
  */
-
 export function setupGestures(domElement, targetGroup, options = {}) {
-  const minScale = options.minScale || 0.3
-  const maxScale = options.maxScale || 2.5
+  const axis = options.axis || 'z'
   const initialScale = targetGroup.scale.x
+  const minScale = initialScale * (options.minScale || 0.5)
+  const maxScale = initialScale * (options.maxScale || 2.5)
+  const pointers = new Map()
+  let pinch = null
 
-  let isTouching = false
-  let previousTouchPosition = { x: 0, y: 0 }
-  let initialPinchDistance = null
-  let currentScale = initialScale
-
-  const getDistance = (touch1, touch2) => {
-    const dx = touch1.clientX - touch2.clientX
-    const dy = touch1.clientY - touch2.clientY
-    return Math.sqrt(dx * dx + dy * dy)
+  const distance = () => {
+    const [a, b] = [...pointers.values()]
+    return Math.hypot(a.x - b.x, a.y - b.y)
   }
 
-  const onTouchStart = (e) => {
-    if (e.touches.length === 1) {
-      isTouching = true
-      previousTouchPosition = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
-      }
-    } else if (e.touches.length === 2) {
-      isTouching = false
-      initialPinchDistance = getDistance(e.touches[0], e.touches[1])
-    }
+  const onPointerDown = (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    domElement.setPointerCapture?.(event.pointerId)
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    pinch = pointers.size === 2 ? { distance: distance(), scale: targetGroup.scale.x } : null
   }
 
-  const onTouchMove = (e) => {
-    if (e.touches.length === 1 && isTouching) {
-      const deltaX = e.touches[0].clientX - previousTouchPosition.x
-      // Gira no eixo Y
-      targetGroup.rotation.y += deltaX * 0.01
-
-      previousTouchPosition = {
-        x: e.touches[0].clientX,
-        y: e.touches[0].clientY,
-      }
-    } else if (e.touches.length === 2 && initialPinchDistance) {
-      const currentDistance = getDistance(e.touches[0], e.touches[1])
-      const factor = currentDistance / initialPinchDistance
-      let nextScale = currentScale * factor
-
-      if (nextScale < minScale) nextScale = minScale
-      if (nextScale > maxScale) nextScale = maxScale
-
-      targetGroup.scale.set(nextScale, nextScale, nextScale)
+  const onPointerMove = (event) => {
+    const previous = pointers.get(event.pointerId)
+    if (!previous) return
+    const current = { x: event.clientX, y: event.clientY }
+    pointers.set(event.pointerId, current)
+    if (pointers.size === 1) {
+      targetGroup.rotation[axis] += (current.x - previous.x) * 0.01
+    } else if (pointers.size === 2 && pinch && pinch.distance > 0) {
+      const next = clampScale((pinch.scale * distance()) / pinch.distance, minScale, maxScale)
+      targetGroup.scale.setScalar(next)
     }
   }
 
-  const onTouchEnd = (e) => {
-    if (e.touches.length < 2) {
-      currentScale = targetGroup.scale.x
-      initialPinchDistance = null
-    }
-    if (e.touches.length === 0) {
-      isTouching = false
-    }
+  const onPointerEnd = (event) => {
+    pointers.delete(event.pointerId)
+    pinch = null
   }
 
   const resetTransform = () => {
     targetGroup.rotation.set(0, 0, 0)
-    targetGroup.scale.set(initialScale, initialScale, initialScale)
-    currentScale = initialScale
+    targetGroup.scale.setScalar(initialScale)
   }
 
-  domElement.addEventListener('touchstart', onTouchStart, { passive: true })
-  domElement.addEventListener('touchmove', onTouchMove, { passive: true })
-  domElement.addEventListener('touchend', onTouchEnd, { passive: true })
+  domElement.addEventListener('pointerdown', onPointerDown)
+  domElement.addEventListener('pointermove', onPointerMove)
+  domElement.addEventListener('pointerup', onPointerEnd)
+  domElement.addEventListener('pointercancel', onPointerEnd)
 
   return {
     cleanup: () => {
-      domElement.removeEventListener('touchstart', onTouchStart)
-      domElement.removeEventListener('touchmove', onTouchMove)
-      domElement.removeEventListener('touchend', onTouchEnd)
+      domElement.removeEventListener('pointerdown', onPointerDown)
+      domElement.removeEventListener('pointermove', onPointerMove)
+      domElement.removeEventListener('pointerup', onPointerEnd)
+      domElement.removeEventListener('pointercancel', onPointerEnd)
+      pointers.clear()
     },
     resetTransform,
   }
 }
-

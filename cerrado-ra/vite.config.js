@@ -17,6 +17,22 @@ function arTargetPresent() {
 export default defineConfig({
   plugins: [react(), basicSsl()],
   server: { host: true }, // expõe na rede local
+  // mind-ar importa ?raw/?worker&inline, que o esbuild do optimizeDeps não carrega;
+  // fica fora da pré-otimização e só suas dependências CJS são pré-empacotadas.
+  // tfjs-backend-webgl é importado direto pelo mind-ar; sem pré-empacotar, o
+  // tfjs-core cru puxa long/seedrandom (CJS) e quebra com "module is not defined".
+  // Empacotado junto do tfjs, compartilha a mesma instância do tfjs-core.
+  optimizeDeps: {
+    exclude: ['mind-ar'],
+    include: [
+      'mind-ar > svd-js',
+      'mind-ar > ml-matrix',
+      'mind-ar > tinyqueue',
+      'mind-ar > @msgpack/msgpack',
+      'mind-ar > @tensorflow/tfjs',
+      'mind-ar > @tensorflow/tfjs-backend-webgl',
+    ],
+  },
   define: {
     'import.meta.env.VITE_AR_TARGET_PRESENT': JSON.stringify(String(arTargetPresent())),
   },

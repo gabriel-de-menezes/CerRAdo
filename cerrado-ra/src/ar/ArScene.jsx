@@ -1,9 +1,14 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import { MindARThree } from 'mind-ar/dist/mindar-image-three.prod.js'
-import { AR_TARGET_URL } from '../lib/arTarget'
+import { loadArTarget } from '../lib/arTarget'
+import { arError, classifyArError, withTimeout } from './arLifecycle'
 import { setupGestures } from './gestures'
+import { fitModelOnCard, MODEL_PIVOT_ROTATION_X } from './pose'
+import { SafeMindARThree } from './SafeMindARThree'
+
+const MODEL_TIMEOUT = 45000
+const TARGET_TIMEOUT = 20000
 
 function disposeObject(root) {
   root.traverse((object) => {
@@ -19,50 +24,118 @@ function disposeObject(root) {
   })
 }
 
-// Encerra o MindAR mesmo que a inicialização tenha parado no meio do caminho.
-function stopMindAR(mindar) {
-  try {
-    mindar.stop()
-  } catch {
-    // stop() falha se o controlador ainda não existir
-  }
-  mindar.video?.srcObject?.getTracks?.().forEach((track) => track.stop())
-  mindar.video?.remove()
-}
-
+// Status enviados por onStatus: loading | camera | searching | found | lost
+// Falhas enviadas por onFailed: veja classifyArError.
 export default function ArScene({
   modelUrl,
   targetIndex = 0,
-  onStarted,
+  onStatus,
   onFailed,
-  onTargetFound,
-  onTargetLost,
   onModelShown,
+  controlsRef,
 }) {
   const containerRef = useRef(null)
   const callbacksRef = useRef({})
 
+  // Os callbacks podem mudar a cada render sem reiniciar a câmera.
   useEffect(() => {
-    callbacksRef.current = { onStarted, onFailed, onTargetFound, onTargetLost, onModelShown }
-  }, [onStarted, onFailed, onTargetFound, onTargetLost, onModelShown])
+    callbacksRef.current = { onStatus, onFailed, onModelShown }
+  }, [onStatus, onFailed, onModelShown])
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return undefined
     const callbacks = () => callbacksRef.current
 
+    const abort = new AbortController()
     let disposed = false
     let mindar = null
+    // O GLB pertence a esta sessão assim que carrega; é descartado uma única vez.
+    let model = null
     let gestureControls = null
-    let modelLoaded = false
-    let targetVisible = false
+    let shown = false
+
+    // Encerramento síncrono e idempotente: câmera, rastreamento, modelo e DOM.
+    const endSession = () => {
+      if (disposed) return
+      disposed = true
+      abort.abort()
+      gestureControls?.cleanup()
+      gestureControls = null
+      if (controlsRef?.current === controls) controlsRef.current = null
+      if (model) {
+        model.removeFromParent()
+        disposeObject(model)
+        model = null
+      }
+      if (mindar) {
+        mindar.dispose()
+        disposeObject(mindar.scene)
+        mindar = null
+      }
+      container.replaceChildren()
+    }
+
+    // Disponível antes de qualquer operação assíncrona.
+    const controls = {
+      reset: () => gestureControls?.resetTransform(),
+      stop: endSession,
+    }
+    if (controlsRef) controlsRef.current = controls
+
+    const fail = (error) => {
+      if (disposed) return
+      const kind = classifyArError(error)
+      endSession()
+      if (kind !== 'aborted') callbacks().onFailed?.(kind)
+    }
 
     const init = async () => {
+      callbacks().onStatus?.('loading')
+
+      // Alvo e modelo são validados antes de pedir a câmera.
+      const targetTask = withTimeout(loadArTarget(abort.signal), TARGET_TIMEOUT, 'target').then(
+        ({ status, buffer }) => {
+          if (status !== 'available') throw arError('target')
+          return buffer
+        }
+      )
+      const modelLoad = new GLTFLoader().loadAsync(modelUrl).then((gltf) => {
+        // Chegou depois do fim da sessão: descartado na hora.
+        if (disposed) disposeObject(gltf.scene)
+        else model = gltf.scene
+        return gltf
+      })
+      const modelTask = withTimeout(modelLoad, MODEL_TIMEOUT, 'model')
+      modelLoad.catch(() => {})
+
+      let targetBuffer
+      try {
+        ;[targetBuffer] = await Promise.all([
+          targetTask,
+          modelTask.catch((error) => {
+            throw error?.arKind ? error : arError('model', error)
+          }),
+        ])
+      } catch (error) {
+        targetTask.catch(() => {})
+        fail(error)
+        return
+      }
+      if (disposed || !model) return
+
+      const bounds = new THREE.Box3().setFromObject(model)
+      const fit = fitModelOnCard(bounds)
+      if (!fit) {
+        fail(arError('model'))
+        return
+      }
+
       try {
         // Parâmetros de filtro para reduzir o tremor do modelo sobre a carta.
-        mindar = new MindARThree({
+        mindar = new SafeMindARThree({
           container,
-          imageTargetSrc: AR_TARGET_URL,
+          maxTrack: 1,
           filterMinCF: 0.0001,
           filterBeta: 0.001,
           uiLoading: 'no',
@@ -70,89 +143,63 @@ export default function ArScene({
           uiError: 'no',
         })
       } catch {
-        callbacks().onFailed?.('webgl')
+        fail(arError('webgl'))
         return
       }
 
       const { renderer, scene, camera } = mindar
       scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b5a3a, 1.1))
       const keyLight = new THREE.DirectionalLight(0xffffff, 1)
-      keyLight.position.set(0, 2, 2)
+      keyLight.position.set(0, -1, 2)
       scene.add(keyLight)
 
+      // âncora (carta, Z para fora) > conteúdo (gestos) > pivô (Y-up -> +Z) > modelo
       const anchor = mindar.addAnchor(targetIndex)
       const content = new THREE.Group()
-      anchor.group.add(content)
-      gestureControls = setupGestures(container, content)
-
-      new GLTFLoader().load(
-        modelUrl,
-        (gltf) => {
-          const model = gltf.scene
-          if (disposed) {
-            disposeObject(model)
-            return
-          }
-          // Ajusta o modelo para caber na largura da carta (1 unidade no MindAR).
-          const bounds = new THREE.Box3().setFromObject(model)
-          const size = bounds.getSize(new THREE.Vector3())
-          const center = bounds.getCenter(new THREE.Vector3())
-          const largest = Math.max(size.x, size.y, size.z)
-          if (!Number.isFinite(largest) || largest <= 0) {
-            disposeObject(model)
-            callbacks().onFailed?.('model')
-            return
-          }
-          const scale = 0.9 / largest
-          model.scale.setScalar(scale)
-          model.position.copy(center).multiplyScalar(-scale)
-          content.add(model)
-          modelLoaded = true
-          if (targetVisible) callbacks().onModelShown?.()
-        },
-        undefined,
-        () => {
-          if (!disposed) callbacks().onFailed?.('model')
-        }
+      const pivot = new THREE.Group()
+      pivot.rotation.x = MODEL_PIVOT_ROTATION_X
+      model.scale.multiplyScalar(fit.scale)
+      model.position.set(
+        model.position.x * fit.scale + fit.position.x,
+        model.position.y * fit.scale + fit.position.y,
+        model.position.z * fit.scale + fit.position.z
       )
+      pivot.add(model)
+      content.add(pivot)
+      anchor.group.add(content)
+
+      gestureControls = setupGestures(container, content, { axis: 'z' })
+      mindar.onError = fail
 
       anchor.onTargetFound = () => {
-        targetVisible = true
-        callbacks().onTargetFound?.()
-        if (modelLoaded) callbacks().onModelShown?.()
+        if (disposed) return
+        callbacks().onStatus?.('found')
+        // Só conta para o álbum com o modelo carregado e a carta reconhecida.
+        if (!shown) {
+          shown = true
+          callbacks().onModelShown?.()
+        }
       }
       anchor.onTargetLost = () => {
-        targetVisible = false
-        callbacks().onTargetLost?.()
+        if (!disposed) callbacks().onStatus?.('lost')
       }
 
+      callbacks().onStatus?.('camera')
       try {
-        await mindar.start()
-      } catch {
-        if (!disposed) callbacks().onFailed?.('camera')
+        await mindar.start(targetBuffer)
+      } catch (error) {
+        fail(error)
         return
       }
-      if (disposed) {
-        stopMindAR(mindar)
-        return
-      }
+      if (disposed) return
       renderer.setAnimationLoop(() => renderer.render(scene, camera))
-      callbacks().onStarted?.()
+      callbacks().onStatus?.('searching')
     }
 
-    init()
+    init().catch(fail)
 
-    return () => {
-      disposed = true
-      gestureControls?.cleanup()
-      if (!mindar) return
-      mindar.renderer.setAnimationLoop(null)
-      stopMindAR(mindar)
-      disposeObject(mindar.scene)
-      mindar.renderer.dispose()
-      container.replaceChildren()
-    }
-  }, [modelUrl, targetIndex])
+    return endSession
+  }, [modelUrl, targetIndex, controlsRef])
 
   return <div ref={containerRef} className="ar-scene" />
 }
