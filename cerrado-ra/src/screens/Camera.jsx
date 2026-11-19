@@ -81,6 +81,26 @@ function statusText(status, animal, modelState) {
   }
 }
 
+// Versão curta do estado, para a barra no alto: a frase completa continua
+// disponível para leitores de tela.
+function shortStatus(status, animal, modelState) {
+  switch (status) {
+    case 'camera':
+      return 'Abrindo a câmera…'
+    case 'searching':
+      return 'Procurando a carta…'
+    case 'found':
+      if (modelState === 'loading') return `${animal?.nomeComum || 'Carta'} · carregando…`
+      if (modelState === 'placeholder') return `${animal?.nomeComum || 'Carta'} · modelo em preparação`
+      if (modelState === 'error') return `${animal?.nomeComum || 'Carta'} · modelo não carregou`
+      return animal?.nomeComum || 'Carta reconhecida'
+    case 'lost':
+      return 'Carta perdida. Aponte de novo.'
+    default:
+      return 'Carregando…'
+  }
+}
+
 const SHARE_TEXT = {
   sharing: 'Abrindo o compartilhamento…',
   done: 'Compartilhamento concluído.',
@@ -114,7 +134,6 @@ export default function Camera({ onModelShown, preferences }) {
   const [recognizedId, setRecognizedId] = useState(null)
   const [modelState, setModelState] = useState(null) // { id, state }
   const [infoOpen, setInfoOpen] = useState(false)
-  const [infoFocus, setInfoFocus] = useState('title') // title | hotspot
   const [pausedNotice, setPausedNotice] = useState(false)
   const [photo, setPhoto] = useState(null) // { url, id, file, shareable }
   const [photoFailed, setPhotoFailed] = useState(false)
@@ -210,10 +229,7 @@ export default function Camera({ onModelShown, preferences }) {
     infoButtonRef.current?.focus()
   }, [])
 
-  const openInfo = useCallback((focus = 'title') => {
-    setInfoFocus(focus)
-    setInfoOpen(true)
-  }, [])
+  const openInfo = useCallback(() => setInfoOpen(true), [])
 
   const discardPhoto = useCallback(() => {
     resetPhoto()
@@ -341,13 +357,6 @@ export default function Camera({ onModelShown, preferences }) {
   // troca de animal sem fechar a câmera.
   const handleRecognized = useCallback((id) => setRecognizedId(id), [])
   const handleModelState = useCallback((id, state) => setModelState({ id, state }), [])
-  const handleHotspot = useCallback(
-    (id) => {
-      setRecognizedId(id)
-      openInfo('hotspot')
-    },
-    [openInfo]
-  )
 
   if (phase === 'running') {
     const found = arStatus === 'found'
@@ -362,7 +371,6 @@ export default function Camera({ onModelShown, preferences }) {
               onRecognized={handleRecognized}
               onModelState={handleModelState}
               onModelShown={onModelShown}
-              onHotspot={handleHotspot}
               controlsRef={controlsRef}
             />
           </Suspense>
@@ -374,13 +382,19 @@ export default function Camera({ onModelShown, preferences }) {
           <button
             ref={closeButtonRef}
             type="button"
-            className="button button--light"
+            className="ar-view__icon"
             onClick={closeCamera}
+            aria-label="Fechar câmera"
+            title="Fechar câmera"
           >
-            <Icon name="close" />
-            Fechar câmera
+            <Icon name="close" size={20} />
           </button>
-          <p className="ar-view__status" role="status">
+          <p className={`ar-view__status${found ? ' is-found' : ''}`} aria-hidden="true">
+            {photoFailed
+              ? 'A foto falhou. Tente de novo.'
+              : shortStatus(arStatus, recognized, currentModelState)}
+          </p>
+          <p className="visually-hidden" role="status">
             {photoFailed
               ? 'Não foi possível tirar a foto. Tente de novo.'
               : statusText(arStatus, recognized, currentModelState)}
@@ -389,35 +403,38 @@ export default function Camera({ onModelShown, preferences }) {
             <div className="ar-view__tools">
               <button
                 type="button"
-                className="button button--light"
+                className="ar-view__icon"
                 onClick={() => controlsRef.current?.reset()}
+                aria-label="Restaurar posição"
+                title="Restaurar posição"
               >
-                <Icon name="reset" />
-                Restaurar posição
+                <Icon name="reset" size={20} />
               </button>
               {found && (
                 <button
                   ref={photoButtonRef}
                   type="button"
-                  className="button button--light"
+                  className="ar-view__icon"
                   onClick={takePhoto}
                   disabled={capturing}
                   aria-busy={capturing}
+                  aria-label={capturing ? 'Gerando foto…' : 'Tirar foto'}
+                  title="Tirar foto"
                 >
-                  <Icon name="camera" />
-                  {capturing ? 'Gerando foto…' : 'Tirar foto'}
+                  <Icon name="camera" size={20} />
                 </button>
               )}
               <button
                 ref={infoButtonRef}
                 type="button"
-                className="button button--light"
+                className="ar-view__icon"
                 aria-expanded={infoOpen}
                 aria-controls={infoOpen ? 'ar-sheet' : undefined}
-                onClick={() => (infoOpen ? closeInfo() : openInfo('title'))}
+                aria-label="Informações"
+                title="Informações"
+                onClick={() => (infoOpen ? closeInfo() : openInfo())}
               >
-                <Icon name="info" />
-                Informações
+                <Icon name="info" size={20} />
               </button>
             </div>
           )}
@@ -429,7 +446,6 @@ export default function Camera({ onModelShown, preferences }) {
             animal={recognized}
             preferences={preferences}
             modelPending={currentModelState === 'placeholder'}
-            focus={infoFocus}
             onClose={closeInfo}
           />
         )}

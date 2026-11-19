@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
-import Icon from '../components/Icon'
 import { loadArTarget } from '../lib/arTarget'
 import { arError, classifyArError, withTimeout } from './arLifecycle'
 import { setupGestures } from './gestures'
@@ -60,7 +59,7 @@ function captureFrame(container, video, renderer, scene, camera) {
   })
 }
 
-// targets: [{ index, id, modelUrl | null, hotspot | null }] — todas as cartas
+// targets: [{ index, id, modelUrl | null }] — todas as cartas
 // compiladas no .mind; lista estável (a cena reinicia se ela mudar).
 // Status enviados por onStatus: loading | camera | searching | found | lost
 // onRecognized(id): carta reconhecida (qualquer uma das compiladas).
@@ -68,7 +67,6 @@ function captureFrame(container, video, renderer, scene, camera) {
 //   carta atual e visível.
 // onModelShown(id): o GLB real carregou e a carta está visível (álbum).
 //   A forma neutra nunca conta.
-// onHotspot(id): toque no ponto de destaque projetado sobre o modelo.
 // Falhas da sessão enviadas por onFailed: veja classifyArError. Falha no
 // modelo não fecha a câmera: vira onModelState('error') e é tentada de novo
 // quando a carta voltar a ser reconhecida.
@@ -79,14 +77,10 @@ export default function ArScene({
   onRecognized,
   onModelState,
   onModelShown,
-  onHotspot,
   controlsRef,
 }) {
   const containerRef = useRef(null)
-  const hotspotRef = useRef(null)
-  const activeIdRef = useRef(null)
   const callbacksRef = useRef({})
-  const hasHotspot = targets.some((target) => target.hotspot)
 
   // Os callbacks podem mudar a cada render sem reiniciar a câmera.
   useEffect(() => {
@@ -96,15 +90,13 @@ export default function ArScene({
       onRecognized,
       onModelState,
       onModelShown,
-      onHotspot,
     }
-  }, [onStatus, onFailed, onRecognized, onModelState, onModelShown, onHotspot])
+  }, [onStatus, onFailed, onRecognized, onModelState, onModelShown])
 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return undefined
     const callbacks = () => callbacksRef.current
-    const byId = new Map(targets.map((target) => [target.id, target]))
 
     const abort = new AbortController()
     let disposed = false
@@ -123,12 +115,6 @@ export default function ArScene({
     const shown = new Set()
     const clock = new THREE.Clock()
     let activeId = null
-    activeIdRef.current = null
-
-    const hideHotspot = () => {
-      const button = hotspotRef.current
-      if (button && !button.hidden) button.hidden = true
-    }
 
     // Encerramento síncrono e idempotente: câmera, rastreamento, modelos e DOM.
     const endSession = () => {
@@ -140,9 +126,7 @@ export default function ArScene({
       gestureControls?.cleanup()
       gestureControls = null
       if (controlsRef?.current === controls) controlsRef.current = null
-      hideHotspot()
       activeId = null
-      activeIdRef.current = null
       models.forEach((entry) => {
         if (!entry.scene) return
         entry.mixer?.stopAllAction()
@@ -239,7 +223,7 @@ export default function ArScene({
               if ('roughness' in material) material.roughness = 1
             })
           })
-          const fit =fitModelOnCard(new THREE.Box3().setFromObject(model))
+          const fit = fitModelOnCard(new THREE.Box3().setFromObject(model))
           if (!fit) {
             disposeObject(model)
             failModel()
@@ -274,7 +258,6 @@ export default function ArScene({
     const handleFound = (target) => {
       if (disposed) return
       activeId = target.id
-      activeIdRef.current = target.id
       callbacks().onRecognized?.(target.id)
       if (!target.modelUrl) {
         callbacks().onModelState?.(target.id, 'placeholder')
@@ -294,37 +277,7 @@ export default function ArScene({
 
     const handleLost = (target) => {
       if (disposed || activeId !== target.id) return
-      hideHotspot()
       callbacks().onStatus?.('lost')
-    }
-
-    // Ponto de destaque: projetado a cada quadro direto no DOM, sem estado React.
-    const hotspotWorld = new THREE.Vector3()
-    const updateHotspot = () => {
-      const button = hotspotRef.current
-      if (!button || !mindar) return
-      const target = activeId ? byId.get(activeId) : null
-      const entry = target ? models.get(target.id) : null
-      let show = false
-      if (target?.hotspot && entry?.status === 'ready' && isCurrent(target.id)) {
-        hotspotWorld.fromArray(target.hotspot.point).applyMatrix4(entry.scene.matrixWorld)
-        hotspotWorld.project(mindar.camera)
-        const canvas = mindar.renderer.domElement
-        show =
-          Math.abs(hotspotWorld.x) <= 1 && Math.abs(hotspotWorld.y) <= 1 && hotspotWorld.z < 1
-        if (show) {
-          // O canvas pode ser maior que a área visível (recortado como a câmera).
-          const x = canvas.offsetLeft + ((hotspotWorld.x + 1) / 2) * canvas.offsetWidth
-          const y = canvas.offsetTop + ((1 - hotspotWorld.y) / 2) * canvas.offsetHeight
-          show = x >= 0 && y >= 0 && x <= container.clientWidth && y <= container.clientHeight
-          button.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-        }
-        if (show && button.dataset.for !== target.id) {
-          button.dataset.for = target.id
-          button.setAttribute('aria-label', `${target.hotspot.label}: abrir informações`)
-        }
-      }
-      if (button.hidden === show) button.hidden = !show
     }
 
     const init = async () => {
@@ -408,7 +361,6 @@ export default function ArScene({
         const delta = clock.getDelta()
         models.forEach((entry) => entry.mixer?.update(delta))
         renderer.render(scene, camera)
-        updateHotspot()
       })
       callbacks().onStatus?.('searching')
     }
@@ -418,24 +370,5 @@ export default function ArScene({
     return endSession
   }, [targets, controlsRef])
 
-  return (
-    <>
-      <div ref={containerRef} className="ar-scene" />
-      {hasHotspot && (
-        <button
-          ref={hotspotRef}
-          type="button"
-          className="button button--light ar-view__hotspot"
-          style={{ position: 'absolute', top: 0, left: 0, zIndex: 1 }}
-          hidden
-          onClick={() => {
-            const id = activeIdRef.current
-            if (id) callbacksRef.current.onHotspot?.(id)
-          }}
-        >
-          <Icon name="info" />
-        </button>
-      )}
-    </>
-  )
+  return <div ref={containerRef} className="ar-scene" />
 }

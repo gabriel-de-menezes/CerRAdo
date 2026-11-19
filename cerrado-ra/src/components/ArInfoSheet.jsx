@@ -14,16 +14,12 @@ import Narration from './Narration'
 // câmera e a barra continuam ativas atrás dele e ele ocupa só parte da tela.
 // Quem abre recria o painel a cada animal (key), e ao desmontar a leitura em
 // voz alta é cancelada (useSpeech).
-// focus: title | hotspot — onde o foco entra ao abrir.
-export default function ArInfoSheet({ animal, preferences, modelPending, focus, onClose }) {
+export default function ArInfoSheet({ animal, preferences, modelPending, onClose }) {
   const titleRef = useRef(null)
-  const hotspotRef = useRef(null)
 
   useEffect(() => {
-    const element = focus === 'hotspot' ? hotspotRef.current || titleRef.current : titleRef.current
-    element?.focus()
-    if (focus === 'hotspot') element?.scrollIntoView?.({ block: 'nearest' })
-  }, [animal.id, focus])
+    titleRef.current?.focus()
+  }, [animal.id])
 
   return (
     <section
@@ -85,7 +81,7 @@ export default function ArInfoSheet({ animal, preferences, modelPending, focus, 
 
         {animal.hotspot && (
           <div>
-            <h3 className="ar-sheet__subtitle" ref={hotspotRef} tabIndex={-1}>
+            <h3 className="ar-sheet__subtitle">
               {animal.hotspot.label}
             </h3>
             <p>{animal.hotspot.info}</p>

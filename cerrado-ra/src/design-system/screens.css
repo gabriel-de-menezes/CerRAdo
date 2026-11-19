@@ -1097,49 +1097,78 @@
   left: 0;
   z-index: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: max(env(safe-area-inset-top), 0.75rem) max(env(safe-area-inset-right), 1rem) 0.75rem
-    max(env(safe-area-inset-left), 1rem);
-  border-bottom: 2px solid var(--dourado);
-  background: var(--ink);
-  color: var(--paper);
+  gap: 0.5rem;
+  padding: max(env(safe-area-inset-top), 0.5rem) max(env(safe-area-inset-right), 0.5rem) 1.25rem
+    max(env(safe-area-inset-left), 0.5rem);
+  /* Degradê em vez de faixa sólida: a câmera continua visível atrás da barra. */
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+  color: #fff;
+  pointer-events: none;
+}
+
+.ar-view__bar > * {
+  pointer-events: auto;
 }
 
 .ar-view__bar :focus-visible {
-  outline-color: var(--paper);
+  outline-color: #fff;
+  outline-offset: 2px;
 }
 
+/* Botões redondos só com ícone, translúcidos sobre a câmera. */
+.ar-view__icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.ar-view__icon:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.ar-view__icon[aria-expanded='true'] {
+  background: var(--paper);
+  color: #2f3a22;
+}
+
+.ar-view__icon:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* Estado em uma linha, no centro da barra. */
 .ar-view__status {
-  flex: 1 1 14rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--step--1);
   font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.ar-view__status.is-found {
+  font-family: var(--font-display);
+  font-size: var(--step-0);
 }
 
 .ar-view__tools {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* No celular os botões da barra ficam compactos para sobrar câmera. */
-@media (max-width: 40rem) {
-  .ar-view__bar .button {
-    min-height: var(--touch);
-    padding: 0.375rem 0.75rem;
-    font-size: var(--step--1);
-  }
-
-  /* Fechar e ferramentas no alto; a mensagem de estado logo abaixo. */
-  .ar-view__status {
-    flex-basis: 100%;
-    order: 3;
-    font-size: var(--step--1);
-  }
-
-  .ar-view__tools {
-    order: 2;
-  }
+  flex: none;
+  gap: 0.375rem;
 }
 
 /* Moldura da carta enquanto ela não é reconhecida. */
@@ -1156,25 +1185,6 @@
   pointer-events: none;
 }
 
-/* Ponto de destaque sobre o modelo na câmera: a posição vem da ArScene. */
-.ar-view__hotspot {
-  width: max(3rem, 48px);
-  min-height: max(3rem, 48px);
-  padding: 0;
-  border: 2px solid var(--dourado);
-  border-radius: 50%;
-  color: var(--ink);
-}
-
-.ar-view__hotspot:hover {
-  background: var(--paper-raised);
-}
-
-.ar-view__hotspot:focus-visible {
-  outline-color: var(--paper);
-  outline-offset: 2px;
-}
-
 /* Painel de informações: não modal, ocupa só a parte de baixo. */
 .ar-sheet {
   position: absolute;
@@ -1184,7 +1194,8 @@
   z-index: 3;
   display: flex;
   flex-direction: column;
-  max-height: 55dvh;
+  /* Metade de baixo no máximo: o modelo, no centro, continua à vista. */
+  max-height: 45dvh;
   border-top: 3px solid var(--dourado);
   border-radius: 10px 10px 0 0;
   background: var(--paper-raised);
@@ -1307,16 +1318,6 @@
 
 /* Celular deitado: painéis à direita para não cobrir a carta. */
 @media (orientation: landscape) and (max-height: 32rem) {
-  .ar-view__bar {
-    padding-top: max(env(safe-area-inset-top), 0.5rem);
-    padding-bottom: 0.5rem;
-  }
-
-  .ar-view__status {
-    flex-basis: 14rem;
-    order: 0;
-  }
-
   .ar-sheet,
   .ar-photo {
     top: auto;
