@@ -101,7 +101,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
   const confirmReset = () => {
     onResetAlbum()
     setConfirming(false)
-    setMessage('O álbum foi apagado.')
+    setMessage('Pronto, álbum zerado.')
   }
 
   return (
@@ -110,8 +110,8 @@ export default function Settings({ preferences, updatePreference, albumCount, on
         <PageTitle>Preferências</PageTitle>
         <p className="lead">
           {storageIsPersistent
-            ? 'As mudanças valem na hora e ficam salvas neste navegador.'
-            : 'As mudanças valem na hora. Este navegador bloqueou o armazenamento, então elas duram só até fechar a página.'}
+            ? 'Ajuste do seu jeito. Tudo fica salvo neste navegador.'
+            : 'Ajuste do seu jeito. Este navegador não guarda as mudanças: elas valem até você fechar a página.'}
         </p>
       </header>
 
@@ -166,14 +166,13 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               <Check
                 checked={preferences.captions}
                 onChange={set('captions')}
-                hint="Mostra na tela o trecho que está sendo lido, com o mesmo texto da ficha."
+                hint="Mostra na tela o trecho que está sendo lido."
               >
                 Mostrar legendas da leitura
               </Check>
-              <p className="setting__note">Voz sintetizada pelo navegador, não gravada.</p>
             </>
           ) : (
-            <p className="setting__unavailable">Leitura em voz alta não disponível neste navegador.</p>
+            <p className="setting__unavailable">Este navegador não lê em voz alta.</p>
           )}
 
           <h3 className="setting__subtitle">Ambiente e efeitos</h3>
@@ -182,7 +181,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               <Check
                 checked={preferences.ambientOn}
                 onChange={setSound('ambientOn')}
-                hint="Vento suave sintetizado no aparelho. Para quando a página fica oculta."
+                hint="Um ventinho de fundo enquanto você explora."
               >
                 Tocar som ambiente
               </Check>
@@ -197,9 +196,9 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               <Check
                 checked={preferences.effectsOn}
                 onChange={setSound('effectsOn')}
-                hint="Toques curtos ao responder o quiz e ao registrar um animal no álbum."
+                hint="Sons curtos no quiz e quando um animal entra no álbum."
               >
-                Tocar efeitos discretos
+                Tocar efeitos
               </Check>
               {preferences.effectsOn && (
                 <div className="volume-row">
@@ -227,7 +226,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
             </>
           ) : (
             <p className="setting__unavailable">
-              Som ambiente e efeitos não disponíveis neste navegador.
+              Este navegador não toca som ambiente nem efeitos.
             </p>
           )}
         </fieldset>
@@ -243,7 +242,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
                 : 'O giro para assim que você toca no modelo.'
             }
           >
-            Girar o modelo devagar ao abrir a galeria 3D
+            Girar o animal devagar na tela 3D
           </Check>
         </fieldset>
 
@@ -253,8 +252,8 @@ export default function Settings({ preferences, updatePreference, albumCount, on
           </h2>
           <p>
             {albumCount === 0
-              ? 'Nenhum animal registrado.'
-              : `${albumCount} ${albumCount === 1 ? 'animal registrado' : 'animais registrados'}.`}
+              ? 'Seu álbum está vazio.'
+              : `${albumCount} ${albumCount === 1 ? 'animal' : 'animais'} no seu álbum.`}
           </p>
           {!confirming ? (
             <button
@@ -267,11 +266,11 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               }}
               disabled={albumCount === 0}
             >
-              Apagar progresso do álbum
+              Recomeçar o álbum
             </button>
           ) : (
             <div className="confirm" role="group" aria-labelledby="confirmar-apagar">
-              <p id="confirmar-apagar">Apagar o álbum? Essa ação não pode ser desfeita.</p>
+              <p id="confirmar-apagar">Apagar todas as figurinhas? Não dá para desfazer.</p>
               <div className="actions">
                 <button
                   ref={confirmButtonRef}
@@ -280,7 +279,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
                   onClick={confirmReset}
                 >
                   <Icon name="close" />
-                  Apagar álbum
+                  Apagar tudo
                 </button>
                 <button
                   type="button"

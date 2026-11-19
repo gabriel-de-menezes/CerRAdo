@@ -2,32 +2,50 @@ import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
 import Plate from '../components/Plate'
 import Progress from '../components/Progress'
-import { SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
+import { asset } from '../lib/assets'
+import { getSpecies, SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
+
+const HERO_CARDS = ['seriema', 'onca-pintada', 'lobo-guara'].map(getSpecies)
 
 export default function Home({ count, isUnlocked }) {
   return (
     <Page variant="home">
-      <section className="home-intro" aria-labelledby="home-titulo">
-        <p className="kicker">Guia de campo · Fauna do Cerrado</p>
-        <PageTitle className="display">
-          <span id="home-titulo">Cinco animais do Cerrado, de perto.</span>
-        </PageTitle>
-        <p className="lead">
-          Aponte a câmera para as cartas, gire os animais em 3D, leia as fichas e monte o seu
-          álbum de campo.
-        </p>
-        <div className="actions">
-          <a className="button button--primary" href="#/camera">
-            <Icon name="camera" />
-            Abrir câmera
-          </a>
-          <a className="button button--secondary" href="#/album">
-            <Icon name="album" />
-            Conhecer os animais
-          </a>
+      <div className="home-hero">
+        <section className="home-intro" aria-labelledby="home-titulo">
+          <PageTitle className="display">
+            <span id="home-titulo">Os bichos do Cerrado saem da carta.</span>
+          </PageTitle>
+          <p className="lead">
+            Aponte a câmera para uma carta e veja o animal aparecer na sua frente. Depois é só
+            girar, chegar pertinho e completar o seu álbum.
+          </p>
+          <div className="actions">
+            <a className="button button--primary" href="#/camera">
+              <Icon name="camera" />
+              Abrir câmera
+            </a>
+            <a className="button button--secondary" href="#/album">
+              <Icon name="album" />
+              Ver os animais
+            </a>
+          </div>
+          <Progress count={count} total={SPECIES_TOTAL} className="home-intro__progress" />
+        </section>
+
+        <div className="home-cards" aria-hidden="true">
+          {HERO_CARDS.map((animal) => (
+            <img
+              key={animal.id}
+              src={asset(animal.carta)}
+              alt=""
+              width="1000"
+              height="1400"
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
         </div>
-        <Progress count={count} total={SPECIES_TOTAL} className="home-intro__progress" />
-      </section>
+      </div>
 
       <section className="frieze" aria-labelledby="frieze-titulo">
         <h2 id="frieze-titulo" className="visually-hidden">
@@ -60,12 +78,9 @@ export default function Home({ count, isUnlocked }) {
       <section className="home-quiz" aria-labelledby="quiz-convite">
         <div>
           <h2 id="quiz-convite" className="section-title">
-            Quiz final
+            Topa um desafio?
           </h2>
-          <p>
-            Cinco perguntas, uma sobre cada animal. Dá para responder a qualquer momento, mesmo
-            sem o álbum completo.
-          </p>
+          <p>Cinco perguntas, uma para cada bicho. Quantas você acerta?</p>
         </div>
         <a className="button button--secondary" href="#/quiz">
           <Icon name="quiz" />
@@ -74,7 +89,7 @@ export default function Home({ count, isUnlocked }) {
       </section>
 
       <p className="home-help">
-        Primeira visita? <a href="#/como-usar">Veja como usar em três passos</a>.
+        Primeira vez por aqui? <a href="#/como-usar">Veja como funciona</a>.
       </p>
     </Page>
   )

@@ -12,7 +12,7 @@
 
 Cada alvo **não é a carta inteira**: é só a região da ilustração, recortada do PNG original em (80, 160, 920, 1040), o que dá 840×880 px, redimensionada para 600×629 (mesmo aspecto). O índice de cada alvo é igual ao `targetIndex` da espécie em `src/data/animals.json` e à lista `COMPILED_TARGET_INDEXES` em `src/lib/arTarget.js`.
 
-Todas as cinco cartas são reconhecíveis pelo app, com ou sem modelo 3D: só o lobo-guará tem GLB nesta versão; nas outras, a câmera mostra uma forma neutra e o aviso "Modelo 3D em preparação".
+Todas as cinco cartas são reconhecíveis pelo app, e cada uma mostra o modelo 3D da sua espécie (`public/models`).
 
 Os PNGs das cartas, o modelo GLB e este `cartas.mind` são os arquivos já validados; não os substitua.
 

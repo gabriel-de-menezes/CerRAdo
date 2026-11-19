@@ -6,7 +6,7 @@ import Plate from '../components/Plate'
 import SpeciesSound from '../components/SpeciesSound'
 import SpeciesSwitcher from '../components/SpeciesSwitcher'
 import { modelUrl } from '../lib/resources'
-import { speciesFacts, speciesHref, speciesNumber } from '../lib/species'
+import { speciesFacts, speciesHref } from '../lib/species'
 
 // O Three.js só é baixado quando a exploração 3D é aberta.
 const ModelViewer = lazy(() => import('../components/ModelViewer'))
@@ -68,9 +68,6 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
 
       <div className="explore">
         <header className="explore__head">
-          <p className="kicker">
-            {speciesNumber(animal)} · {hasModel ? 'Modelo 3D' : 'Modelo 3D em preparação'}
-          </p>
           <PageTitle>{name}</PageTitle>
           <p className="sci-name">{animal.nomeCientifico}</p>
         </header>
@@ -89,7 +86,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
                     label={
                       hasModel
                         ? `Modelo 3D: ${name}. Use as setas para girar e as teclas mais e menos para aproximar.`
-                        : `Forma geométrica neutra; o modelo 3D de ${name} está em preparação. Use as setas para girar e as teclas mais e menos para aproximar.`
+                        : `Forma neutra no lugar de ${name}, que ainda não tem modelo 3D. Use as setas para girar e as teclas mais e menos para aproximar.`
                     }
                     autoRotate={autoRotate}
                     onStatus={handleStatus}
@@ -101,13 +98,13 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
             )}
 
             {!hasModel && ready && (
-              <p className="viewer__label">Modelo 3D em preparação</p>
+              <p className="viewer__label">Ainda sem modelo 3D</p>
             )}
 
             {status === 'loading' && (
               <div className="viewer__overlay" role="status">
                 <p>
-                  Carregando o modelo 3D
+                  Trazendo o animal
                   {progress != null && ` (${Math.round(progress * 100)}%)`}
                 </p>
                 <div className="meter" aria-hidden="true">
@@ -118,8 +115,8 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
 
             {status === 'error' && (
               <div className="viewer__overlay" role="alert">
-                <p className="viewer__overlay-title">O modelo 3D não carregou.</p>
-                <p>Verifique a conexão com a internet e tente de novo.</p>
+                <p className="viewer__overlay-title">Ops, o animal não carregou.</p>
+                <p>Confira a internet e tente de novo.</p>
                 <button type="button" className="button button--primary" onClick={retry}>
                   <Icon name="refresh" />
                   Tentar de novo
@@ -129,8 +126,8 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
 
             {status === 'nowebgl' && (
               <div className="viewer__overlay" role="alert">
-                <p className="viewer__overlay-title">Este navegador não exibe gráficos 3D.</p>
-                <p>O WebGL está indisponível ou desativado. Tente outro navegador ou leia a ficha.</p>
+                <p className="viewer__overlay-title">Este navegador não mostra 3D.</p>
+                <p>Tente em outro navegador ou leia a ficha.</p>
                 <div className="actions actions--center">
                   <button type="button" className="button button--secondary" onClick={retry}>
                     <Icon name="refresh" />
@@ -192,7 +189,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
               disabled={!ready}
             >
               <Icon name="reset" />
-              Restaurar vista
+              Centralizar
             </button>
           </div>
 
@@ -214,7 +211,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
           )}
 
           <p className="viewer__hint">
-            Arraste para girar. Use dois dedos ou a roda do mouse para aproximar.
+            Arraste para girar e use dois dedos (ou a rodinha do mouse) para chegar perto.
           </p>
         </section>
 
@@ -223,10 +220,8 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
             <p className="notice notice--success" role="status">
               <Icon name="check" />
               <span>
-                {discoveredBefore
-                  ? `${name}: já está no seu álbum.`
-                  : `${name}: registro feito no seu álbum.`}{' '}
-                <a href="#/album">Abrir álbum</a>
+                {discoveredBefore ? 'Esse já está no seu álbum.' : 'Figurinha nova no seu álbum!'}{' '}
+                <a href="#/album">Ver álbum</a>
               </span>
             </p>
           )}
@@ -235,12 +230,8 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
             <div className="placeholder-note">
               <Plate animal={animal} className="placeholder-note__plate" />
               <div>
-                <h2 className="placeholder-note__title">Modelo 3D em preparação</h2>
-                <p>
-                  A forma geométrica no visualizador é neutra e não representa o animal. Veja o
-                  animal na ilustração e leia a ficha; ao final da leitura, dá para registrar no
-                  álbum.
-                </p>
+                <h2 className="placeholder-note__title">Esse ainda não tem modelo 3D</h2>
+                <p>Enquanto isso, veja a ilustração e leia a ficha.</p>
               </div>
             </div>
           )}
@@ -248,7 +239,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
           {observe.length > 0 && (
             <section className="panel-section" aria-labelledby="observar">
               <h2 id="observar" className="section-title">
-                O que observar
+                Repare bem
               </h2>
               <ul className="observe-list">
                 {observe.map((item) => (
@@ -275,7 +266,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
           {animal.hotspot && (
             <section className="panel-section" aria-labelledby="destaque">
               <h2 id="destaque" className="section-title">
-                Em destaque: {animal.hotspot.label}
+                {animal.hotspot.label}
               </h2>
               <p>{animal.hotspot.info}</p>
             </section>
@@ -300,7 +291,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
               Ler a ficha
             </a>
             <a className="button button--quiet" href="#/quiz">
-              Fazer o quiz final
+              Fazer o quiz
             </a>
           </div>
         </div>

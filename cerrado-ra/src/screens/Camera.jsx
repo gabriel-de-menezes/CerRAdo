@@ -4,7 +4,7 @@ import Icon from '../components/Icon'
 import LoadBoundary from '../components/LoadBoundary'
 import Page, { PageTitle } from '../components/Page'
 import { cameraSupport } from '../ar/arLifecycle'
-import { AR_MODEL_IDS, AR_TARGETS, RECOGNIZABLE_IDS } from '../lib/arInventory'
+import { AR_TARGETS, RECOGNIZABLE_IDS } from '../lib/arInventory'
 import { AR_TARGET_IN_BUILD, verifyArTarget } from '../lib/arTarget'
 import { asset } from '../lib/assets'
 import { cardFileName, getSpecies, SPECIES } from '../lib/species'
@@ -502,27 +502,22 @@ export default function Camera({ onModelShown, preferences }) {
         <header className="screen-head">
           <PageTitle>Câmera</PageTitle>
           <p className="lead">
-            Aponte a câmera para uma das cinco cartas do CerRAdo e veja o animal sobre ela. Não é
-            preciso escolher o animal antes. Enquanto um modelo 3D está em preparação, a carta é
-            reconhecida, aparece uma forma neutra e as informações do animal ficam disponíveis.
+            Aponte para qualquer uma das cinco cartas e o animal aparece em cima dela. Dá para
+            girar, chegar pertinho e até tirar uma foto.
           </p>
         </header>
 
         <section className="camera__status" aria-live="polite">
-          {target === 'checking' && <p className="notice">Verificando o reconhecimento das cartas…</p>}
+          {target === 'checking' && <p className="notice">Preparando a câmera…</p>}
 
           {target === 'missing' && (
             <div className="notice notice--block">
-              <h2 className="notice__title">O reconhecimento das cartas ainda não está disponível.</h2>
-              <p>
-                Esta versão do CerRAdo ainda não inclui o arquivo que permite à câmera reconhecer as
-                cartas. Por isso a câmera não será aberta. Enquanto isso, veja os animais na galeria
-                3D.
-              </p>
+              <h2 className="notice__title">A câmera não está disponível agora.</h2>
+              <p>Enquanto isso, que tal ver os animais em 3D?</p>
               <div className="actions">
                 <a className="button button--primary" href="#/album">
                   <Icon name="cube" />
-                  Abrir a galeria
+                  Ver em 3D
                 </a>
               </div>
             </div>
@@ -554,8 +549,7 @@ export default function Camera({ onModelShown, preferences }) {
 
           {target === 'available' && !problemInfo && pausedNotice && (
             <p className="notice">
-              A câmera foi desligada porque você saiu da página. Toque em Abrir câmera para
-              continuar.
+              A câmera desligou quando você saiu da página. É só abrir de novo.
             </p>
           )}
 
@@ -577,24 +571,17 @@ export default function Camera({ onModelShown, preferences }) {
         <div className="camera__grid">
           <section aria-labelledby="cartas-titulo">
             <h2 id="cartas-titulo" className="section-title">
-              Cartas nesta versão
+              As cartas
             </h2>
             <ul className="card-inventory">
               {SPECIES.map((animal) => {
                 const ready = RECOGNIZABLE_IDS.has(animal.id)
-                let state = 'Reconhecimento em preparação'
-                if (ready) {
-                  state = AR_MODEL_IDS.has(animal.id)
-                    ? 'Reconhecida pela câmera, com modelo 3D'
-                    : 'Reconhecida pela câmera; modelo 3D em preparação'
-                }
                 return (
-                  <li key={animal.id} className={ready ? 'is-ready' : undefined}>
+                  <li key={animal.id}>
                     <span className="card-inventory__name">{animal.nomeComum}</span>
-                    <span className="card-inventory__state">{state}</span>
                     {ready && (
                       <a href={asset(animal.carta)} download={cardFileName(animal)}>
-                        Baixar a carta
+                        Baixar
                         <span className="visually-hidden"> de {animal.nomeComum} (PNG)</span>
                       </a>
                     )}
@@ -603,32 +590,26 @@ export default function Camera({ onModelShown, preferences }) {
               })}
             </ul>
             <p className="camera__more">
-              <a href="#/imprimir">Imprimir as cinco cartas</a> ou{' '}
-              <a href="#/como-usar">baixar uma a uma</a>.
+              Sem cartas? <a href="#/imprimir">Imprima todas de uma vez</a>.
             </p>
           </section>
 
           <section aria-labelledby="preparo-titulo">
             <h2 id="preparo-titulo" className="section-title">
-              Antes de começar
+              Dicas para dar certo
             </h2>
             <dl className="definition-list">
               <div>
                 <dt>Luz</dt>
-                <dd>Use um lugar bem iluminado e evite reflexos de lâmpadas sobre a carta.</dd>
+                <dd>Procure um lugar bem claro, sem reflexo de lâmpada na carta.</dd>
               </div>
               <div>
-                <dt>Parado</dt>
-                <dd>Deixe a carta plana, sem dobras, e mantenha o celular firme com a carta inteira na tela.</dd>
+                <dt>Firmeza</dt>
+                <dd>Deixe a carta retinha na mesa e segure o celular firme, com a carta inteira na tela.</dd>
               </div>
               <div>
                 <dt>Privacidade</dt>
-                <dd>
-                  A câmera só liga depois que você toca em Abrir câmera e desliga quando você sai. A
-                  imagem é processada no seu aparelho e nada é enviado. Fotos só são tiradas quando
-                  você toca em Tirar foto e ficam no aparelho até você escolher salvar ou
-                  compartilhar.
-                </dd>
+                <dd>A câmera só liga quando você pede, e nada sai do seu celular.</dd>
               </div>
             </dl>
           </section>

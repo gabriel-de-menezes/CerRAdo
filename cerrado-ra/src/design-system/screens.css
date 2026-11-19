@@ -12,6 +12,46 @@
   max-width: 44rem;
 }
 
+/* Leque de cartas ao lado do título: só nas telas largas, onde sobra espaço. */
+.home-cards {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+    gap: var(--space-5);
+    align-items: center;
+  }
+
+  .home-cards {
+    display: grid;
+    place-items: center;
+    padding: var(--space-4) 0;
+  }
+
+  .home-cards img {
+    grid-area: 1 / 1;
+    width: 72%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 14px 30px rgba(47, 58, 34, 0.22);
+  }
+
+  .home-cards img:nth-child(1) {
+    transform: translateX(-34%) translateY(2%) rotate(-12deg);
+  }
+
+  .home-cards img:nth-child(2) {
+    transform: translateX(32%) translateY(4%) rotate(10deg);
+  }
+
+  .home-cards img:nth-child(3) {
+    transform: translateY(-2%) rotate(-2deg);
+  }
+}
+
 .home-intro .actions {
   margin-top: var(--space-4);
 }
@@ -195,9 +235,27 @@
   margin-top: -23.06%;
 }
 
-/* Ainda não encontrado: a prancha mantém as cores; o carimbo indica o estado. */
+/* Encontrado: figurinha colada, levemente torta. Ainda não: espaço vazio
+   tracejado, com a ilustração apagada. */
+.specimen.is-found .plate__crop {
+  border-radius: 4px;
+  box-shadow: 0 6px 14px rgba(47, 58, 34, 0.22);
+  transform: rotate(-1.5deg);
+}
+
+.specimen.is-found:nth-child(even) .plate__crop {
+  transform: rotate(1.5deg);
+}
+
+.specimen:not(.is-found) .plate__crop {
+  border-radius: 4px;
+  outline: 2px dashed var(--rule-strong);
+  outline-offset: 4px;
+}
+
 .specimen:not(.is-found) .plate__crop img {
-  filter: contrast(0.9);
+  filter: grayscale(1) contrast(0.8);
+  opacity: 0.45;
 }
 
 .specimen__body {
@@ -931,35 +989,6 @@
   font-family: var(--font-display);
   font-size: var(--step-1);
   font-weight: 700;
-}
-
-.card-inventory__state {
-  grid-column: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: var(--step--1);
-  color: var(--ink-soft);
-}
-
-/* Marcador: losango vazio em preparação, cheio quando reconhecida. */
-.card-inventory__state::before {
-  content: '';
-  flex: none;
-  width: 0.45rem;
-  height: 0.45rem;
-  border: 1.5px solid var(--rule-control);
-  transform: rotate(45deg);
-}
-
-.card-inventory .is-ready .card-inventory__state {
-  color: var(--oliva);
-  font-weight: 600;
-}
-
-.card-inventory .is-ready .card-inventory__state::before {
-  border-color: var(--oliva);
-  background: var(--oliva);
 }
 
 .card-inventory a {

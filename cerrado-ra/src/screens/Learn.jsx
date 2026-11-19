@@ -5,13 +5,11 @@ import Page, { PageTitle } from '../components/Page'
 import Plate from '../components/Plate'
 import SpeciesSwitcher from '../components/SpeciesSwitcher'
 import { asset } from '../lib/assets'
-import { modelUrl } from '../lib/resources'
 import {
   cardFileName,
   narrationSegments,
   speciesFacts,
   speciesHref,
-  speciesNumber,
   speciesSheet,
   speciesSummary,
 } from '../lib/species'
@@ -22,7 +20,6 @@ export default function Learn({ animal, discovered, isUnlocked, onRegister, pref
   const sheet = speciesSheet(animal)
   // Sem resumo próprio, a primeira curiosidade já abre a ficha.
   const facts = animal.ficha?.length ? [] : speciesFacts(animal).slice(animal.resumo ? 0 : 1)
-  const hasModel = Boolean(modelUrl(animal))
 
   useEffect(() => {
     if (justRegistered) registeredRef.current?.focus()
@@ -39,7 +36,6 @@ export default function Learn({ animal, discovered, isUnlocked, onRegister, pref
 
       <article className="learn">
         <header className="learn__head">
-          <p className="kicker">{speciesNumber(animal)} · Ficha de campo</p>
           <PageTitle>{animal.nomeComum}</PageTitle>
           <p className="sci-name">{animal.nomeCientifico}</p>
           {animal.tituloCuriosidade && <p className="learn__tagline">{animal.tituloCuriosidade}</p>}
@@ -66,7 +62,7 @@ export default function Learn({ animal, discovered, isUnlocked, onRegister, pref
           <p className="source-note">Fontes: {animal.fonteRevisao}.</p>
           <a className="text-button" href={asset(animal.carta)} download={cardFileName(animal)}>
             <Icon name="download" size={20} />
-            Baixar a carta (PNG)
+            Baixar a carta
           </a>
         </aside>
 
@@ -98,16 +94,16 @@ export default function Learn({ animal, discovered, isUnlocked, onRegister, pref
               role={justRegistered ? 'status' : undefined}
             >
               <Icon name="check" />
-              {justRegistered ? 'Registrado no seu álbum.' : 'Este animal já está no seu álbum.'}
+              {justRegistered ? 'Pronto! Já está no seu álbum.' : 'Esse já está no seu álbum.'}
             </p>
           ) : (
             <>
-              <h2 className="section-title">Terminou a leitura?</h2>
-              <p>Registre {animal.nomeComum} no seu álbum de campo.</p>
+              <h2 className="section-title">Gostou de conhecer?</h2>
+              <p>Cole a figurinha no seu álbum.</p>
               <div className="actions">
                 <button type="button" className="button button--primary" onClick={register}>
                   <Icon name="album" />
-                  Registrar no álbum
+                  Colar no álbum
                 </button>
               </div>
             </>
@@ -115,10 +111,10 @@ export default function Learn({ animal, discovered, isUnlocked, onRegister, pref
           <div className="actions">
             <a className="button button--secondary" href={speciesHref('explorar', animal.id)}>
               <Icon name="cube" />
-              {hasModel ? 'Ver em 3D' : 'Abrir a galeria 3D'}
+              Ver em 3D
             </a>
             <a className="button button--quiet" href="#/quiz">
-              Fazer o quiz final
+              Fazer o quiz
             </a>
           </div>
         </footer>

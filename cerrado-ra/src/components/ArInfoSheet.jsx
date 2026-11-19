@@ -58,7 +58,7 @@ export default function ArInfoSheet({ animal, preferences, modelPending, onClose
 
         {modelPending && (
           <p className="notice">
-            Modelo 3D em preparação. A forma sobre a carta só indica que ela foi reconhecida.
+            Esse animal ainda não tem modelo 3D. A forma sobre a carta mostra que ela foi reconhecida.
           </p>
         )}
 
@@ -107,8 +107,7 @@ export default function ArInfoSheet({ animal, preferences, modelPending, onClose
 
         <p className="ar-sheet__source">
           Fontes: {animal.fonteRevisao}.{' '}
-          <a href={speciesHref('ficha', animal.id)}>Abrir a ficha completa</a> (fecha a câmera)
-          {modelPending && '; nela você pode registrar o animal no álbum'}.
+          <a href={speciesHref('ficha', animal.id)}>Ler a ficha completa</a> (a câmera fecha).
         </p>
       </div>
     </section>
