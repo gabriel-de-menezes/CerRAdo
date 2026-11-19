@@ -80,7 +80,8 @@
     ],
     "hotspot": {
       "label": "Garras Poderosas",
-      "info": "Garras frontais extremamente afiadas e fortes, capazes de romper cupinzeiros duros como concreto e afastar predadores."
+      "info": "Garras frontais extremamente afiadas e fortes, capazes de romper cupinzeiros duros como concreto e afastar predadores.",
+      "point": [-0.06, -0.32, 0.72]
     },
     "carta": "/cards/card-tamandua-bandeira.png",
     "modelo": "/models/tamandua-bandeira.glb",
@@ -107,7 +108,8 @@
     ],
     "hotspot": {
       "label": "Penacho & Crista",
-      "info": "A crista de penas na fronte é única entre as aves brasileiras e serve para comunicação visual e territorialidade."
+      "info": "A crista de penas na fronte é única entre as aves brasileiras e serve para comunicação visual e territorialidade.",
+      "point": [0, 0.9, 0.8]
     },
     "carta": "/cards/card-seriema.png",
     "modelo": "/models/seriema.glb",
@@ -134,7 +136,8 @@
     ],
     "hotspot": {
       "label": "Padrão de Rosetas",
-      "info": "Cada onça possui um padrão de manchas totalmente exclusivo, permitindo identificar e monitorar cada indivíduo na natureza."
+      "info": "Cada onça possui um padrão de manchas totalmente exclusivo, permitindo identificar e monitorar cada indivíduo na natureza.",
+      "point": [0.15, 0.15, 0.3]
     },
     "carta": "/cards/card-onca-pintada.png",
     "modelo": "/models/onca-pintada.glb",
@@ -161,7 +164,8 @@
     ],
     "hotspot": {
       "label": "Visão & Narinas no Topo",
-      "info": "Olhos e narinas no topo do crânio permitem que a sucuri fique quase toda submersa e imperceptível à espreita de presas."
+      "info": "Olhos e narinas no topo do crânio permitem que a sucuri fique quase toda submersa e imperceptível à espreita de presas.",
+      "point": [-0.28, 0, 0.78]
     },
     "carta": "/cards/card-sucuri.png",
     "modelo": "/models/sucuri.glb",

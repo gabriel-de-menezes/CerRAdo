@@ -71,26 +71,19 @@ function createPlaceholder() {
 }
 
 // src: URL do GLB. Sem src, mostra a forma neutra (placeholder).
-// hotspot: { point: [x, y, z] no espaço do modelo, label } — só é desenhado
-// quando a espécie tem um ponto real definido nos dados.
 export default function ModelViewer({
   src,
   label,
   autoRotate,
-  hotspot,
-  onHotspot,
   onStatus,
   onProgress,
   onClips,
   ref,
 }) {
   const containerRef = useRef(null)
-  const hotspotRef = useRef(null)
   const apiRef = useRef(null)
   const callbacksRef = useRef({ onStatus, onProgress, onClips })
   const autoRotateRef = useRef(autoRotate)
-  const hotspotPoint = hotspot?.point
-  const hotspotKey = Array.isArray(hotspotPoint) ? hotspotPoint.join(',') : ''
 
   useEffect(() => {
     callbacksRef.current = { onStatus, onProgress, onClips }
@@ -164,15 +157,11 @@ export default function ModelViewer({
     let modelReady = false
     let userAdjusted = false
     let tween = null
-    let model = null
     let mixer = null
     let actions = new Map()
     const clock = new THREE.Clock()
     const spherical = new THREE.Spherical()
     const offset = new THREE.Vector3()
-    const hotspotLocal = hotspotKey ? new THREE.Vector3(...hotspotKey.split(',').map(Number)) : null
-    const hotspotWorld = new THREE.Vector3()
-    const toCamera = new THREE.Vector3()
 
     const computeFit = () => {
       const verticalFov = THREE.MathUtils.degToRad(camera.fov)
@@ -309,24 +298,6 @@ export default function ModelViewer({
     }
     canvas.addEventListener('webglcontextlost', onContextLost)
 
-    // Projeta o ponto de destaque na tela e o esconde quando fica atrás do corpo.
-    const updateHotspot = () => {
-      const element = hotspotRef.current
-      if (!element || !hotspotLocal) return
-      if (!model) {
-        element.hidden = true
-        return
-      }
-      hotspotWorld.copy(hotspotLocal).applyMatrix4(model.matrixWorld)
-      toCamera.copy(camera.position).sub(hotspotWorld)
-      const facing = hotspotWorld.dot(toCamera) > 0
-      const projected = hotspotWorld.clone().project(camera)
-      element.hidden = !facing || projected.z > 1
-      const x = ((projected.x + 1) / 2) * container.clientWidth
-      const y = ((1 - projected.y) / 2) * container.clientHeight
-      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-    }
-
     renderer.setAnimationLoop(() => {
       const delta = clock.getDelta()
       mixer?.update(delta)
@@ -343,7 +314,6 @@ export default function ModelViewer({
       }
       controls.update()
       renderer.render(scene, camera)
-      updateHotspot()
     })
 
     // Normaliza o objeto para a esfera de raio 1 e o coloca em cena.
@@ -362,8 +332,6 @@ export default function ModelViewer({
       shadow.position.y = -size.y * scale * 0.5 + 0.002
       scene.add(shadow)
       scene.add(object)
-      object.updateMatrixWorld(true)
-      model = object
       modelReady = true
       api.setAutoRotate(autoRotateRef.current)
       return true
@@ -433,7 +401,7 @@ export default function ModelViewer({
       renderer.forceContextLoss()
       canvas.remove()
     }
-  }, [src, hotspotKey])
+  }, [src])
 
   const handleKeyDown = (event) => {
     const api = apiRef.current
@@ -456,27 +424,14 @@ export default function ModelViewer({
   }
 
   return (
-    <>
-      <div
-        ref={containerRef}
-        className="viewer__stage"
-        role="group"
-        aria-roledescription="visualizador 3D"
-        aria-label={label}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-      />
-      {hotspotKey && (
-        <button
-          ref={hotspotRef}
-          type="button"
-          className="viewer__hotspot"
-          hidden
-          onClick={() => onHotspot?.()}
-        >
-          <span className="visually-hidden">{hotspot.label}</span>
-        </button>
-      )}
-    </>
+    <div
+      ref={containerRef}
+      className="viewer__stage"
+      role="group"
+      aria-roledescription="visualizador 3D"
+      aria-label={label}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+    />
   )
 }

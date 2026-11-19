@@ -16,7 +16,6 @@ const VIEW_LABELS = { lado: 'Ver de lado', frente: 'Ver de frente' }
 export default function Explore({ animal, discovered, isUnlocked, onModelLoaded, preferences }) {
   const { autoRotate, muted, narrationVolume } = preferences
   const viewerRef = useRef(null)
-  const hotspotTitleRef = useRef(null)
   const src = modelUrl(animal)
   const hasModel = Boolean(src)
   const [status, setStatus] = useState('loading') // loading | ready | error | nowebgl
@@ -93,8 +92,6 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
                         : `Forma geométrica neutra; o modelo 3D de ${name} está em preparação. Use as setas para girar e as teclas mais e menos para aproximar.`
                     }
                     autoRotate={autoRotate}
-                    hotspot={hasModel && animal.hotspot?.point ? animal.hotspot : null}
-                    onHotspot={() => hotspotTitleRef.current?.focus()}
                     onStatus={handleStatus}
                     onProgress={handleProgress}
                     onClips={handleClips}
@@ -277,7 +274,7 @@ export default function Explore({ animal, discovered, isUnlocked, onModelLoaded,
 
           {animal.hotspot && (
             <section className="panel-section" aria-labelledby="destaque">
-              <h2 id="destaque" ref={hotspotTitleRef} tabIndex={-1} className="section-title">
+              <h2 id="destaque" className="section-title">
                 Em destaque: {animal.hotspot.label}
               </h2>
               <p>{animal.hotspot.info}</p>
