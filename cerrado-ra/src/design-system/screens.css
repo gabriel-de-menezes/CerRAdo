@@ -1150,6 +1150,110 @@
   pointer-events: none;
 }
 
+/* Chamada para as informações do animal reconhecido. É a ação principal da
+   tela depois do reconhecimento: botão terracota (mesma cor de .button--primary),
+   no rodapé, ao alcance do polegar, com rótulo em texto e o nome do animal.
+   Entra com um leve deslize e um pulso único de destaque; com movimento
+   reduzido, aparece direto (regra global em components.css). */
+.ar-view__cta {
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), 1.25rem);
+  left: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100% - 2.5rem);
+  min-height: 3.5rem;
+  padding: 0.5rem 1.5rem 0.5rem 0.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: var(--terracota);
+  color: var(--on-accent);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    0 0 0 0 rgba(217, 163, 43, 0.7);
+  transform: translateX(-50%);
+  transition: background-color 150ms ease;
+  animation:
+    ar-cta-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    ar-cta-pulse 1.6s ease-out 400ms 2;
+}
+
+.ar-view__cta:hover {
+  background: var(--terracota-deep);
+}
+
+.ar-view__cta:active {
+  transform: translateX(-50%) scale(0.97);
+}
+
+.ar-view__cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ar-view__cta-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--terracota-deep);
+}
+
+.ar-view__cta-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.ar-view__cta-kicker {
+  font-size: var(--step--2);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+}
+
+.ar-view__cta-name {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes ar-cta-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* Anel dourado (cor de destaque do guia) que se expande e some. */
+@keyframes ar-cta-pulse {
+  0% {
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.35),
+      0 0 0 0 rgba(217, 163, 43, 0.7);
+  }
+  100% {
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.35),
+      0 0 0 14px rgba(217, 163, 43, 0);
+  }
+}
+
 /* Painel de informações: não modal, ocupa só a parte de baixo. */
 .ar-sheet {
   position: absolute;
