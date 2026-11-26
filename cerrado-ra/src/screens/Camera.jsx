@@ -224,10 +224,19 @@ export default function Camera({ onModelShown, preferences }) {
     setPhase('idle')
   }, [resetPhoto])
 
+  // O botão de informações só volta a existir depois que o painel fecha;
+  // o foco é devolvido a ele no efeito abaixo.
+  const returnFocusRef = useRef(false)
   const closeInfo = useCallback(() => {
+    returnFocusRef.current = true
     setInfoOpen(false)
-    infoButtonRef.current?.focus()
   }, [])
+
+  useEffect(() => {
+    if (infoOpen || !returnFocusRef.current) return
+    returnFocusRef.current = false
+    infoButtonRef.current?.focus()
+  }, [infoOpen])
 
   const openInfo = useCallback(() => setInfoOpen(true), [])
 
@@ -424,21 +433,29 @@ export default function Camera({ onModelShown, preferences }) {
                   <Icon name="camera" size={20} />
                 </button>
               )}
-              <button
-                ref={infoButtonRef}
-                type="button"
-                className="ar-view__icon"
-                aria-expanded={infoOpen}
-                aria-controls={infoOpen ? 'ar-sheet' : undefined}
-                aria-label="Informações"
-                title="Informações"
-                onClick={() => (infoOpen ? closeInfo() : openInfo())}
-              >
-                <Icon name="info" size={20} />
-              </button>
             </div>
           )}
         </div>
+        {recognized && !infoOpen && !photo && (
+          // Ação principal depois do reconhecimento: no rodapé, ao alcance do
+          // polegar, com o nome do animal para deixar claro o que será aberto.
+          <button
+            key={recognized.id}
+            ref={infoButtonRef}
+            type="button"
+            className="ar-view__cta"
+            aria-haspopup="dialog"
+            onClick={openInfo}
+          >
+            <span className="ar-view__cta-icon" aria-hidden="true">
+              <Icon name="info" size={22} />
+            </span>
+            <span className="ar-view__cta-text">
+              <span className="ar-view__cta-kicker">Saiba mais sobre</span>
+              <span className="ar-view__cta-name">{recognized.nomeComum}</span>
+            </span>
+          </button>
+        )}
         {infoOpen && recognized && (
           // A chave recria o painel ao trocar de animal: a leitura em voz do anterior para.
           <ArInfoSheet
