@@ -11,8 +11,7 @@ export default function PrintCards() {
       <header className="screen-head no-print">
         <PageTitle>Imprimir as cartas</PageTitle>
         <p className="lead">
-          As cinco cartas saem em papel A4 comum, quatro por folha, em tamanho próximo do A6.
-          Recorte pelas bordas e deixe a carta plana para a câmera.
+          Imprima em papel A4 comum (cabem quatro cartas por folha), recorte pelas bordas e pronto.
         </p>
         <div className="actions">
           <button type="button" className="button button--primary" onClick={() => window.print()}>

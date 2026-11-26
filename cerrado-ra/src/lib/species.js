@@ -16,8 +16,7 @@ export function speciesHref(route, id) {
   return `#/${route}/${encodeURIComponent(id)}`
 }
 
-// Texto de abertura. Só o lobo-guará tem resumo próprio; nas demais espécies
-// usa a primeira curiosidade já registrada nos dados.
+// Texto de abertura: o resumo da espécie ou, sem ele, a primeira curiosidade.
 export function speciesSummary(animal) {
   return animal.resumo || animal.curiosidades?.[0] || ''
 }

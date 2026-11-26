@@ -11,17 +11,16 @@ export default function Album({ isUnlocked, missingId }) {
   return (
     <Page variant="wide">
       <header className="screen-head">
-        <PageTitle>Álbum de campo</PageTitle>
+        <PageTitle>Meu álbum</PageTitle>
         <p className="lead">
-          Os cinco animais do guia. Um animal entra no álbum quando você o vê em 3D, quando a
-          câmera reconhece a carta dele ou quando você registra depois de ler a ficha.
+          Veja cada animal em 3D ou pela câmera para colar a figurinha dele aqui.
         </p>
         <Progress count={count} total={SPECIES_TOTAL} />
       </header>
 
       {missingId && (
         <p className="notice" role="status">
-          Não encontramos o animal “{missingId}”. Escolha um dos cinco abaixo.
+          Esse animal não mora neste álbum. Que tal um destes?
         </p>
       )}
 
@@ -50,10 +49,10 @@ export default function Album({ isUnlocked, missingId }) {
                   {found ? (
                     <>
                       <Icon name="check" size={18} />
-                      Encontrado
+                      Encontrado!
                     </>
                   ) : (
-                    'Ainda não encontrado'
+                    'Falta encontrar'
                   )}
                 </p>
                 <ul className="specimen__links" aria-label={`Opções para ${animal.nomeComum}`}>

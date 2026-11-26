@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { soundUrl } from '../lib/resources'
 import Icon from './Icon'
 
-// Som real do animal, só quando o arquivo existe no inventário. Sem arquivo,
-// um estado discreto avisa que o som está em preparação (sem botão).
+// Som real do animal, só quando o arquivo existe no inventário.
 export default function SpeciesSound({ animal, muted = false, volume = 1 }) {
   const url = soundUrl(animal)
   const audioRef = useRef(null)
@@ -18,20 +17,13 @@ export default function SpeciesSound({ animal, muted = false, volume = 1 }) {
     return () => audio?.pause()
   }, [])
 
-  if (!url) {
-    return (
-      <p className="resource-state">
-        <Icon name="speakerOff" size={20} />
-        Som do animal em preparação.
-      </p>
-    )
-  }
+  if (!url) return null
 
   if (muted) {
     return (
       <p className="resource-state">
         <Icon name="speakerOff" size={20} />
-        Som desligado. <a href="#/preferencias">Ativar em Preferências</a>
+        Som desligado. <a href="#/preferencias">Ligar em Preferências</a>
       </p>
     )
   }

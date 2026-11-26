@@ -21,9 +21,9 @@ const QUESTIONS = SPECIES.map((animal) =>
 const VULNERABLE = SPECIES.filter((animal) => /vulnerável/i.test(animal.statusConservacao))
 
 function resultMessage(score, total) {
-  if (score === total) return 'Você acertou tudo. As fichas não têm segredo para você.'
-  if (score >= total - 1) return 'Quase tudo certo. Vale reler a ficha da pergunta que faltou.'
-  return 'Releia as fichas com calma e tente de novo quando quiser.'
+  if (score === total) return 'Gabaritou! Você é fera no Cerrado.'
+  if (score >= total - 1) return 'Mandou bem! Faltou só uma.'
+  return 'Que tal dar uma olhada nas fichas e tentar de novo?'
 }
 
 export default function Quiz() {
@@ -80,14 +80,8 @@ export default function Quiz() {
   return (
     <Page variant="narrow">
       <header className="screen-head">
-        <p className="kicker">Quiz final</p>
-        <PageTitle>Cinco perguntas, cinco animais</PageTitle>
-        {!finished && (
-          <p className="lead">
-            Uma pergunta sobre cada animal do guia. As respostas estão nas fichas, e você não
-            precisa ter completado o álbum.
-          </p>
-        )}
+        <PageTitle>Desafio do Cerrado</PageTitle>
+        {!finished && <p className="lead">Uma pergunta para cada bicho. Quantas você acerta?</p>}
       </header>
 
       {!finished && question && (
@@ -151,8 +145,8 @@ export default function Quiz() {
               >
                 <p className="feedback__title">
                   {selected === question.respostaCorreta
-                    ? 'Correto.'
-                    : `Não é essa. A resposta certa é: ${question.opcoes[question.respostaCorreta]}.`}
+                    ? 'Acertou!'
+                    : `Quase! A resposta certa é: ${question.opcoes[question.respostaCorreta]}.`}
                 </p>
                 <p>{question.explicacao}</p>
               </div>
@@ -176,10 +170,10 @@ export default function Quiz() {
           <p className="lead">{resultMessage(score, total)}</p>
 
           <div className="quiz-result__conservation">
-            <h3 className="section-title">E a conservação?</h3>
+            <h3 className="section-title">E como ajudar?</h3>
             <p>
-              {VULNERABLE.length} dos {SPECIES.length} animais do guia aparecem como vulneráveis
-              nas fichas. Conhecer cada um é o primeiro passo para proteger o Cerrado.
+              {VULNERABLE.length} dos {SPECIES.length} bichos que você conheceu correm risco de
+              desaparecer. Conhecer cada um já é um jeito de proteger o Cerrado.
             </p>
             <ul className="status-list">
               {QUESTIONS.map((item, itemIndex) => {
@@ -190,7 +184,7 @@ export default function Quiz() {
                     <a href={speciesHref('ficha', species.id)}>{species.nomeComum}</a>
                     <span className="status-list__status">{species.statusConservacao}</span>
                     <span className="status-list__answer">
-                      {right ? 'Você acertou' : 'Reveja a ficha'}
+                      {right ? 'Você acertou' : 'Vale reler'}
                     </span>
                   </li>
                 )
@@ -201,11 +195,11 @@ export default function Quiz() {
           <div className="actions">
             <button type="button" className="button button--primary" onClick={restart}>
               <Icon name="refresh" />
-              Refazer o quiz
+              Jogar de novo
             </button>
             <a className="button button--secondary" href="#/album">
               <Icon name="album" />
-              Abrir álbum
+              Ver álbum
             </a>
           </div>
         </section>

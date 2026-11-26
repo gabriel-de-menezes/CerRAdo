@@ -9,14 +9,14 @@ export default function Narration({ segments, preferences }) {
   const speaking = speech.status === 'speaking'
 
   if (!speech.supported) {
-    return <p className="narration__note">Leitura em voz alta não disponível neste navegador.</p>
+    return <p className="narration__note">Este navegador não lê em voz alta.</p>
   }
 
   if (muted) {
     return (
       <p className="narration__note">
         <Icon name="speakerOff" size={20} />
-        Som desligado. <a href="#/preferencias">Ativar a leitura em Preferências</a>
+        Som desligado. <a href="#/preferencias">Ligar em Preferências</a>
       </p>
     )
   }
@@ -34,9 +34,7 @@ export default function Narration({ segments, preferences }) {
           {speaking ? 'Parar leitura' : 'Ouvir a ficha'}
         </button>
         <p className="narration__note" role="status">
-          {speech.status === 'error'
-            ? 'O navegador não conseguiu ler o texto em voz alta.'
-            : 'Voz sintetizada pelo navegador.'}
+          {speech.status === 'error' ? 'Não deu para ler em voz alta agora.' : ''}
         </p>
       </div>
       {captions && speaking && speech.index >= 0 && (

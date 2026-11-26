@@ -1,9 +1,5 @@
 import Page, { PageTitle } from '../components/Page'
 import creditsData from '../data/credits.json'
-import { soundUrl } from '../lib/resources'
-import { SPECIES } from '../lib/species'
-
-const HAS_ANIMAL_SOUNDS = SPECIES.some((animal) => soundUrl(animal))
 
 const TEAM_MEMBERS = [
   { name: 'João Victor Rikio Enomoto', role: 'Gestão, documentação e interface' },
@@ -84,9 +80,8 @@ export default function Credits() {
           Voz e sons
         </h2>
         <p>
-          A leitura das fichas usa a voz sintetizada do seu navegador. O som ambiente e os efeitos
-          do quiz e do álbum são gerados no próprio aparelho; não são gravações.
-          {!HAS_ANIMAL_SOUNDS && ' Sons reais dos animais ainda não foram incluídos.'}
+          A leitura das fichas usa a voz do seu navegador. O som ambiente e os efeitos são criados
+          no próprio aparelho.
         </p>
       </section>
     </Page>

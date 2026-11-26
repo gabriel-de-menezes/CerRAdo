@@ -7,17 +7,17 @@
     "statusConservacao": "Vulnerável (ICMBio)",
     "statusRevisao": "confirmado",
     "fonteRevisao": "ICMBio / IUCN",
-    "dieta": "Onívoro (frutos do cerrado como lobeira, e pequenos animais)",
+    "dieta": "Onívoro: frutos, como a lobeira, e pequenos animais",
     "habitat": "Campos abertos e savanas do Cerrado",
     "tituloCuriosidade": "O maior canídeo da América do Sul.",
     "curiosidades": [
-      "Maior canídeo da América do Sul, com pernas longas adaptadas à vegetação alta.",
-      "A fruta-do-lobo (lobeira) é um fruto importante em sua dieta, e ele ajuda a dispersar suas sementes.",
-      "Costuma ser solitário e usa urina com odor característico para demarcar seu território."
+      "É o maior canídeo da América do Sul, com pernas longas para andar no capim alto.",
+      "A lobeira, ou fruta-do-lobo, é um dos seus alimentos favoritos, e ele ajuda a espalhar as sementes.",
+      "Costuma viver sozinho e marca o território com urina de cheiro forte."
     ],
     "hotspot": {
-      "label": "Audição & Percepção",
-      "info": "As orelhas grandes e eretas do lobo-guará giram independentemente para detectar roedores e presas na vegetação densa do Cerrado.",
+      "label": "Orelhas que giram",
+      "info": "As orelhas grandes giram de forma independente para localizar roedores e outras presas escondidas no capim.",
       "point": [0.1, 0.5, 0.8]
     },
     "carta": "/cards/card-lobo-guara.png",
@@ -70,21 +70,56 @@
     "statusConservacao": "Vulnerável (ICMBio / IUCN)",
     "statusRevisao": "confirmado",
     "fonteRevisao": "ICMBio / IUCN",
-    "dieta": "Insetívoro (formigas e cupins)",
+    "dieta": "Insetívoro: formigas e cupins",
     "habitat": "Campos, savanas e matas de galeria",
-    "tituloCuriosidade": "Consome até 30 mil insetos por dia.",
+    "tituloCuriosidade": "Come até 30 mil insetos por dia.",
     "curiosidades": [
-      "Pode consumir até 30 mil formigas e cupins em um único dia.",
-      "Não possui dentes e sua língua pode medir até 60 centímetros.",
-      "A cauda volumosa em forma de bandeira serve como cobertor térmico."
+      "Pode comer até 30 mil formigas e cupins em um único dia.",
+      "Não tem dentes, e a língua pode medir até 60 centímetros.",
+      "A cauda volumosa, em forma de bandeira, funciona como um cobertor."
     ],
     "hotspot": {
-      "label": "Garras Poderosas",
-      "info": "Garras frontais extremamente afiadas e fortes, capazes de romper cupinzeiros duros como concreto e afastar predadores.",
+      "label": "Garras poderosas",
+      "info": "As garras da frente são fortes o bastante para abrir cupinzeiros duros e afastar predadores.",
       "point": [-0.06, -0.32, 0.72]
     },
     "carta": "/cards/card-tamandua-bandeira.png",
     "modelo": "/models/tamandua-bandeira.glb",
+    "resumo": "O tamanduá-bandeira vive nos campos, savanas e matas de galeria do Cerrado. Não tem dentes e se alimenta de formigas e cupins com uma língua bem comprida.",
+    "observar": [
+      {
+        "titulo": "Garras fortes",
+        "texto": "As garras da frente abrem cupinzeiros duros e ajudam a afastar predadores.",
+        "vista": "frente"
+      },
+      {
+        "titulo": "Cauda em bandeira",
+        "texto": "A cauda volumosa funciona como um cobertor para manter o corpo aquecido.",
+        "vista": "lado"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Feito para comer insetos",
+        "texto": "O tamanduá-bandeira não tem dentes. A língua pode medir até 60 centímetros e alcança formigas e cupins dentro dos ninhos."
+      },
+      {
+        "titulo": "O que ele come",
+        "texto": "Só formigas e cupins, e muitos: até 30 mil em um único dia."
+      },
+      {
+        "titulo": "Garras poderosas",
+        "texto": "As garras da frente são fortes o bastante para abrir cupinzeiros duros e afastar predadores."
+      },
+      {
+        "titulo": "Onde vive",
+        "texto": "Em campos, savanas e matas de galeria do Cerrado. A cauda volumosa, em forma de bandeira, serve de cobertor para manter o corpo aquecido."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "O ICMBio e a IUCN classificam o tamanduá-bandeira como Vulnerável."
+      }
+    ],
     "audio": {
       "narracao": "/audio/narracao/tamandua-bandeira.mp3",
       "som": "/audio/sfx/tamandua-bandeira.mp3"
@@ -95,24 +130,63 @@
     "targetIndex": 2,
     "nomeComum": "Seriema",
     "nomeCientifico": "Cariama cristata",
-    "statusConservacao": "Pouco Preocupante (IUCN)",
+    "statusConservacao": "Pouco preocupante (IUCN)",
     "statusRevisao": "confirmado",
     "fonteRevisao": "IUCN / WikiAves",
-    "dieta": "Onívora (insetos, répteis, roedores e sementes)",
+    "dieta": "Onívora: insetos, répteis, roedores e sementes",
     "habitat": "Pastagens, campos sujos e bordas de mata",
-    "tituloCuriosidade": "Veloz corredora de até 50 km/h.",
+    "tituloCuriosidade": "Corre a até 50 km/h.",
     "curiosidades": [
-      "Prefere correr a voar, atingindo velocidades de até 50 km/h.",
-      "Seu canto potente pode ser ouvido a mais de um quilômetro de distância.",
-      "Parente viva mais próxima das extintas 'aves do terror' pré-históricas."
+      "Prefere correr a voar e chega a 50 km/h.",
+      "Seu canto pode ser ouvido a mais de um quilômetro de distância.",
+      "É a parente viva mais próxima das extintas aves do terror."
     ],
     "hotspot": {
-      "label": "Penacho & Crista",
-      "info": "A crista de penas na fronte é única entre as aves brasileiras e serve para comunicação visual e territorialidade.",
+      "label": "Crista de penas",
+      "info": "As penas no alto da cabeça ajudam na comunicação entre as seriemas e na defesa do território.",
       "point": [0, 0.9, 0.8]
     },
     "carta": "/cards/card-seriema.png",
     "modelo": "/models/seriema.glb",
+    "resumo": "A seriema é uma ave que prefere correr a voar. Vive nos campos e pastos do Cerrado e tem um canto tão forte que dá para ouvir de longe.",
+    "observar": [
+      {
+        "titulo": "Crista de penas",
+        "texto": "As penas no alto da cabeça ajudam na comunicação e na defesa do território.",
+        "vista": "frente"
+      },
+      {
+        "titulo": "Pernas compridas",
+        "texto": "Com elas, a seriema corre a até 50 km/h.",
+        "vista": "lado"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Corredora de primeira",
+        "texto": "A seriema prefere correr a voar e chega a 50 km/h pelo chão do Cerrado."
+      },
+      {
+        "titulo": "O que ela come",
+        "texto": "É onívora: come insetos, répteis, roedores e sementes."
+      },
+      {
+        "titulo": "Onde vive",
+        "texto": "Em pastagens, campos sujos e bordas de mata."
+      },
+      {
+        "titulo": "Um canto que vai longe",
+        "texto": "O canto da seriema é tão potente que pode ser ouvido a mais de um quilômetro de distância."
+      },
+      {
+        "titulo": "Parente das aves do terror",
+        "texto": "É a parente viva mais próxima das aves do terror, aves pré-históricas que já foram extintas."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "A IUCN classifica a seriema como Pouco preocupante: hoje ela não está ameaçada."
+      }
+    ],
     "audio": {
       "narracao": "/audio/narracao/seriema.mp3",
       "som": "/audio/sfx/seriema.mp3"
@@ -126,21 +200,56 @@
     "statusConservacao": "Vulnerável no Brasil (ICMBio)",
     "statusRevisao": "confirmado",
     "fonteRevisao": "ICMBio / WWF-Brasil",
-    "dieta": "Carnívora estrita (capivaras, veados, tatus, jacarés)",
-    "habitat": "Florestas e matas ciliares no bioma Cerrado",
-    "tituloCuriosidade": "A mordida mais forte das Américas.",
+    "dieta": "Carnívora: capivaras, veados, tatus e jacarés",
+    "habitat": "Florestas e matas ciliares do Cerrado",
+    "tituloCuriosidade": "A mordida mais forte entre os grandes felinos.",
     "curiosidades": [
-      "Maior felino das Américas e o terceiro maior do mundo.",
-      "Possui a mordida proporcionalmente mais forte entre todos os grandes felinos.",
-      "Cada indivíduo tem padrão único de rosetas, como uma impressão digital."
+      "É o maior felino das Américas e o terceiro maior do mundo.",
+      "Em proporção ao tamanho, tem a mordida mais forte entre os grandes felinos.",
+      "Cada onça tem um desenho de rosetas só dela, como uma impressão digital."
     ],
     "hotspot": {
-      "label": "Padrão de Rosetas",
-      "info": "Cada onça possui um padrão de manchas totalmente exclusivo, permitindo identificar e monitorar cada indivíduo na natureza.",
+      "label": "Rosetas",
+      "info": "Cada onça tem um desenho de manchas só dela. Por isso, dá para reconhecer e acompanhar cada animal na natureza.",
       "point": [0.15, 0.15, 0.3]
     },
     "carta": "/cards/card-onca-pintada.png",
     "modelo": "/models/onca-pintada.glb",
+    "resumo": "A onça-pintada é o maior felino das Américas. No Cerrado, vive nas florestas e matas ciliares, perto dos rios.",
+    "observar": [
+      {
+        "titulo": "Rosetas",
+        "texto": "Cada onça tem um desenho de manchas só dela, como uma impressão digital.",
+        "vista": "lado"
+      },
+      {
+        "titulo": "Cabeça forte",
+        "texto": "Em proporção ao tamanho, a onça tem a mordida mais forte entre os grandes felinos.",
+        "vista": "frente"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "A maior das Américas",
+        "texto": "A onça-pintada é o maior felino das Américas e o terceiro maior do mundo."
+      },
+      {
+        "titulo": "O que ela come",
+        "texto": "É carnívora: caça capivaras, veados, tatus e até jacarés."
+      },
+      {
+        "titulo": "Mordida poderosa",
+        "texto": "Em proporção ao tamanho, tem a mordida mais forte entre os grandes felinos."
+      },
+      {
+        "titulo": "Pintas que são uma identidade",
+        "texto": "O desenho das rosetas é único em cada onça. Pesquisadores usam esse padrão para reconhecer e acompanhar cada animal na natureza."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "No Brasil, o ICMBio classifica a onça-pintada como Vulnerável."
+      }
+    ],
     "audio": {
       "narracao": "/audio/narracao/onca-pintada.mp3",
       "som": "/audio/sfx/onca-pintada.mp3"
@@ -151,24 +260,59 @@
     "targetIndex": 4,
     "nomeComum": "Sucuri-verde",
     "nomeCientifico": "Eunectes murinus",
-    "statusConservacao": "Pouco Preocupante (IUCN)",
+    "statusConservacao": "Pouco preocupante (IUCN)",
     "statusRevisao": "confirmado",
     "fonteRevisao": "IUCN / Instituto Butantan",
-    "dieta": "Carnívora (aves aquáticas, peixes, mamíferos de médio porte)",
+    "dieta": "Carnívora: aves aquáticas, peixes e mamíferos de médio porte",
     "habitat": "Rios, lagoas e áreas alagadas do Cerrado",
     "tituloCuriosidade": "Gigante das águas do Cerrado.",
     "curiosidades": [
-      "Uma das maiores serpentes do planeta em peso e circunferência.",
-      "Não é venenosa; caça por constrição impedindo o fluxo sanguíneo da presa.",
-      "Passa grande parte do tempo na água com apenas narinas e olhos para fora."
+      "É uma das maiores serpentes do planeta em peso e espessura do corpo.",
+      "Não tem veneno: caça apertando a presa até interromper a circulação do sangue.",
+      "Passa boa parte do tempo na água, só com os olhos e as narinas para fora."
     ],
     "hotspot": {
-      "label": "Visão & Narinas no Topo",
-      "info": "Olhos e narinas no topo do crânio permitem que a sucuri fique quase toda submersa e imperceptível à espreita de presas.",
+      "label": "Olhos e narinas no alto",
+      "info": "Com os olhos e as narinas no alto da cabeça, a sucuri espera a presa quase toda debaixo da água, sem ser vista.",
       "point": [-0.28, 0, 0.78]
     },
     "carta": "/cards/card-sucuri.png",
     "modelo": "/models/sucuri.glb",
+    "resumo": "A sucuri-verde é uma das maiores serpentes do mundo. Passa boa parte do tempo nos rios, lagoas e áreas alagadas do Cerrado.",
+    "observar": [
+      {
+        "titulo": "Olhos e narinas no alto",
+        "texto": "Deixam a sucuri respirar e enxergar com quase todo o corpo debaixo da água.",
+        "vista": "frente"
+      },
+      {
+        "titulo": "Corpo grosso e forte",
+        "texto": "É com ele que a sucuri se enrola na presa e aperta.",
+        "vista": "lado"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Gigante das águas",
+        "texto": "A sucuri-verde está entre as maiores serpentes do planeta em peso e espessura do corpo."
+      },
+      {
+        "titulo": "O que ela come",
+        "texto": "É carnívora: come aves aquáticas, peixes e mamíferos de médio porte."
+      },
+      {
+        "titulo": "Como caça",
+        "texto": "A sucuri não tem veneno. Ela se enrola na presa e aperta até interromper a circulação do sangue."
+      },
+      {
+        "titulo": "Escondida na água",
+        "texto": "Os olhos e as narinas ficam no alto da cabeça. Assim, ela espera a presa quase toda submersa, só com eles para fora."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "A IUCN classifica a sucuri-verde como Pouco preocupante: hoje ela não está ameaçada."
+      }
+    ],
     "audio": {
       "narracao": "/audio/narracao/sucuri.mp3",
       "som": "/audio/sfx/sucuri.mp3"

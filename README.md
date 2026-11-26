@@ -4,7 +4,7 @@ Projeto de Realidade Aumentada focado na fauna do bioma Cerrado, desenvolvido no
 
 ---
 
-## 📁 Estrutura do Repositório
+## Estrutura do repositório
 
 - **Documentos de Concepção e Planejamento:**
   - `One_Page_Concept_CerRAdo.docx`: Resumo conceitual do projeto (One-Page Concept).

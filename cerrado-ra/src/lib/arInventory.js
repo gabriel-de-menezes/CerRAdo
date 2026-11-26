@@ -17,11 +17,3 @@ export const AR_TARGETS = Object.freeze(
 )
 
 export const RECOGNIZABLE_IDS = new Set(AR_TARGETS.map((target) => target.id))
-
-export const AR_MODEL_IDS = new Set(
-  AR_TARGETS.filter((target) => target.modelUrl).map((target) => target.id)
-)
-
-export const RECOGNIZABLE_NAMES = SPECIES.filter((animal) => RECOGNIZABLE_IDS.has(animal.id)).map(
-  (animal) => animal.nomeComum.toLowerCase()
-)
