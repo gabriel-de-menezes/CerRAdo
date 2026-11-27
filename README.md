@@ -21,5 +21,8 @@ Projeto de Realidade Aumentada focado na fauna do bioma Cerrado, desenvolvido no
   - `apresentacao/CerRAdo_apresentacao.pdf`: Versão em PDF da apresentação.
   - `apresentacao/creditos_imagens.md`: Atribuição e fontes das imagens utilizadas.
 
+- **Modelos 3D (arquivos-fonte):**
+  - `modelo glb/` e `modelo fbx/`: modelos originais das espécies. O app usa as versões comprimidas em `cerrado-ra/public/models/`.
+
 - **Aplicação WebAR:**
-  - `cerrado-ra/`: Aplicação em React + Vite + Three.js + MindAR com suporte a HTTPS e testes em mobile.
+  - `cerrado-ra/`: aplicação em React + Vite + Three.js + MindAR. Um safari guiado pelo mascote Lobito por dez animais do Cerrado, com lições em 3D, desafios, álbum de figurinhas e realidade aumentada sobre cartas impressas. Instruções de execução em `cerrado-ra/README.md`.

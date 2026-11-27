@@ -1,32 +1,92 @@
+import { useState } from 'react'
+import Guide from '../components/Guide'
 import Icon from '../components/Icon'
+import Onboarding from '../components/Onboarding'
 import Page, { PageTitle } from '../components/Page'
 import Plate from '../components/Plate'
 import Progress from '../components/Progress'
+import Stars from '../components/Stars'
 import { asset } from '../lib/assets'
 import { getSpecies, SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
+import { markTutorialSeen, tutorialSeen } from '../lib/tutorial'
 
 const HERO_CARDS = ['seriema', 'onca-pintada', 'lobo-guara'].map(getSpecies)
 
-export default function Home({ count, isUnlocked }) {
+// Posição horizontal de cada parada (em %), em zigue-zague, como uma trilha.
+const TRAIL_X = [50, 76, 50, 24]
+const trailX = (index) => TRAIL_X[index % TRAIL_X.length]
+
+// Caminho tracejado ligando as paradas: cada parada ocupa 100 unidades de
+// altura no viewBox; curvas suaves entre os centros.
+function trailPath(total) {
+  let d = `M ${trailX(0)} 50`
+  for (let i = 1; i < total; i++) {
+    const fromX = trailX(i - 1)
+    const toX = trailX(i)
+    const y = i * 100
+    d += ` C ${fromX} ${y}, ${toX} ${y}, ${toX} ${y + 50}`
+  }
+  return d
+}
+
+// Fala do Lobito sobre a trilha, conforme o progresso.
+function trailTalk(count, next) {
+  if (!next) {
+    return {
+      pose: 'celebrate',
+      text: `Uau! Você completou o safari e colou as ${SPECIES_TOTAL} figurinhas. Que tal tentar 3 estrelas em todos?`,
+    }
+  }
+  if (count === 0) {
+    return {
+      pose: 'point',
+      text: `Primeira parada: ${next.nomeComum}. Toque nela na trilha para começar a lição!`,
+    }
+  }
+  return {
+    pose: 'wave',
+    text: `Mandou bem! Você já tem ${count} de ${SPECIES_TOTAL} figurinhas. Próxima parada: ${next.nomeComum}.`,
+  }
+}
+
+export default function Home({ count, isUnlocked, starsOf, nextId, preferences }) {
+  const next = nextId ? getSpecies(nextId) : null
+  const [tutorial, setTutorial] = useState(() => !tutorialSeen())
+  const talk = trailTalk(count, next)
+
+  const closeTutorial = (started) => {
+    markTutorialSeen()
+    setTutorial(false)
+    if (started && next) window.location.hash = speciesHref('ficha', next.id)
+  }
+
   return (
     <Page variant="home">
+      {tutorial && <Onboarding onClose={closeTutorial} preferences={preferences} />}
       <div className="home-hero">
         <section className="home-intro" aria-labelledby="home-titulo">
           <PageTitle className="display">
-            <span id="home-titulo">Os bichos do Cerrado saem da carta.</span>
+            <span id="home-titulo">Um safari pelos bichos do Cerrado.</span>
           </PageTitle>
           <p className="lead">
-            Aponte a câmera para uma carta e veja o animal aparecer na sua frente. Depois é só
-            girar, chegar pertinho e completar o seu álbum.
+            Siga a trilha: conheça cada animal em 3D, encare o desafio e cole a figurinha no seu
+            álbum. Com as cartas na mão, aponte a câmera e veja o bicho aparecer na mesa.
           </p>
           <div className="actions">
-            <a className="button button--primary" href="#/camera">
+            {next ? (
+              <a className="button button--primary" href={speciesHref('ficha', next.id)}>
+                <Icon name="arrow" />
+                {count === 0 ? 'Começar a trilha' : `Continuar: ${next.nomeComum}`}
+              </a>
+            ) : (
+              <a className="button button--primary" href="#/album">
+                <Icon name="album" />
+                Ver meu álbum completo
+              </a>
+            )}
+            <a className="button button--secondary" href="#/camera">
               <Icon name="camera" />
               Abrir câmera
-            </a>
-            <a className="button button--secondary" href="#/album">
-              <Icon name="album" />
-              Ver os animais
             </a>
           </div>
           <Progress count={count} total={SPECIES_TOTAL} className="home-intro__progress" />
@@ -47,45 +107,67 @@ export default function Home({ count, isUnlocked }) {
         </div>
       </div>
 
-      <section className="frieze" aria-labelledby="frieze-titulo">
-        <h2 id="frieze-titulo" className="visually-hidden">
-          Os animais do guia
+      <section className="trail" aria-labelledby="trilha-titulo">
+        <h2 id="trilha-titulo" className="section-title trail__title">
+          A trilha do safari
         </h2>
-        <ol className="frieze__list">
-          {SPECIES.map((animal, index) => (
-            <li key={animal.id} className={`frieze__item frieze__item--${index + 1}`}>
-              <a className="frieze__link" href={speciesHref('ficha', animal.id)}>
-                <Plate
-                  animal={animal}
-                  shape={index === SPECIES_TOTAL - 1 ? 'wide' : 'tall'}
-                  loading={index < 2 ? 'eager' : 'lazy'}
-                  decorative
-                />
-                <span className="frieze__caption">
-                  <span className="frieze__number" aria-hidden="true">
-                    {speciesNumber(animal)}
-                  </span>
-                  <span className="frieze__name">{animal.nomeComum}</span>
-                  <i className="frieze__latin">{animal.nomeCientifico}</i>
-                  {isUnlocked(animal.id) && <span className="visually-hidden">, no seu álbum</span>}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <p className="trail__lead">
+          A trilha sugere uma ordem, mas você pode visitar qualquer animal quando quiser.
+        </p>
+        <Guide pose={talk.pose} say={talk.text} preferences={preferences} className="trail__guide">
+          <p>{talk.text}</p>
+        </Guide>
 
-      <section className="home-quiz" aria-labelledby="quiz-convite">
-        <div>
-          <h2 id="quiz-convite" className="section-title">
-            Topa um desafio?
-          </h2>
-          <p>Cinco perguntas, uma para cada bicho. Quantas você acerta?</p>
+        <div className="trail__map" style={{ '--stops': SPECIES_TOTAL }}>
+          <svg
+            className="trail__path"
+            viewBox={`0 0 100 ${SPECIES_TOTAL * 100}`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d={trailPath(SPECIES_TOTAL)} vectorEffect="non-scaling-stroke" />
+          </svg>
+
+          <ol className="trail__stops">
+            {SPECIES.map((animal, index) => {
+              const done = isUnlocked(animal.id)
+              const isNext = animal.id === nextId
+              const classes = ['trail__stop', done && 'is-done', isNext && 'is-next']
+                .filter(Boolean)
+                .join(' ')
+              return (
+                <li key={animal.id} className={classes} style={{ '--x': `${trailX(index)}%` }}>
+                  <a className="trail__link" href={speciesHref('ficha', animal.id)}>
+                    <span className="trail__badge">
+                      <Plate animal={animal} decorative className="trail__plate" />
+                      {done && (
+                        <span className="trail__check" aria-hidden="true">
+                          <Icon name="check" size={16} />
+                        </span>
+                      )}
+                    </span>
+                    <span className="trail__label">
+                      <span className="trail__number" aria-hidden="true">
+                        {speciesNumber(animal)}
+                      </span>
+                      <span className="trail__name">{animal.nomeComum}</span>
+                      {done ? (
+                        <Stars count={starsOf(animal.id)} size={16} />
+                      ) : isNext ? (
+                        <span className="trail__tag">
+                          {count === 0 ? 'Comece aqui' : 'Próxima parada'}
+                        </span>
+                      ) : (
+                        <span className="visually-hidden">, figurinha ainda não liberada</span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              )
+            })}
+          </ol>
         </div>
-        <a className="button button--secondary" href="#/quiz">
-          <Icon name="quiz" />
-          Fazer o quiz
-        </a>
       </section>
 
       <p className="home-help">

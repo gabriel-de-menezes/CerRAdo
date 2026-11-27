@@ -118,6 +118,7 @@ const PATHS = {
   ),
   play: <path d="M8 5.5v13l10-6.5z" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  star: <path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />,
 }
 
 export default function Icon({ name, size = 22, className }) {

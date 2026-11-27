@@ -60,144 +60,198 @@
   margin-top: var(--space-4);
 }
 
-/* Friso das cinco pranchas: duas colunas no celular, a quinta em faixa
-   larga; uma fileira escalonada a partir de 60rem. */
-.frieze {
+/* Trilha do safari: paradas em zigue-zague ligadas por um caminho tracejado,
+   como pegadas num mapa de campo. Cada parada ocupa uma linha (--row). */
+.trail {
   margin-top: var(--space-5);
   padding-top: var(--space-4);
   border-top: 1px solid var(--rule);
 }
 
-.frieze__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-3);
+.trail__lead {
+  margin-top: 0.25rem;
+  color: var(--ink-brown);
+}
+
+.trail__map {
+  --row: 9.5rem;
+  --badge: 5.75rem;
+  position: relative;
+  max-width: 30rem;
+  height: calc(var(--stops) * var(--row));
+  margin: var(--space-3) auto 0;
+}
+
+.trail__path {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.trail__path path {
+  fill: none;
+  stroke: var(--ocre);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1 11;
+  opacity: 0.7;
+}
+
+.trail__stops {
+  position: relative;
   list-style: none;
 }
 
-.frieze__item {
-  min-width: 0;
+.trail__stop {
+  position: relative;
+  height: var(--row);
 }
 
-.frieze__item--5 {
-  grid-column: 1 / -1;
-}
-
-.frieze__link {
+.trail__link {
+  position: absolute;
+  top: calc(50% - var(--badge) / 2);
+  left: var(--x);
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  min-height: var(--touch);
+  align-items: center;
+  gap: 0.375rem;
+  width: 9rem;
+  margin-left: -4.5rem;
   color: var(--ink);
+  text-align: center;
   text-decoration: none;
 }
 
-/* Quadrado (76, 196)–(926, 1046): a metade de baixo da cena, onde está o animal. */
-.frieze__item:not(.frieze__item--5) .plate__crop {
-  aspect-ratio: 1;
+.trail__badge {
+  position: relative;
+  width: var(--badge);
+  height: var(--badge);
+  padding: 0.25rem;
+  border: 3px solid var(--rule-control);
+  border-radius: 50%;
+  background: var(--paper-raised);
+  box-shadow: 0 6px 14px -10px rgba(47, 58, 34, 0.6);
+  transition: transform 160ms ease;
 }
 
-.frieze__item:not(.frieze__item--5) .plate__crop img {
+.trail__link:hover .trail__badge,
+.trail__link:focus-visible .trail__badge {
+  transform: translateY(-3px) rotate(-2deg);
+}
+
+.trail__plate .plate__crop {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.trail__plate .plate__crop img {
   margin-top: -23.06%;
 }
 
-.frieze__caption {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: 0.5rem;
-  align-items: baseline;
+.trail__plate .plate__pending {
+  display: none;
 }
 
-.frieze__number {
-  grid-row: 1 / span 2;
+/* Ainda sem figurinha: cores apagadas, como um esboço do caderno de campo. */
+.trail__stop:not(.is-done) .trail__plate img {
+  filter: saturate(0.35) sepia(0.25);
+  opacity: 0.85;
+}
+
+.trail__stop.is-done .trail__badge {
+  border-color: var(--oliva);
+}
+
+.trail__stop.is-next .trail__badge {
+  border-color: var(--terracota);
+}
+
+/* Próxima parada: um anel que pulsa devagar, chamando sem gritar. */
+.trail__stop.is-next .trail__badge::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border: 2px solid var(--terracota);
+  border-radius: 50%;
+  animation: trail-pulse 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes trail-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+.trail__check {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.125rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--oliva);
+  color: var(--on-accent);
+}
+
+.trail__label {
+  display: grid;
+  justify-items: center;
+  gap: 0.0625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+}
+
+.trail__number {
   font-family: var(--font-display);
   font-size: var(--step--1);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
   color: var(--ocre);
 }
 
-.frieze__name {
+.trail__name {
   font-family: var(--font-display);
   font-size: var(--step-1);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
-.frieze__latin {
-  font-family: var(--font-display);
-  font-size: var(--step--1);
-  color: var(--ink-soft);
+.trail__link:hover .trail__name {
+  color: var(--terracota-deep);
 }
 
-.frieze__link:hover .frieze__name {
-  text-decoration: underline;
-  text-decoration-color: var(--dourado);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
-.frieze__link:focus-visible {
-  outline-offset: 4px;
+.trail__tag {
+  margin-top: 0.125rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--terracota);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--on-accent);
 }
 
 @media (min-width: 60rem) {
-  .frieze__list {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    column-gap: clamp(1rem, 2vw, 2rem);
+  .trail__map {
+    --row: 10rem;
+    --badge: 6.5rem;
   }
-
-  .frieze__item--5 {
-    grid-column: auto;
-  }
-
-  /* Na fileira, as cinco pranchas usam a cena inteira, na mesma altura. */
-  .frieze__item .plate__crop,
-  .frieze__item:not(.frieze__item--5) .plate__crop {
-    aspect-ratio: 850 / 890;
-  }
-
-  .frieze__item .plate__crop img,
-  .frieze__item:not(.frieze__item--5) .plate__crop img {
-    margin-top: -18.35%;
-  }
-
-  /* Escalonamento leve, como pranchas presas numa parede de campo. */
-  .frieze__item--2,
-  .frieze__item--4 {
-    margin-top: var(--space-5);
-  }
-}
-
-.home-quiz {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--rule);
-}
-
-.home-quiz > div {
-  flex: 1 1 22rem;
-  max-width: 40rem;
-}
-
-.home-quiz p {
-  color: var(--ink-brown);
 }
 
 .home-help {
   margin-top: var(--space-4);
   color: var(--ink-soft);
-}
-
-@media (max-width: 30rem) {
-  .home-quiz > .button {
-    flex: 1 1 100%;
-  }
 }
 
 /* ---------- Álbum ---------- */
@@ -603,21 +657,141 @@
   }
 }
 
-/* ---------- Ficha ---------- */
+/* ---------- Lição (passos com o palco 3D) ---------- */
 
-.learn {
+.lesson {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-3);
   grid-template-areas:
     'head'
-    'aside'
-    'body'
-    'next';
+    'viewer'
+    'card';
 }
 
-.learn__head {
+.lesson__head {
   grid-area: head;
 }
+
+.lesson .viewer__frame {
+  height: clamp(14rem, 42dvh, 26rem);
+}
+
+.lesson__card {
+  grid-area: card;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.lesson__progress {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.lesson__count {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.lesson__dots {
+  display: flex;
+  gap: 0.375rem;
+  list-style: none;
+}
+
+.lesson__dots li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rule-strong);
+  transition: background-color 200ms ease;
+}
+
+.lesson__dots .is-done {
+  background: var(--oliva);
+}
+
+.lesson__dots .is-current {
+  background: var(--terracota);
+}
+
+/* Cada passo entra deslizando de leve, como virar a página do caderno. */
+.lesson__step {
+  display: grid;
+  gap: 0.875rem;
+  animation: lesson-step-in 260ms ease-out both;
+}
+
+@keyframes lesson-step-in {
+  from {
+    opacity: 0;
+    transform: translateX(0.75rem);
+  }
+}
+
+.lesson__title {
+  font-size: var(--step-3);
+  line-height: 1.15;
+}
+
+.lesson__title:focus {
+  outline: none;
+}
+
+.lesson__text {
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--ink-brown);
+}
+
+.lesson__step .learn__tagline {
+  margin: 0;
+}
+
+.lesson__nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--rule);
+}
+
+.lesson__nav .button[disabled] {
+  visibility: hidden;
+}
+
+@media (min-width: 60rem) {
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'viewer head'
+      'viewer card';
+    column-gap: clamp(2rem, 4vw, 4rem);
+    row-gap: 1.25rem;
+    align-items: start;
+  }
+
+  .lesson .viewer {
+    position: sticky;
+    top: 1.5rem;
+  }
+
+  .lesson .viewer__frame {
+    height: clamp(24rem, calc(100dvh - 14rem), 40rem);
+  }
+
+  .lesson__card {
+    padding: var(--space-4);
+  }
+}
+
+/* ---------- Ficha (subtítulo, fontes e leitura em voz alta) ---------- */
 
 .learn__tagline {
   margin-top: 1rem;
@@ -626,33 +800,6 @@
   font-style: italic;
   line-height: 1.3;
   color: var(--ocre);
-}
-
-.learn__aside {
-  grid-area: aside;
-  max-width: 24rem;
-}
-
-.learn__aside .definition-list {
-  margin-top: 1.25rem;
-}
-
-.learn__aside .text-button {
-  margin-top: 0.5rem;
-}
-
-.learn__body {
-  grid-area: body;
-}
-
-.learn__section + .learn__section {
-  margin-top: var(--space-5);
-}
-
-.learn__section p {
-  max-width: var(--measure);
-  font-size: 1.0625rem;
-  line-height: 1.65;
 }
 
 .source-note {
@@ -686,10 +833,6 @@
   color: var(--ink-soft);
 }
 
-.learn__head > .narration__note {
-  margin-top: 1.25rem;
-}
-
 .captions {
   max-width: var(--measure);
   margin-top: 0.75rem;
@@ -699,47 +842,6 @@
   font-size: var(--step-1);
   line-height: 1.5;
   color: var(--ink);
-}
-
-.next-step {
-  grid-area: next;
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--rule);
-}
-
-.next-step > p {
-  color: var(--ink-brown);
-}
-
-.next-step > .next-step__state {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-weight: 600;
-  color: var(--oliva);
-}
-
-.next-step__state:focus-visible {
-  outline-offset: 4px;
-}
-
-@media (min-width: 60rem) {
-  .learn {
-    grid-template-columns: minmax(0, 40rem) minmax(0, 22rem);
-    grid-template-areas:
-      'head aside'
-      'body aside'
-      'next aside';
-    justify-content: space-between;
-    column-gap: clamp(3rem, 6vw, 6rem);
-    row-gap: var(--space-5);
-    align-items: start;
-  }
-
-  .learn__aside {
-    position: sticky;
-    top: 1.5rem;
-  }
 }
 
 /* ---------- Quiz ---------- */
@@ -878,60 +980,244 @@
   margin-top: 1.25rem;
 }
 
-.quiz-result {
-  margin-top: var(--space-5);
+.quiz__steps .is-missed {
+  background: var(--wrong);
 }
 
-.quiz-result__score {
-  font-size: var(--step-4);
+/* Verdadeiro ou falso: dois botões lado a lado, texto centralizado. */
+.quiz__options--vf {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.quiz-result__conservation {
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--rule);
-}
-
-.quiz-result__conservation > p {
-  color: var(--ink-brown);
-}
-
-.status-list {
-  margin-top: var(--space-3);
-  list-style: none;
-}
-
-.status-list li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.125rem 1rem;
-  align-items: baseline;
-  padding: 0.625rem 0;
-  border-top: 1px solid var(--rule);
-}
-
-.status-list a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch);
+.quiz__options--vf .option {
+  justify-content: center;
+  min-height: 4rem;
   font-family: var(--font-display);
   font-size: var(--step-1);
   font-weight: 700;
+  text-align: center;
 }
 
-.status-list__status {
-  grid-column: 1;
-  font-size: var(--step--1);
-  color: var(--ink-brown);
+.quiz__options--vf .option__text {
+  flex: 0 1 auto;
 }
 
-.status-list__answer {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  align-self: center;
+/* ---------- Desafio: resultado ---------- */
+
+.challenge-head .stars {
+  vertical-align: -0.2em;
+}
+
+.challenge-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.challenge-result__title {
+  font-size: var(--step-4);
+  line-height: 1.1;
+}
+
+.challenge-result .actions {
+  margin-top: var(--space-2);
+}
+
+/* Figurinha: prancha com borda de papel, levemente torta, como no álbum. */
+.sticker {
+  width: min(13rem, 60vw);
+  padding: 0.5rem;
+  border-radius: 4px;
+  background: var(--paper-raised);
+  box-shadow:
+    0 1px 0 var(--rule-strong),
+    0 10px 24px -12px rgba(47, 58, 34, 0.45);
+  transform: rotate(-3deg);
+}
+
+/* Figurinha nova: cai na página, assenta torta e o brilho dourado passa. */
+.sticker--new {
+  position: relative;
+  overflow: hidden;
+  animation: sticker-drop 720ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.sticker--new::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(217, 163, 43, 0.45) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: sticker-shine 900ms 620ms ease-out both;
+  pointer-events: none;
+}
+
+@keyframes sticker-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-2.5rem) rotate(8deg) scale(1.12);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0.25rem) rotate(-4.5deg) scale(0.98);
+  }
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+@keyframes sticker-shine {
+  to {
+    transform: translateX(120%);
+  }
+}
+
+/* ---------- Estrelas ---------- */
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--rule-control);
+}
+
+.stars .icon.is-on {
+  color: var(--dourado);
+  fill: currentColor;
+  stroke: var(--ocre);
+}
+
+.challenge-result__stars .icon.is-on {
+  animation: star-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.challenge-result__stars .icon:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.challenge-result__stars .icon:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+@keyframes star-pop {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+
+/* ---------- Desafios (lista) ---------- */
+
+.challenges {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  list-style: none;
+}
+
+.challenge-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0.75rem var(--space-3);
+  align-items: center;
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.challenge-row.is-next {
+  border-color: var(--terracota);
+  box-shadow: inset 3px 0 0 var(--terracota);
+}
+
+.challenge-row__plate .plate__crop {
+  aspect-ratio: 1;
+}
+
+.challenge-row__plate .plate__crop img {
+  margin-top: -23.06%;
+}
+
+.challenge-row__plate .plate__pending {
+  display: none;
+}
+
+.challenge-row__number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
   font-size: var(--step--1);
-  font-weight: 600;
+  font-weight: 700;
+  color: var(--ocre);
+}
+
+.challenge-row__tag {
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--terracota);
+  font-family: var(--font-body, inherit);
+  font-size: 0.75rem;
+  color: var(--on-accent);
+}
+
+.challenge-row__name {
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.challenge-row__state {
+  font-size: var(--step--1);
   color: var(--ink-soft);
+}
+
+.challenge-row > .button {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+
+@media (min-width: 36rem) {
+  .challenge-row {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+  }
+
+  .challenge-row > .button {
+    grid-column: auto;
+  }
+}
+
+/* ---------- Convite para o desafio (ficha e galeria) ---------- */
+
+.challenge-call {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: var(--space-3);
+  border: 1px solid var(--terracota);
+  border-radius: var(--radius);
+  background: var(--paper-raised);
+}
+
+.challenge-call.is-done {
+  border-color: var(--rule);
+}
+
+.challenge-call__state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--right);
 }
 
 /* ---------- Câmera ---------- */
@@ -957,7 +1243,7 @@
   border-top: 1px solid var(--rule);
 }
 
-/* Inventário das cinco cartas */
+/* Inventário das cartas */
 .card-inventory {
   margin-top: 0.75rem;
   list-style: none;
@@ -1726,7 +2012,6 @@
     outline: none !important;
   }
 
-  .learn__aside,
   .viewer {
     position: static;
   }
@@ -1757,4 +2042,59 @@
     outline: 0.2mm dashed #999;
     outline-offset: 0;
   }
+}
+
+.trail__guide {
+  max-width: 34rem;
+  margin: var(--space-3) auto 0;
+}
+
+.help-guide {
+  max-width: 36rem;
+  margin-top: var(--space-4);
+}
+
+/* Lobito reagindo à resposta, ao lado da explicação. */
+.feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.feedback__lobito {
+  flex: none;
+  margin-top: -0.25rem;
+}
+
+.challenge-result__guide {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.camera__guide {
+  max-width: 36rem;
+  margin-top: var(--space-3);
+}
+
+/* Lobito procurando a carta, no canto de baixo da câmera. */
+.ar-view__lobito {
+  position: absolute;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  left: 1rem;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  max-width: min(20rem, calc(100% - 2rem));
+  pointer-events: none;
+}
+
+.ar-view__lobito p {
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.875rem;
+  background: rgba(250, 246, 238, 0.92);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink);
 }

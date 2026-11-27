@@ -13,10 +13,10 @@ function arTargetPresent() {
   }
 }
 
-// Inventário dos modelos e áudios que existem de fato em public/. O app só
+// Inventário dos modelos, áudios e cartas que existem de fato em public/. O app só
 // pede ao servidor arquivos listados aqui; caminhos previstos em animals.json
 // sem arquivo correspondente aparecem como "em preparação".
-function publicInventory(folders = ['models', 'audio']) {
+function publicInventory(folders = ['models', 'audio', 'cards']) {
   const files = []
   const walk = (relative) => {
     let entries

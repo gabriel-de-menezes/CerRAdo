@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef } from 'react'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { createGltfLoader } from '../lib/gltf'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 // Ângulos das vistas, medidos a partir do eixo +Z do modelo (frente do glTF).
@@ -342,7 +342,7 @@ export default function ModelViewer({
       place(createPlaceholder())
       report('ready')
     } else {
-      const loader = new GLTFLoader()
+      const loader = createGltfLoader()
       loader.load(
         src,
         (gltf) => {

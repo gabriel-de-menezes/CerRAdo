@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo } from 'react'
-import { useAlbum } from './hooks/useAlbum'
+import { useEffect, useMemo } from 'react'
+import { useProgress } from './hooks/useProgress'
 import { useHashRoute } from './hooks/useHashRoute'
 import { usePreferences } from './hooks/usePreferences'
 import { RouteContext } from './lib/routeContext'
-import { configureSound, playEffect, unlockSound } from './lib/soundscape'
+import { configureSound, unlockSound } from './lib/soundscape'
 import { getSpecies } from './lib/species'
 import Home from './screens/Home'
 import Explore from './screens/Explore'
 import Camera from './screens/Camera'
 import Learn from './screens/Learn'
+import Challenge from './screens/Challenge'
 import Quiz from './screens/Quiz'
 import Album from './screens/Album'
 import Help from './screens/Help'
@@ -19,7 +20,7 @@ import Credits from './screens/Credits'
 export default function App() {
   const routeState = useHashRoute()
   const { route, speciesId, missingId } = routeState
-  const album = useAlbum()
+  const album = useProgress()
   const { preferences, updatePreference } = usePreferences()
   // parseHash só devolve rotas de espécie com um ID válido.
   const animal = speciesId ? getSpecies(speciesId) : null
@@ -51,14 +52,9 @@ export default function App() {
     }
   }, [])
 
-  const { isUnlocked, unlockAnimal } = album
-  const register = useCallback(
-    (id) => {
-      if (!isUnlocked(id)) playEffect('register')
-      unlockAnimal(id)
-    },
-    [isUnlocked, unlockAnimal]
-  )
+  // A figurinha só sai do desafio do animal (3 acertos em 5). Ver o modelo
+  // na galeria ou escanear a carta na câmera não libera nada.
+  const { isUnlocked, starsOf, recordQuiz } = album
 
   const routeValue = useMemo(
     () => ({ route, speciesId, changes: routeState.changes }),
@@ -71,9 +67,9 @@ export default function App() {
       screen = (
         <Explore
           animal={animal}
+          stars={starsOf(animal.id)}
           discovered={isUnlocked(animal.id)}
           isUnlocked={isUnlocked}
-          onModelLoaded={() => register(animal.id)}
           preferences={preferences}
         />
       )
@@ -82,24 +78,34 @@ export default function App() {
       screen = (
         <Learn
           animal={animal}
+          stars={starsOf(animal.id)}
           discovered={isUnlocked(animal.id)}
           isUnlocked={isUnlocked}
-          onRegister={() => register(animal.id)}
+          preferences={preferences}
+        />
+      )
+      break
+    case 'desafio':
+      screen = (
+        <Challenge
+          animal={animal}
+          stars={starsOf(animal.id)}
+          onFinish={(correct) => recordQuiz(animal.id, correct)}
           preferences={preferences}
         />
       )
       break
     case 'camera':
-      screen = <Camera onModelShown={register} preferences={preferences} />
+      screen = <Camera preferences={preferences} />
       break
     case 'quiz':
-      screen = <Quiz />
+      screen = <Quiz isUnlocked={isUnlocked} starsOf={starsOf} nextId={album.nextId} />
       break
     case 'album':
-      screen = <Album isUnlocked={isUnlocked} missingId={missingId} />
+      screen = <Album isUnlocked={isUnlocked} starsOf={starsOf} missingId={missingId} />
       break
     case 'como-usar':
-      screen = <Help />
+      screen = <Help preferences={preferences} />
       break
     case 'imprimir':
       screen = <PrintCards />
@@ -118,7 +124,15 @@ export default function App() {
       screen = <Credits />
       break
     default:
-      screen = <Home count={album.unlocked.length} isUnlocked={isUnlocked} />
+      screen = (
+        <Home
+          count={album.unlocked.length}
+          isUnlocked={isUnlocked}
+          starsOf={starsOf}
+          nextId={album.nextId}
+          preferences={preferences}
+        />
+      )
   }
 
   return (

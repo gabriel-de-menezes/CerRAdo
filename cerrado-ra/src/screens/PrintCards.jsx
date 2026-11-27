@@ -1,9 +1,9 @@
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
-import { asset } from '../lib/assets'
+import { cardUrl } from '../lib/resources'
 import { SPECIES } from '../lib/species'
 
-// Folha de impressão: as cinco cartas em tamanho próximo do A6, quatro por
+// Folha de impressão: as cartas já ilustradas em tamanho próximo do A6, quatro por
 // folha A4. Na impressão, só as cartas aparecem (veja @media print).
 export default function PrintCards() {
   return (
@@ -22,10 +22,10 @@ export default function PrintCards() {
       </header>
 
       <ul className="print-sheet">
-        {SPECIES.map((animal) => (
+        {SPECIES.filter(cardUrl).map((animal) => (
           <li key={animal.id}>
             <img
-              src={asset(animal.carta)}
+              src={cardUrl(animal)}
               alt={`Carta: ${animal.nomeComum}, ${animal.nomeCientifico}`}
               width="1000"
               height="1400"

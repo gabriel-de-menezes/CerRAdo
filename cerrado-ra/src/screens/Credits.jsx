@@ -3,8 +3,8 @@ import creditsData from '../data/credits.json'
 
 const TEAM_MEMBERS = [
   { name: 'João Victor Rikio Enomoto', role: 'Gestão, documentação e interface' },
-  { name: 'Isaac Joaquim Barbosa Andrade', role: 'Realidade aumentada e integração 3D' },
-  { name: 'Gabriel de Menezes Paulino', role: 'Modelagem 3D, animação e áudio' },
+  { name: 'Isaac Joaquim Barbosa Andrade', role: 'Modelagem 3D e desenvolvimento' },
+  { name: 'Gabriel de Menezes Paulino', role: 'Modelagem 3D e desenvolvimento' },
 ]
 
 export default function Credits() {
@@ -45,9 +45,8 @@ export default function Credits() {
           Propósito
         </h2>
         <p>
-          Aproximar estudantes de cinco animais do Cerrado (lobo-guará, tamanduá-bandeira,
-          seriema, onça-pintada e sucuri) com cartas, modelos 3D e conteúdo educativo acessível
-          direto no navegador.
+          Aproximar estudantes de dez animais do Cerrado com cartas, modelos 3D e conteúdo
+          educativo acessível direto no navegador.
         </p>
       </section>
 
@@ -56,19 +55,22 @@ export default function Credits() {
           Atribuições de mídia e software
         </h2>
         <p>
-          As ilustrações das cartas foram adaptadas em estilo low poly a partir das fotos abaixo,
-          seguindo as licenças originais.
+          As ilustrações das cartas 01 a 05 foram adaptadas em estilo low poly a partir das fotos
+          abaixo, seguindo as licenças originais. As cartas 06 a 10 foram feitas pela equipe a
+          partir dos modelos 3D do próprio projeto, no mesmo estilo.
         </p>
         <ul className="attribution-list">
           {creditsData.map((item) => (
             <li key={item.asset}>
               <p className="attribution-list__asset">{item.asset}</p>
               <p>
-                {item.autor}, {item.origem}. Licença {item.licenca}.{' '}
-                <a href={item.link} target="_blank" rel="noreferrer">
-                  Ver fonte
-                  <span className="visually-hidden"> de {item.asset} (abre em nova aba)</span>
-                </a>
+                {item.autor}, {item.origem}.{item.licenca && ` Licença ${item.licenca}.`}{' '}
+                {item.link && (
+                  <a href={item.link} target="_blank" rel="noreferrer">
+                    Ver fonte
+                    <span className="visually-hidden"> de {item.asset} (abre em nova aba)</span>
+                  </a>
+                )}
               </p>
             </li>
           ))}

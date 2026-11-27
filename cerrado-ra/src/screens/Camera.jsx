@@ -1,16 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import ArInfoSheet from '../components/ArInfoSheet'
+import Guide from '../components/Guide'
 import Icon from '../components/Icon'
 import LoadBoundary from '../components/LoadBoundary'
+import Lobito from '../components/Lobito'
 import Page, { PageTitle } from '../components/Page'
 import { cameraSupport } from '../ar/arLifecycle'
 import { AR_TARGETS, RECOGNIZABLE_IDS } from '../lib/arInventory'
 import { AR_TARGET_IN_BUILD, verifyArTarget } from '../lib/arTarget'
-import { asset } from '../lib/assets'
+import { cardUrl } from '../lib/resources'
 import { cardFileName, getSpecies, SPECIES } from '../lib/species'
 
 // O motor de RA só é baixado quando a câmera é aberta de fato.
 const ArScene = lazy(() => import('../ar/ArScene'))
+
+const CAMERA_TALK =
+  'Coloque a carta retinha num lugar bem claro e aponte o celular para ela. Eu fico de olho com o binóculo! Lembre: a figurinha do álbum você ganha no desafio.'
 
 const PROBLEMS = {
   denied: {
@@ -122,7 +127,7 @@ function canShareFile(file) {
   }
 }
 
-export default function Camera({ onModelShown, preferences }) {
+export default function Camera({ preferences }) {
   // target: checking | available | missing
   const [target, setTarget] = useState(
     AR_TARGET_IN_BUILD && AR_TARGETS.length > 0 ? 'checking' : 'missing'
@@ -379,13 +384,18 @@ export default function Camera({ onModelShown, preferences }) {
               onFailed={handleFailed}
               onRecognized={handleRecognized}
               onModelState={handleModelState}
-              onModelShown={onModelShown}
               controlsRef={controlsRef}
             />
           </Suspense>
         </LoadBoundary>
         {(arStatus === 'searching' || arStatus === 'lost') && (
-          <div className="ar-view__guide" aria-hidden="true" />
+          <>
+            <div className="ar-view__guide" aria-hidden="true" />
+            <div className="ar-view__lobito" aria-hidden="true">
+              <Lobito pose="binoculars" size={64} />
+              <p>Deixe a carta inteira e paradinha na tela.</p>
+            </div>
+          </>
         )}
         <div className="ar-view__bar">
           <button
@@ -519,10 +529,14 @@ export default function Camera({ onModelShown, preferences }) {
         <header className="screen-head">
           <PageTitle>Câmera</PageTitle>
           <p className="lead">
-            Aponte para qualquer uma das cinco cartas e o animal aparece em cima dela. Dá para
+            Aponte para uma das cartas e o animal aparece em cima dela. Dá para
             girar, chegar pertinho e até tirar uma foto.
           </p>
         </header>
+
+        <Guide pose="binoculars" say={CAMERA_TALK} preferences={preferences} className="camera__guide">
+          <p>{CAMERA_TALK}</p>
+        </Guide>
 
         <section className="camera__status" aria-live="polite">
           {target === 'checking' && <p className="notice">Preparando a câmera…</p>}
@@ -596,8 +610,8 @@ export default function Camera({ onModelShown, preferences }) {
                 return (
                   <li key={animal.id}>
                     <span className="card-inventory__name">{animal.nomeComum}</span>
-                    {ready && (
-                      <a href={asset(animal.carta)} download={cardFileName(animal)}>
+                    {ready && cardUrl(animal) && (
+                      <a href={cardUrl(animal)} download={cardFileName(animal)}>
                         Baixar
                         <span className="visually-hidden"> de {animal.nomeComum} (PNG)</span>
                       </a>

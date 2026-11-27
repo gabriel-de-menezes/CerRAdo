@@ -1,7 +1,74 @@
 [
   {
+    "id": "capivara-titulo",
+    "especie": "capivara",
+    "tipo": "escolha",
+    "pergunta": "Qual é o recorde da capivara?",
+    "opcoes": [
+      "É o menor roedor do mundo",
+      "É o roedor mais rápido do mundo",
+      "É o maior roedor do mundo",
+      "É o único roedor que sobe em árvores"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "A capivara é o maior roedor do mundo: um adulto pode pesar mais de 60 quilos."
+  },
+  {
+    "id": "capivara-nado",
+    "especie": "capivara",
+    "tipo": "vf",
+    "pergunta": "A capivara tem uma pele fina entre os dedos que ajuda a nadar.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Essa pele entre os dedos funciona como um pé de pato e faz da capivara uma ótima nadadora."
+  },
+  {
+    "id": "capivara-dieta",
+    "especie": "capivara",
+    "tipo": "escolha",
+    "pergunta": "O que a capivara come?",
+    "opcoes": [
+      "Capim e plantas aquáticas",
+      "Peixes e sapos",
+      "Formigas e cupins",
+      "Pequenos animais que caça à noite"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "A capivara é herbívora: passa boa parte do dia pastando capim e plantas aquáticas."
+  },
+  {
+    "id": "capivara-cabeca",
+    "especie": "capivara",
+    "tipo": "escolha",
+    "pergunta": "Por que os olhos, as orelhas e as narinas da capivara ficam no alto da cabeça?",
+    "opcoes": [
+      "Para enxergar melhor no escuro",
+      "Para assustar os predadores",
+      "Para sentir o cheiro das frutas nas árvores",
+      "Para enxergar, ouvir e respirar com o corpo quase todo debaixo d'água"
+    ],
+    "respostaCorreta": 3,
+    "explicacao": "Com tudo isso no alto da cabeça, a capivara fica quase toda escondida na água e continua atenta."
+  },
+  {
+    "id": "capivara-grupo",
+    "especie": "capivara",
+    "tipo": "vf",
+    "pergunta": "A capivara vive sempre sozinha, longe de outras capivaras.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! A capivara vive em grupos, com um macho dominante, várias fêmeas e filhotes."
+  },
+  {
     "id": "lobo-ameaca",
     "especie": "lobo-guara",
+    "tipo": "escolha",
     "pergunta": "Qual destas situações é uma ameaça ao lobo-guará?",
     "opcoes": [
       "Atropelamentos em estradas que cortam o Cerrado",
@@ -13,16 +80,127 @@
     "explicacao": "Atropelamentos estão entre as principais ameaças, junto com a perda do Cerrado nativo e doenças transmitidas por cães domésticos."
   },
   {
+    "id": "lobo-lobeira",
+    "especie": "lobo-guara",
+    "tipo": "escolha",
+    "pergunta": "Qual fruto é tão importante para o lobo-guará que ganhou o nome dele?",
+    "opcoes": [
+      "O pequi",
+      "A lobeira, ou fruta-do-lobo",
+      "O buriti",
+      "O caju"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "A lobeira, também chamada de fruta-do-lobo, é um dos alimentos favoritos do lobo-guará."
+  },
+  {
+    "id": "lobo-tamanho",
+    "especie": "lobo-guara",
+    "tipo": "vf",
+    "pergunta": "O lobo-guará é o maior canídeo da América do Sul.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! Canídeos são a família dos cães, e o lobo-guará é o maior deles na América do Sul."
+  },
+  {
+    "id": "lobo-orelhas",
+    "especie": "lobo-guara",
+    "tipo": "escolha",
+    "pergunta": "Para que servem as orelhas grandes do lobo-guará?",
+    "opcoes": [
+      "Para enxergar no escuro",
+      "Para nadar mais rápido",
+      "Para ouvir pequenos animais escondidos no capim",
+      "Para se equilibrar quando corre"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "As orelhas grandes giram e captam o som de roedores e outras presas escondidas na vegetação."
+  },
+  {
+    "id": "lobo-sozinho",
+    "especie": "lobo-guara",
+    "tipo": "vf",
+    "pergunta": "O lobo-guará costuma viver em grandes matilhas, como os lobos dos filmes.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! O lobo-guará costuma viver sozinho e marca o território com urina de cheiro forte."
+  },
+  {
     "id": "tamandua-dieta",
     "especie": "tamandua-bandeira",
+    "tipo": "escolha",
     "pergunta": "Quantas formigas e cupins um tamanduá-bandeira pode consumir por dia?",
-    "opcoes": ["Até 300", "Até 3.000", "Até 30.000", "Até 300.000"],
+    "opcoes": [
+      "Até 300",
+      "Até 3.000",
+      "Até 30.000",
+      "Até 300.000"
+    ],
     "respostaCorreta": 2,
     "explicacao": "Um tamanduá-bandeira adulto consome até cerca de 30.000 formigas e cupins diariamente com sua língua comprida e pegajosa."
   },
   {
+    "id": "tamandua-dentes",
+    "especie": "tamandua-bandeira",
+    "tipo": "vf",
+    "pergunta": "O tamanduá-bandeira tem dentes afiados para mastigar os insetos.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! O tamanduá-bandeira não tem dentes. Ele pega formigas e cupins com a língua comprida."
+  },
+  {
+    "id": "tamandua-lingua",
+    "especie": "tamandua-bandeira",
+    "tipo": "escolha",
+    "pergunta": "Até quanto pode medir a língua do tamanduá-bandeira?",
+    "opcoes": [
+      "Até 6 centímetros",
+      "Até 60 centímetros",
+      "Até 15 centímetros",
+      "Até 2 metros"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "A língua pode medir até 60 centímetros e alcança formigas e cupins dentro dos ninhos."
+  },
+  {
+    "id": "tamandua-cauda",
+    "especie": "tamandua-bandeira",
+    "tipo": "escolha",
+    "pergunta": "Para que serve a cauda volumosa, em forma de bandeira?",
+    "opcoes": [
+      "Serve como remo para nadar",
+      "Serve para cavar buracos",
+      "Serve para pegar formigas",
+      "Funciona como um cobertor para manter o corpo aquecido"
+    ],
+    "respostaCorreta": 3,
+    "explicacao": "A cauda em forma de bandeira, que dá nome ao animal, funciona como um cobertor."
+  },
+  {
+    "id": "tamandua-garras",
+    "especie": "tamandua-bandeira",
+    "tipo": "vf",
+    "pergunta": "As garras da frente do tamanduá conseguem abrir cupinzeiros duros.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! As garras são fortes o bastante para abrir cupinzeiros e afastar predadores."
+  },
+  {
     "id": "seriema-fuga",
     "especie": "seriema",
+    "tipo": "escolha",
     "pergunta": "Como a seriema costuma fugir de ameaças no Cerrado?",
     "opcoes": [
       "Voando alto nas copas das árvores",
@@ -34,8 +212,61 @@
     "explicacao": "A seriema prefere correr a voar, atingindo velocidades de até 50 km/h pelo solo do Cerrado."
   },
   {
+    "id": "seriema-velocidade",
+    "especie": "seriema",
+    "tipo": "escolha",
+    "pergunta": "A que velocidade a seriema pode correr?",
+    "opcoes": [
+      "Até 50 km/h",
+      "Até 5 km/h",
+      "Até 150 km/h",
+      "Até 500 km/h"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "A seriema prefere correr a voar e chega a 50 km/h pelo chão do Cerrado."
+  },
+  {
+    "id": "seriema-canto",
+    "especie": "seriema",
+    "tipo": "vf",
+    "pergunta": "O canto da seriema pode ser ouvido a mais de um quilômetro de distância.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! O canto da seriema é tão potente que vai muito longe."
+  },
+  {
+    "id": "seriema-parente",
+    "especie": "seriema",
+    "tipo": "escolha",
+    "pergunta": "A seriema é a parente viva mais próxima de quais animais extintos?",
+    "opcoes": [
+      "Dos mamutes",
+      "Dos tigres-dentes-de-sabre",
+      "Das aves do terror",
+      "Dos dodôs"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "As aves do terror eram aves pré-históricas, e a seriema é a parente viva mais próxima delas."
+  },
+  {
+    "id": "seriema-status",
+    "especie": "seriema",
+    "tipo": "vf",
+    "pergunta": "A seriema está muito ameaçada de extinção.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! A IUCN classifica a seriema como Pouco preocupante: hoje ela não está ameaçada."
+  },
+  {
     "id": "onca-rosetas",
     "especie": "onca-pintada",
+    "tipo": "escolha",
     "pergunta": "O padrão de manchas (rosetas) na pele da onça-pintada funciona como:",
     "opcoes": [
       "Um identificador único de cada indivíduo, como uma impressão digital",
@@ -47,8 +278,61 @@
     "explicacao": "Assim como as impressões digitais humanas, o arranjo de rosetas e pontos dentro delas é exclusivo para cada onça-pintada."
   },
   {
+    "id": "onca-americas",
+    "especie": "onca-pintada",
+    "tipo": "escolha",
+    "pergunta": "A onça-pintada é o maior felino de qual lugar?",
+    "opcoes": [
+      "Das Américas",
+      "Da África",
+      "Da Ásia",
+      "Da Europa"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "A onça-pintada é o maior felino das Américas e o terceiro maior do mundo."
+  },
+  {
+    "id": "onca-dieta",
+    "especie": "onca-pintada",
+    "tipo": "escolha",
+    "pergunta": "O que a onça-pintada come?",
+    "opcoes": [
+      "Capim e frutos",
+      "Formigas e cupins",
+      "Só peixes pequenos",
+      "Capivaras, veados, tatus e até jacarés"
+    ],
+    "respostaCorreta": 3,
+    "explicacao": "A onça-pintada é carnívora e caça animais grandes, como capivaras, veados, tatus e jacarés."
+  },
+  {
+    "id": "onca-mordida",
+    "especie": "onca-pintada",
+    "tipo": "vf",
+    "pergunta": "Em proporção ao tamanho, a onça-pintada tem a mordida mais forte entre os grandes felinos.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! A mordida da onça-pintada é poderosíssima para o tamanho dela."
+  },
+  {
+    "id": "onca-status",
+    "especie": "onca-pintada",
+    "tipo": "vf",
+    "pergunta": "No Brasil, a onça-pintada não corre nenhum risco.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! No Brasil, o ICMBio classifica a onça-pintada como Vulnerável."
+  },
+  {
     "id": "sucuri-caca",
     "especie": "sucuri",
+    "tipo": "escolha",
     "pergunta": "A sucuri-verde mata suas presas principalmente por meio de:",
     "opcoes": [
       "Veneno altamente neurotóxico",
@@ -58,5 +342,321 @@
     ],
     "respostaCorreta": 1,
     "explicacao": "A sucuri não possui veneno; ela imobiliza a presa por constrição, bloqueando a circulação sanguínea."
+  },
+  {
+    "id": "sucuri-veneno",
+    "especie": "sucuri",
+    "tipo": "vf",
+    "pergunta": "A sucuri é uma cobra venenosa.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! A sucuri não tem veneno. Ela se enrola na presa e aperta."
+  },
+  {
+    "id": "sucuri-agua",
+    "especie": "sucuri",
+    "tipo": "escolha",
+    "pergunta": "Onde a sucuri passa boa parte do tempo?",
+    "opcoes": [
+      "No alto das árvores",
+      "Na água, só com os olhos e as narinas para fora",
+      "Em tocas no chão seco",
+      "Em cima de pedras quentes"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Com os olhos e as narinas no alto da cabeça, a sucuri espera a presa quase toda submersa."
+  },
+  {
+    "id": "sucuri-tamanho",
+    "especie": "sucuri",
+    "tipo": "escolha",
+    "pergunta": "A sucuri está entre as maiores serpentes do planeta em quê?",
+    "opcoes": [
+      "Em velocidade",
+      "Em quantidade de veneno",
+      "Em peso e espessura do corpo",
+      "Na altura do salto"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "A sucuri-verde é uma das maiores serpentes do planeta em peso e espessura do corpo."
+  },
+  {
+    "id": "sucuri-dieta",
+    "especie": "sucuri",
+    "tipo": "vf",
+    "pergunta": "A sucuri come aves aquáticas, peixes e mamíferos de médio porte.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! A sucuri é carnívora e caça principalmente perto da água."
+  },
+  {
+    "id": "ema-titulo",
+    "especie": "ema",
+    "tipo": "escolha",
+    "pergunta": "A ema é a maior ave de qual lugar?",
+    "opcoes": [
+      "Da Europa",
+      "Do Brasil",
+      "Do Polo Sul",
+      "Da Ásia"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "A ema é a maior ave do Brasil e pode chegar a 1,7 metro de altura. A maior ave do mundo é o avestruz, que vive na África."
+  },
+  {
+    "id": "ema-voo",
+    "especie": "ema",
+    "tipo": "vf",
+    "pergunta": "A ema voa alto para fugir dos perigos.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! A ema não voa. Para fugir, ela corre a mais de 60 quilômetros por hora."
+  },
+  {
+    "id": "ema-pai",
+    "especie": "ema",
+    "tipo": "escolha",
+    "pergunta": "Quem choca os ovos e cuida dos filhotes da ema?",
+    "opcoes": [
+      "A fêmea",
+      "Outras aves do bando",
+      "Ninguém: os filhotes se viram sozinhos",
+      "O macho"
+    ],
+    "respostaCorreta": 3,
+    "explicacao": "Várias fêmeas põem ovos no mesmo ninho, e quem choca e cuida dos filhotes é o macho."
+  },
+  {
+    "id": "ema-asas",
+    "especie": "ema",
+    "tipo": "escolha",
+    "pergunta": "Para que servem as asas da ema, se ela não voa?",
+    "opcoes": [
+      "Para se equilibrar e mudar de direção na corrida",
+      "Para nadar",
+      "Para cavar o ninho",
+      "Para carregar os filhotes"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "As asas ajudam a ema a se equilibrar e a fazer curvas rápidas enquanto corre."
+  },
+  {
+    "id": "ema-velocidade",
+    "especie": "ema",
+    "tipo": "vf",
+    "pergunta": "A ema pode correr a mais de 60 quilômetros por hora.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! Com pernas longas e fortes, a ema é uma corredora veloz."
+  },
+  {
+    "id": "anta-titulo",
+    "especie": "anta",
+    "tipo": "escolha",
+    "pergunta": "Qual é o recorde da anta?",
+    "opcoes": [
+      "É a ave mais pesada do Brasil",
+      "É o menor mamífero do Cerrado",
+      "É o maior mamífero terrestre do Brasil",
+      "É o animal mais rápido do Cerrado"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "A anta é o maior mamífero terrestre do Brasil e pode chegar a 300 quilos."
+  },
+  {
+    "id": "anta-jardineira",
+    "especie": "anta",
+    "tipo": "escolha",
+    "pergunta": "Por que a anta é chamada de jardineira da floresta?",
+    "opcoes": [
+      "Porque as sementes que ela come saem nas fezes e viram novas árvores",
+      "Porque planta mudas com a tromba",
+      "Porque arranca as ervas daninhas",
+      "Porque rega as plantas com água do rio"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "As sementes passam inteiras pelo intestino da anta e saem nas fezes, longe da planta-mãe."
+  },
+  {
+    "id": "anta-agua",
+    "especie": "anta",
+    "tipo": "vf",
+    "pergunta": "A anta é ótima nadadora e muitas vezes foge para a água quando se assusta.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! A anta vive perto de rios e veredas e nada muito bem."
+  },
+  {
+    "id": "anta-tromba",
+    "especie": "anta",
+    "tipo": "escolha",
+    "pergunta": "O que forma a pequena tromba da anta?",
+    "opcoes": [
+      "Os dentes da frente",
+      "A língua",
+      "As orelhas",
+      "O focinho e o lábio de cima"
+    ],
+    "respostaCorreta": 3,
+    "explicacao": "O focinho e o lábio de cima formam a tromba, que se mexe para pegar folhas e frutos."
+  },
+  {
+    "id": "anta-dieta",
+    "especie": "anta",
+    "tipo": "vf",
+    "pergunta": "A anta é carnívora e caça peixes nos rios.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! A anta é herbívora: come frutos, folhas e brotos."
+  },
+  {
+    "id": "carcara-familia",
+    "especie": "carcara",
+    "tipo": "escolha",
+    "pergunta": "O carcará é da família de quais aves?",
+    "opcoes": [
+      "Dos papagaios",
+      "Dos falcões",
+      "Das corujas",
+      "Dos beija-flores"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "O carcará é da família dos falcões, mas caça de um jeito diferente: andando pelo chão."
+  },
+  {
+    "id": "carcara-chao",
+    "especie": "carcara",
+    "tipo": "vf",
+    "pergunta": "O carcará passa muito tempo andando pelo chão, procurando comida.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! Ele não depende de voos rápidos para caçar como outros falcões."
+  },
+  {
+    "id": "carcara-queimada",
+    "especie": "carcara",
+    "tipo": "escolha",
+    "pergunta": "Por que o carcará aparece perto de queimadas e de tratores?",
+    "opcoes": [
+      "Para se aquecer",
+      "Para fazer o ninho",
+      "Para pegar os bichos que fogem",
+      "Para tomar banho de poeira"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "O carcará é esperto e oportunista: aproveita os insetos e bichos que fogem do fogo ou do trator."
+  },
+  {
+    "id": "carcara-rosto",
+    "especie": "carcara",
+    "tipo": "escolha",
+    "pergunta": "O que pode mudar de cor no carcará?",
+    "opcoes": [
+      "As penas do topete",
+      "A pele sem penas do rosto",
+      "As garras",
+      "As penas da cauda"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "A pele sem penas do rosto pode ir do amarelo ao vermelho-alaranjado quando o carcará fica agitado."
+  },
+  {
+    "id": "carcara-dieta",
+    "especie": "carcara",
+    "tipo": "vf",
+    "pergunta": "O carcará come um só tipo de alimento e nunca chega perto das cidades.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! O carcará come quase de tudo e vive até perto das cidades."
+  },
+  {
+    "id": "tatu-titulo",
+    "especie": "tatu-canastra",
+    "tipo": "escolha",
+    "pergunta": "Qual é o recorde do tatu-canastra?",
+    "opcoes": [
+      "É o menor tatu do mundo",
+      "É o tatu mais rápido do mundo",
+      "É o único tatu que nada",
+      "É o maior tatu do mundo"
+    ],
+    "respostaCorreta": 3,
+    "explicacao": "O tatu-canastra é o maior tatu do mundo: pode chegar a 1,5 metro, contando a cauda."
+  },
+  {
+    "id": "tatu-garra",
+    "especie": "tatu-canastra",
+    "tipo": "escolha",
+    "pergunta": "Até quanto pode medir a garra do meio das patas da frente do tatu-canastra?",
+    "opcoes": [
+      "Até 20 centímetros",
+      "Até 2 centímetros",
+      "Até 5 centímetros",
+      "Até 1 metro"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "A garra pode chegar a 20 centímetros e abre cupinzeiros duros."
+  },
+  {
+    "id": "tatu-tocas",
+    "especie": "tatu-canastra",
+    "tipo": "vf",
+    "pergunta": "As tocas do tatu-canastra servem de abrigo para muitos outros animais.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 0,
+    "explicacao": "Verdade! Lagartos, cobras e pequenos mamíferos usam as tocas que ele cava."
+  },
+  {
+    "id": "tatu-noturno",
+    "especie": "tatu-canastra",
+    "tipo": "escolha",
+    "pergunta": "Por que é tão difícil ver um tatu-canastra na natureza?",
+    "opcoes": [
+      "Porque é muito pequeno",
+      "Porque vive no fundo dos rios",
+      "Porque é noturno e passa o dia escondido na toca",
+      "Porque só aparece no inverno"
+    ],
+    "respostaCorreta": 2,
+    "explicacao": "O tatu-canastra sai à noite e passa o dia dentro da toca."
+  },
+  {
+    "id": "tatu-filhotes",
+    "especie": "tatu-canastra",
+    "tipo": "vf",
+    "pergunta": "O tatu-canastra tem muitos filhotes de uma vez só.",
+    "opcoes": [
+      "Verdadeiro",
+      "Falso"
+    ],
+    "respostaCorreta": 1,
+    "explicacao": "Falso! Ele tem poucos filhotes, geralmente um por vez, e isso deixa a espécie mais frágil."
   }
 ]

@@ -1,7 +1,7 @@
 import { asset } from './assets'
 
 // Disponibilidade de recursos por espécie, separada da espécie em si: todas as
-// cinco são navegáveis; modelo 3D e som só existem quando o arquivo está em
+// espécies são navegáveis; modelo 3D, som e carta só existem quando o arquivo está em
 // public/ (inventário gerado em vite.config.js). Nada fora do inventário é
 // pedido ao servidor.
 const INVENTORY = new Set(parseInventory(import.meta.env.VITE_PUBLIC_INVENTORY))
@@ -25,4 +25,9 @@ export function modelUrl(animal) {
 
 export function soundUrl(animal) {
   return present(animal?.audio?.som) ? asset(animal.audio.som) : null
+}
+
+// Arte da carta (PNG). null enquanto a carta da espécie não existir em public/cards.
+export function cardUrl(animal) {
+  return present(animal?.carta) ? asset(animal.carta) : null
 }

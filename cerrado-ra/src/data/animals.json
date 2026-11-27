@@ -1,5 +1,68 @@
 [
   {
+    "id": "capivara",
+    "targetIndex": 5,
+    "nomeComum": "Capivara",
+    "nomeCientifico": "Hydrochoerus hydrochaeris",
+    "statusConservacao": "Pouco preocupante (IUCN)",
+    "statusRevisao": "rascunho",
+    "fonteRevisao": "IUCN / ICMBio",
+    "dieta": "Herbívoro: capim e plantas aquáticas",
+    "habitat": "Beira de rios, lagos, veredas e matas de galeria",
+    "tituloCuriosidade": "O maior roedor do mundo.",
+    "curiosidades": [
+      "É o maior roedor do mundo: um adulto pode pesar mais de 60 quilos.",
+      "Tem uma pele fina entre os dedos que ajuda a nadar, e consegue ficar alguns minutos debaixo d'água.",
+      "Vive em grupos, que na seca podem reunir dezenas de capivaras perto da água."
+    ],
+    "hotspot": {
+      "label": "Olhos e narinas no alto",
+      "info": "Olhos, orelhas e narinas ficam no alto da cabeça. Assim, a capivara enxerga, ouve e respira com quase todo o corpo debaixo d'água.",
+      "point": [0, 0.6, 0.85]
+    },
+    "carta": "/cards/card-capivara.png",
+    "modelo": "/models/capivara.glb",
+    "resumo": "A capivara vive perto da água no Cerrado: rios, lagos e veredas. É o maior roedor do mundo, ótima nadadora, e passa o dia em grupo, pastando e descansando.",
+    "observar": [
+      {
+        "titulo": "Cabeça de nadadora",
+        "texto": "Olhos, orelhas e narinas no alto da cabeça ficam fora d'água enquanto ela nada.",
+        "vista": "frente"
+      },
+      {
+        "titulo": "Corpo robusto",
+        "texto": "O corpo grande e pesado, sem cauda visível, é típico do maior roedor do mundo.",
+        "vista": "lado"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "O maior roedor do mundo",
+        "texto": "A capivara é parente dos preás e dos porquinhos-da-índia, mas muito maior: um adulto pode pesar mais de 60 quilos. Como todo roedor, tem dentes da frente que crescem a vida toda."
+      },
+      {
+        "titulo": "O que ela come",
+        "texto": "É herbívora: come capim e plantas aquáticas. Passa boa parte do dia pastando, principalmente de manhã cedo e no fim da tarde."
+      },
+      {
+        "titulo": "Feita para a água",
+        "texto": "Tem uma pele fina entre os dedos que ajuda a nadar. Quando se sente ameaçada, mergulha e pode ficar alguns minutos debaixo d'água."
+      },
+      {
+        "titulo": "Vida em grupo",
+        "texto": "Vive em grupos, com um macho dominante, várias fêmeas e filhotes. Os filhotes já nascem andando e logo acompanham o grupo."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "A IUCN classifica a capivara como Pouco preocupante. Ainda assim, ela depende de rios, lagos e veredas bem preservados para viver."
+      }
+    ],
+    "audio": {
+      "narracao": "/audio/narracao/capivara.mp3",
+      "som": "/audio/sfx/capivara.mp3"
+    }
+  },
+  {
     "id": "lobo-guara",
     "targetIndex": 0,
     "nomeComum": "Lobo-guará",
@@ -316,6 +379,258 @@
     "audio": {
       "narracao": "/audio/narracao/sucuri.mp3",
       "som": "/audio/sfx/sucuri.mp3"
+    }
+  },
+  {
+    "id": "ema",
+    "targetIndex": 6,
+    "nomeComum": "Ema",
+    "nomeCientifico": "Rhea americana",
+    "statusConservacao": "Quase ameaçada (IUCN)",
+    "statusRevisao": "rascunho",
+    "fonteRevisao": "IUCN / WikiAves",
+    "dieta": "Onívora: folhas, frutos, sementes, insetos e pequenos animais",
+    "habitat": "Campos abertos e cerrados",
+    "tituloCuriosidade": "A maior ave do Brasil.",
+    "curiosidades": [
+      "É a maior ave do Brasil e pode chegar a 1,7 metro de altura.",
+      "Não voa, mas corre muito rápido, a mais de 60 quilômetros por hora.",
+      "Quem choca os ovos e cuida dos filhotes é o macho."
+    ],
+    "hotspot": {
+      "label": "Asas que não voam",
+      "info": "As asas são grandes, mas não servem para voar: ajudam a ema a se equilibrar e a mudar de direção durante a corrida.",
+      "point": [0.3, 0.5, 0]
+    },
+    "carta": "/cards/card-ema.png",
+    "modelo": "/models/ema.glb",
+    "resumo": "A ema é a maior ave do Brasil e vive nos campos abertos do Cerrado. Não voa, mas é uma corredora veloz, com pernas longas e fortes.",
+    "observar": [
+      {
+        "titulo": "Pernas de corredora",
+        "texto": "Pernas longas e fortes, com três dedos em cada pé, fazem da ema uma corredora veloz.",
+        "vista": "lado"
+      },
+      {
+        "titulo": "Pescoço comprido",
+        "texto": "Ajuda a ema a enxergar longe por cima do capim e a avistar perigos.",
+        "vista": "frente"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Gigante que não voa",
+        "texto": "A ema é a maior ave do Brasil e pode chegar a 1,7 metro de altura. Ela não voa, mas corre a mais de 60 quilômetros por hora."
+      },
+      {
+        "titulo": "O que ela come",
+        "texto": "Come de tudo um pouco: folhas, frutos, sementes, insetos e até pequenos animais, como lagartos."
+      },
+      {
+        "titulo": "Pai dedicado",
+        "texto": "Na época de reprodução, várias fêmeas põem ovos no mesmo ninho. Quem choca os ovos e cuida dos filhotes é o macho."
+      },
+      {
+        "titulo": "Onde vive",
+        "texto": "Nos campos abertos e cerrados, onde a vista longa ajuda a perceber o perigo de longe. Costuma andar em bandos."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "A IUCN classifica a ema como Quase ameaçada. A perda dos campos nativos e a caça são as principais ameaças."
+      }
+    ],
+    "audio": {
+      "narracao": "/audio/narracao/ema.mp3",
+      "som": "/audio/sfx/ema.mp3"
+    }
+  },
+  {
+    "id": "anta",
+    "targetIndex": 7,
+    "nomeComum": "Anta",
+    "nomeCientifico": "Tapirus terrestris",
+    "statusConservacao": "Vulnerável (ICMBio / IUCN)",
+    "statusRevisao": "rascunho",
+    "fonteRevisao": "ICMBio / IUCN",
+    "dieta": "Herbívora: frutos, folhas e brotos",
+    "habitat": "Matas de galeria, veredas e áreas perto da água",
+    "tituloCuriosidade": "O maior mamífero terrestre do Brasil.",
+    "curiosidades": [
+      "É o maior mamífero terrestre do Brasil e pode chegar a 300 quilos.",
+      "É chamada de jardineira da floresta, porque espalha sementes por onde passa.",
+      "Os filhotes nascem com listras e pintas claras, que ajudam a se esconder na mata."
+    ],
+    "hotspot": {
+      "label": "Tromba curta",
+      "info": "O focinho e o lábio de cima formam uma pequena tromba, que se mexe para pegar folhas e frutos.",
+      "point": [0, 0.3, 0.95]
+    },
+    "carta": "/cards/card-anta.png",
+    "modelo": "/models/anta.glb",
+    "resumo": "A anta é o maior mamífero terrestre do Brasil. Vive nas matas perto da água, nada muito bem e espalha sementes por onde passa.",
+    "observar": [
+      {
+        "titulo": "Tromba curta",
+        "texto": "O focinho e o lábio de cima formam uma pequena tromba que alcança folhas e frutos.",
+        "vista": "frente"
+      },
+      {
+        "titulo": "Corpo de nadadora",
+        "texto": "O corpo arredondado e as pernas curtas e fortes ajudam a anta a atravessar rios e a se esconder na mata.",
+        "vista": "lado"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Uma gigante tímida",
+        "texto": "A anta é o maior mamífero terrestre do Brasil e pode chegar a 300 quilos. Mesmo grande, é tímida e costuma andar à noite ou no começo da manhã."
+      },
+      {
+        "titulo": "O que ela come",
+        "texto": "É herbívora: come frutos, folhas e brotos. A pequena tromba, formada pelo focinho e pelo lábio de cima, ajuda a pegar a comida."
+      },
+      {
+        "titulo": "Jardineira da floresta",
+        "texto": "As sementes dos frutos passam pelo intestino da anta e saem inteiras nas fezes, longe da planta-mãe. Assim nascem novas árvores."
+      },
+      {
+        "titulo": "Amiga da água",
+        "texto": "Vive perto de rios e veredas e é ótima nadadora. Quando se assusta, muitas vezes foge para a água."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "O ICMBio e a IUCN classificam a anta como Vulnerável. Perda de habitat, caça e atropelamentos são as principais ameaças."
+      }
+    ],
+    "audio": {
+      "narracao": "/audio/narracao/anta.mp3",
+      "som": "/audio/sfx/anta.mp3"
+    }
+  },
+  {
+    "id": "carcara",
+    "targetIndex": 8,
+    "nomeComum": "Carcará",
+    "nomeCientifico": "Caracara plancus",
+    "statusConservacao": "Pouco preocupante (IUCN)",
+    "statusRevisao": "rascunho",
+    "fonteRevisao": "IUCN / WikiAves",
+    "dieta": "Onívoro: insetos, pequenos animais e carniça",
+    "habitat": "Campos, cerrados e até áreas perto das cidades",
+    "tituloCuriosidade": "Um falcão que caça andando.",
+    "curiosidades": [
+      "É da família dos falcões, mas passa muito tempo andando pelo chão atrás de comida.",
+      "Aparece perto de queimadas e de tratores arando a terra para pegar insetos e bichos que fogem.",
+      "A pele sem penas do rosto pode mudar de cor, do amarelo ao vermelho."
+    ],
+    "hotspot": {
+      "label": "Rosto colorido",
+      "info": "A pele sem penas do rosto pode mudar de cor, do amarelo ao vermelho-alaranjado, conforme o carcará fica agitado.",
+      "point": [0, 0.85, 0.4]
+    },
+    "carta": "/cards/card-carcara.png",
+    "modelo": "/models/carcara.glb",
+    "resumo": "O carcará é uma ave de rapina dos campos do Cerrado. Tem um topete preto, rosto colorido e come quase de tudo, de insetos a carniça.",
+    "observar": [
+      {
+        "titulo": "Topete preto",
+        "texto": "O alto da cabeça preto, como um boné, é a marca mais fácil para reconhecer o carcará.",
+        "vista": "lado"
+      },
+      {
+        "titulo": "Bico forte",
+        "texto": "O bico curvo e forte rasga a comida, de insetos a pequenos animais.",
+        "vista": "frente"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "Um falcão diferente",
+        "texto": "O carcará é da família dos falcões, mas não depende de voos rápidos para caçar. Passa muito tempo andando pelo chão, procurando comida."
+      },
+      {
+        "titulo": "O que ele come",
+        "texto": "Come quase de tudo: insetos, lagartos, pequenos mamíferos, ovos e carniça. Por isso consegue viver em muitos ambientes."
+      },
+      {
+        "titulo": "Esperto e oportunista",
+        "texto": "Aparece perto de queimadas e de tratores arando a terra para pegar os bichos que fogem. Às vezes rouba comida de outras aves."
+      },
+      {
+        "titulo": "Onde vive",
+        "texto": "Em campos, cerrados, beiras de estrada e até perto das cidades. É uma das aves de rapina mais fáceis de ver no Brasil."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "A IUCN classifica o carcará como Pouco preocupante. A espécie se adapta bem a ambientes alterados pelas pessoas."
+      }
+    ],
+    "audio": {
+      "narracao": "/audio/narracao/carcara.mp3",
+      "som": "/audio/sfx/carcara.mp3"
+    }
+  },
+  {
+    "id": "tatu-canastra",
+    "targetIndex": 9,
+    "nomeComum": "Tatu-canastra",
+    "nomeCientifico": "Priodontes maximus",
+    "statusConservacao": "Vulnerável (ICMBio / IUCN)",
+    "statusRevisao": "rascunho",
+    "fonteRevisao": "ICMBio / IUCN / Projeto Tatu-Canastra",
+    "dieta": "Insetívoro: principalmente cupins e formigas",
+    "habitat": "Cerrados, campos e matas",
+    "tituloCuriosidade": "O maior tatu do mundo.",
+    "curiosidades": [
+      "É o maior tatu do mundo: pode chegar a 1,5 metro, contando a cauda.",
+      "A garra do meio das patas da frente pode chegar a 20 centímetros.",
+      "As tocas que ele cava servem de abrigo para muitos outros animais."
+    ],
+    "hotspot": {
+      "label": "Garras gigantes",
+      "info": "A garra do meio de cada pata da frente pode chegar a 20 centímetros. Ela abre cupinzeiros duros e cava tocas fundas.",
+      "point": [0, -0.3, 0.6]
+    },
+    "carta": "/cards/card-tatu-canastra.png",
+    "modelo": "/models/tatu-canastra.glb",
+    "resumo": "O tatu-canastra é o maior tatu do mundo. Tem uma carapaça escura, garras enormes e passa a noite cavando atrás de cupins e formigas.",
+    "observar": [
+      {
+        "titulo": "Carapaça",
+        "texto": "Placas duras, ligadas por faixas mais flexíveis, protegem o corpo do tatu.",
+        "vista": "lado"
+      },
+      {
+        "titulo": "Garras gigantes",
+        "texto": "As garras das patas da frente abrem cupinzeiros e cavam tocas fundas.",
+        "vista": "frente"
+      }
+    ],
+    "ficha": [
+      {
+        "titulo": "O maior tatu do mundo",
+        "texto": "Pode chegar a 1,5 metro de comprimento, contando a cauda. A carapaça escura é formada por placas duras que protegem o corpo."
+      },
+      {
+        "titulo": "O que ele come",
+        "texto": "Come principalmente cupins e formigas. Com as garras enormes, abre cupinzeiros duros que muitos outros animais não conseguem abrir."
+      },
+      {
+        "titulo": "Engenheiro do Cerrado",
+        "texto": "As tocas que ele cava viram abrigo para muitos outros animais, como lagartos, cobras e pequenos mamíferos. Pesquisadores já registraram dezenas de espécies usando essas tocas."
+      },
+      {
+        "titulo": "Difícil de ver",
+        "texto": "É noturno e passa o dia escondido na toca. Por isso, é muito difícil encontrar um tatu-canastra na natureza."
+      },
+      {
+        "titulo": "Conservação",
+        "texto": "O ICMBio e a IUCN classificam o tatu-canastra como Vulnerável. A perda do Cerrado e a caça ameaçam a espécie, que tem poucos filhotes, geralmente um por vez."
+      }
+    ],
+    "audio": {
+      "narracao": "/audio/narracao/tatu-canastra.mp3",
+      "som": "/audio/sfx/tatu-canastra.mp3"
     }
   }
 ]

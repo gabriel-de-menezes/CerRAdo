@@ -4,10 +4,10 @@ import Icon from './Icon'
 import Wordmark from './Wordmark'
 
 const PRIMARY = [
-  { route: 'inicio', href: '#/', label: 'Início', icon: 'home' },
-  { route: 'album', href: '#/album', label: 'Álbum', icon: 'album', also: ['explorar', 'ficha'] },
+  { route: 'inicio', href: '#/', label: 'Início', icon: 'home', also: ['ficha'] },
+  { route: 'album', href: '#/album', label: 'Álbum', icon: 'album', also: ['explorar'] },
   { route: 'camera', href: '#/camera', label: 'Câmera', icon: 'camera' },
-  { route: 'quiz', href: '#/quiz', label: 'Quiz', icon: 'quiz' },
+  { route: 'quiz', href: '#/quiz', label: 'Desafios', icon: 'quiz', also: ['desafio'] },
 ]
 
 const SECONDARY = [

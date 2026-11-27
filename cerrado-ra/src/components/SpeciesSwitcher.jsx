@@ -18,7 +18,7 @@ export default function SpeciesSwitcher({ route, currentId, isUnlocked }) {
                 <Plate animal={animal} decorative className="switcher__plate" />
                 <span className="switcher__name">
                   {animal.nomeComum}
-                  {isUnlocked(animal.id) && <span className="visually-hidden"> (registrado)</span>}
+                  {isUnlocked(animal.id) && <span className="visually-hidden"> (figurinha no álbum)</span>}
                 </span>
               </a>
             </li>

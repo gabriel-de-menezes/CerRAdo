@@ -35,6 +35,41 @@
     "link": "https://commons.wikimedia.org/wiki/File:Sucuri_verde.jpg"
   },
   {
+    "asset": "Capivara (Ilustração)",
+    "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
+    "autor": "Equipe CerRAdo",
+    "licenca": "",
+    "link": ""
+  },
+  {
+    "asset": "Ema (Ilustração)",
+    "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
+    "autor": "Equipe CerRAdo",
+    "licenca": "",
+    "link": ""
+  },
+  {
+    "asset": "Anta (Ilustração)",
+    "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
+    "autor": "Equipe CerRAdo",
+    "licenca": "",
+    "link": ""
+  },
+  {
+    "asset": "Carcará (Ilustração)",
+    "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
+    "autor": "Equipe CerRAdo",
+    "licenca": "",
+    "link": ""
+  },
+  {
+    "asset": "Tatu-canastra (Ilustração)",
+    "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
+    "autor": "Equipe CerRAdo",
+    "licenca": "",
+    "link": ""
+  },
+  {
     "asset": "MindAR",
     "origem": "npm / GitHub",
     "autor": "HiuKim Yau",
@@ -49,4 +84,3 @@
     "link": "https://github.com/mrdoob/three.js"
   }
 ]
-

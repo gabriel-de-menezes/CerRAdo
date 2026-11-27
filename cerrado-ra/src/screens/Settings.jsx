@@ -196,7 +196,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               <Check
                 checked={preferences.effectsOn}
                 onChange={setSound('effectsOn')}
-                hint="Sons curtos no quiz e quando um animal entra no álbum."
+                hint="Sons curtos nos desafios e quando uma figurinha entra no álbum."
               >
                 Tocar efeitos
               </Check>
@@ -253,7 +253,7 @@ export default function Settings({ preferences, updatePreference, albumCount, on
           <p>
             {albumCount === 0
               ? 'Seu álbum está vazio.'
-              : `${albumCount} ${albumCount === 1 ? 'animal' : 'animais'} no seu álbum.`}
+              : `${albumCount} ${albumCount === 1 ? 'figurinha' : 'figurinhas'} no seu álbum.`}
           </p>
           {!confirming ? (
             <button

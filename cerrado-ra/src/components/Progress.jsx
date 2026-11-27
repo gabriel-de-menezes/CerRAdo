@@ -4,10 +4,10 @@ export default function Progress({ count, total, className }) {
     <div className={className ? `progress ${className}` : 'progress'}>
       <p className="progress__label">
         {count === 0
-          ? `Seu álbum está vazio. Bora encontrar os ${total} animais?`
+          ? `Seu álbum está vazio. Bora colecionar as ${total} figurinhas?`
           : count === total
-            ? `Álbum completo! Você encontrou os ${total} animais.`
-            : `Você já encontrou ${count} de ${total} animais.`}
+            ? `Álbum completo! Você colou as ${total} figurinhas.`
+            : `Você já colou ${count} de ${total} figurinhas.`}
       </p>
       <span className="progress__marks" aria-hidden="true">
         {Array.from({ length: total }, (_, index) => (

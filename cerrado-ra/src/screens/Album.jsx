@@ -2,10 +2,11 @@ import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
 import Plate from '../components/Plate'
 import Progress from '../components/Progress'
-import { asset } from '../lib/assets'
+import Stars from '../components/Stars'
+import { cardUrl } from '../lib/resources'
 import { cardFileName, SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
 
-export default function Album({ isUnlocked, missingId }) {
+export default function Album({ isUnlocked, starsOf, missingId }) {
   const count = SPECIES.filter((animal) => isUnlocked(animal.id)).length
 
   return (
@@ -13,7 +14,7 @@ export default function Album({ isUnlocked, missingId }) {
       <header className="screen-head">
         <PageTitle>Meu álbum</PageTitle>
         <p className="lead">
-          Veja cada animal em 3D ou pela câmera para colar a figurinha dele aqui.
+          Faça o desafio de cada animal para colar a figurinha dele aqui.
         </p>
         <Progress count={count} total={SPECIES_TOTAL} />
       </header>
@@ -49,10 +50,11 @@ export default function Album({ isUnlocked, missingId }) {
                   {found ? (
                     <>
                       <Icon name="check" size={18} />
-                      Encontrado!
+                      Figurinha colada
+                      <Stars count={starsOf(animal.id)} size={16} />
                     </>
                   ) : (
-                    'Falta encontrar'
+                    'Falta o desafio'
                   )}
                 </p>
                 <ul className="specimen__links" aria-label={`Opções para ${animal.nomeComum}`}>
@@ -63,11 +65,16 @@ export default function Album({ isUnlocked, missingId }) {
                     <a href={speciesHref('ficha', animal.id)}>Ficha</a>
                   </li>
                   <li>
-                    <a href={asset(animal.carta)} download={cardFileName(animal)}>
-                      Carta
-                      <span className="visually-hidden"> (baixar imagem PNG)</span>
-                    </a>
+                    <a href={speciesHref('desafio', animal.id)}>Desafio</a>
                   </li>
+                  {cardUrl(animal) && (
+                    <li>
+                      <a href={cardUrl(animal)} download={cardFileName(animal)}>
+                        Carta
+                        <span className="visually-hidden"> (baixar imagem PNG)</span>
+                      </a>
+                    </li>
+                  )}
                 </ul>
               </div>
             </li>

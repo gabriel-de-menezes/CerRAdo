@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { createGltfLoader } from '../lib/gltf'
 import { loadArTarget } from '../lib/arTarget'
 import { arError, classifyArError, withTimeout } from './arLifecycle'
 import { setupGestures } from './gestures'
@@ -321,7 +321,7 @@ export default function ArScene({
       keyLight.position.set(0, -1, 2)
       scene.add(keyLight)
 
-      loader = new GLTFLoader()
+      loader = createGltfLoader()
       placeholders = createPlaceholderKit()
 
       // âncora (carta, Z para fora) > conteúdo (gestos) > pivô (Y-up -> +Z) > modelo

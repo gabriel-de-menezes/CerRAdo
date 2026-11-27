@@ -1,18 +1,34 @@
+import Guide from '../components/Guide'
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
-import { asset } from '../lib/assets'
+import { cardUrl } from '../lib/resources'
 import { storageIsPersistent } from '../lib/storage'
 import { cardFileName, SPECIES } from '../lib/species'
+import { replayTutorial } from '../lib/tutorial'
 
-export default function Help() {
+export default function Help({ preferences }) {
   return (
     <Page variant="reading">
       <header className="screen-head">
         <PageTitle>Como usar</PageTitle>
         <p className="lead">
-          Não tem ordem certa: comece por onde quiser. E não precisa instalar nada.
+          Siga a trilha do safari ou comece por onde quiser. E não precisa instalar nada.
         </p>
       </header>
+
+      <Guide
+        pose="wave"
+        say="Quer que eu explique tudo de novo? É rapidinho!"
+        preferences={preferences}
+        className="help-guide"
+        actions={
+          <button type="button" className="button button--secondary" onClick={replayTutorial}>
+            Rever o tutorial
+          </button>
+        }
+      >
+        <p>Quer que eu explique tudo de novo? É rapidinho!</p>
+      </Guide>
 
       <ol className="steps">
         <li>
@@ -39,10 +55,13 @@ export default function Help() {
           </a>
         </li>
         <li>
-          <h2 className="section-title">Leia as fichas e encare o quiz</h2>
-          <p>Ouça as fichas em voz alta e depois veja quantas perguntas você acerta.</p>
+          <h2 className="section-title">Leia a ficha e encare o desafio</h2>
+          <p>
+            Cada animal tem cinco perguntas. Acertando três, a figurinha vai para o seu álbum. Errou?
+            Dá para tentar de novo quantas vezes quiser.
+          </p>
           <a className="text-button" href="#/quiz">
-            Fazer o quiz
+            Ver os desafios
             <Icon name="arrow" size={20} />
           </a>
         </li>
@@ -50,13 +69,13 @@ export default function Help() {
 
       <section className="help-section" aria-labelledby="ajuda-cartas">
         <h2 id="ajuda-cartas" className="section-title">
-          As cinco cartas
+          As cartas
         </h2>
         <p>Baixe uma por uma ou imprima todas de uma vez, em papel comum.</p>
         <ul className="download-list">
-          {SPECIES.map((animal) => (
+          {SPECIES.filter(cardUrl).map((animal) => (
             <li key={animal.id}>
-              <a href={asset(animal.carta)} download={cardFileName(animal)}>
+              <a href={cardUrl(animal)} download={cardFileName(animal)}>
                 <Icon name="download" size={20} />
                 {animal.nomeComum}
                 <span className="visually-hidden"> (carta em PNG)</span>

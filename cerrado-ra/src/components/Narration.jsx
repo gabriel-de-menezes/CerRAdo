@@ -3,7 +3,7 @@ import Icon from './Icon'
 
 // Leitura em voz alta da ficha com a voz sintetizada do navegador. As
 // legendas repetem exatamente o trecho que está sendo lido.
-export default function Narration({ segments, preferences }) {
+export default function Narration({ segments, preferences, label = 'Ouvir a ficha' }) {
   const { muted, narrationVolume, captions } = preferences
   const speech = useSpeech({ volume: narrationVolume, muted })
   const speaking = speech.status === 'speaking'
@@ -31,7 +31,7 @@ export default function Narration({ segments, preferences }) {
           aria-pressed={speaking}
         >
           <Icon name={speaking ? 'stop' : 'speaker'} />
-          {speaking ? 'Parar leitura' : 'Ouvir a ficha'}
+          {speaking ? 'Parar leitura' : label}
         </button>
         <p className="narration__note" role="status">
           {speech.status === 'error' ? 'Não deu para ler em voz alta agora.' : ''}

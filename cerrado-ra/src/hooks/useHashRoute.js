@@ -6,6 +6,7 @@ export const ROUTES = [
   'album',
   'explorar',
   'ficha',
+  'desafio',
   'camera',
   'quiz',
   'como-usar',
@@ -15,7 +16,7 @@ export const ROUTES = [
 ]
 
 // Rotas que exibem uma espécie: #/explorar/<id> ou #/explorar?especie=<id>.
-export const SPECIES_ROUTES = ['explorar', 'ficha']
+export const SPECIES_ROUTES = ['explorar', 'ficha', 'desafio']
 
 function decode(value) {
   try {

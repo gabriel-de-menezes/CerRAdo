@@ -7,8 +7,9 @@ export const AR_TARGET_IN_BUILD = import.meta.env.VITE_AR_TARGET_PRESENT === 'tr
 
 // Índices compilados no cartas.mind atual (veja public/targets/README.md):
 // 0 lobo-guará, 1 tamanduá-bandeira, 2 seriema, 3 onça-pintada, 4 sucuri,
+// 5 capivara, 6 ema, 7 anta, 8 carcará, 9 tatu-canastra,
 // iguais ao targetIndex de cada espécie em animals.json.
-export const COMPILED_TARGET_INDEXES = [0, 1, 2, 3, 4]
+export const COMPILED_TARGET_INDEXES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
 // Um .mind do MindAR 1.2.5 é msgpack de { v: 2, dataList: [...] }: começa com
 // um mapa de 2 chaves (0x82), a chave "v" (0xa1 0x76) e o inteiro 2.

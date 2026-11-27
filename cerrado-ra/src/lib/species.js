@@ -1,6 +1,7 @@
 import animalsData from '../data/animals.json'
 
-// As cinco espécies do guia, na ordem numerada das cartas (01 a 05).
+// As espécies do guia, na ordem da trilha do safari (a capivara abre a trilha).
+// A ordem não depende do targetIndex, que identifica a carta no cartas.mind.
 export const SPECIES = animalsData
 export const SPECIES_TOTAL = SPECIES.length
 
@@ -51,6 +52,9 @@ export function narrationSegments(animal) {
     ...(animal.ficha?.length ? [] : speciesFacts(animal).slice(1)),
   ].filter(Boolean)
 }
+
+// Vistas prontas do modelo 3D (veja VIEWS em ModelViewer).
+export const VIEW_LABELS = { lado: 'Ver de lado', frente: 'Ver de frente' }
 
 export function cardFileName(animal) {
   return `carta-${animal.id}.png`
