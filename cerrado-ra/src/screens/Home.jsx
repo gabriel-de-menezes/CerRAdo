@@ -17,14 +17,15 @@ const TRAIL_X = [50, 76, 50, 24]
 const trailX = (index) => TRAIL_X[index % TRAIL_X.length]
 
 // Caminho tracejado ligando as paradas: cada parada ocupa 100 unidades de
-// altura no viewBox; curvas suaves entre os centros.
+// altura no viewBox. Cada trecho sai pela lateral do círculo, na altura do
+// centro, e desce até o topo do próximo: assim não cruza o número e o nome,
+// que ficam embaixo de cada círculo.
 function trailPath(total) {
   let d = `M ${trailX(0)} 50`
   for (let i = 1; i < total; i++) {
-    const fromX = trailX(i - 1)
+    const fromY = (i - 1) * 100 + 50
     const toX = trailX(i)
-    const y = i * 100
-    d += ` C ${fromX} ${y}, ${toX} ${y}, ${toX} ${y + 50}`
+    d += ` C ${toX} ${fromY}, ${toX} ${fromY}, ${toX} ${fromY + 100}`
   }
   return d
 }
