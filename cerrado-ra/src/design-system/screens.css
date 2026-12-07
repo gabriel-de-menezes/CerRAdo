@@ -237,7 +237,7 @@
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
   background: var(--terracota);
-  font-size: 0.75rem;
+  font-size: var(--step--2);
   font-weight: 600;
   color: var(--on-accent);
 }
@@ -980,8 +980,9 @@
   margin-top: 1.25rem;
 }
 
+/* Errou: barra tracejada, para não depender só da cor (acerto é barra cheia). */
 .quiz__steps .is-missed {
-  background: var(--wrong);
+  background: repeating-linear-gradient(90deg, var(--wrong) 0 6px, transparent 6px 10px);
 }
 
 /* Verdadeiro ou falso: dois botões lado a lado, texto centralizado. */
@@ -1166,7 +1167,7 @@
   border-radius: 999px;
   background: var(--terracota);
   font-family: var(--font-body, inherit);
-  font-size: 0.75rem;
+  font-size: var(--step--2);
   color: var(--on-accent);
 }
 
@@ -1390,7 +1391,7 @@
 
 .ar-view__icon[aria-expanded='true'] {
   background: var(--paper);
-  color: #2f3a22;
+  color: var(--ink);
 }
 
 .ar-view__icon:disabled {
@@ -2097,4 +2098,38 @@
   font-size: var(--step--1);
   font-weight: 600;
   color: var(--ink);
+}
+
+/* ---------- Cores forçadas (alto contraste do Windows) ---------- */
+
+/* Marcas desenhadas só com cor de fundo somem quando o sistema troca as
+   cores: aqui elas ganham contorno e preenchimento com as cores do sistema. */
+@media (forced-colors: active) {
+  .progress__marks span,
+  .quiz__steps span,
+  .onboarding__dots li {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .progress__marks .is-filled,
+  .quiz__steps .is-done,
+  .onboarding__dots .is-current {
+    background: CanvasText;
+  }
+
+  .quiz__steps .is-current {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .quiz__steps .is-missed {
+    background: repeating-linear-gradient(90deg, CanvasText 0 6px, Canvas 6px 10px);
+  }
+
+  .trail__tag,
+  .challenge-row__tag {
+    border: 1px solid CanvasText;
+  }
 }

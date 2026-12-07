@@ -57,7 +57,12 @@ export default function Home({ count, isUnlocked, starsOf, nextId, preferences }
   const closeTutorial = (started) => {
     markTutorialSeen()
     setTutorial(false)
-    if (started && next) window.location.hash = speciesHref('ficha', next.id)
+    if (started && next) {
+      window.location.hash = speciesHref('ficha', next.id)
+      return
+    }
+    // O tutorial some e o foco não pode ficar perdido: volta ao título da página.
+    requestAnimationFrame(() => document.querySelector('#conteudo h1')?.focus())
   }
 
   return (
