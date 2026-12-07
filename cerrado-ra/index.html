@@ -7,6 +7,21 @@
     <meta name="theme-color" content="#F3EBDD" />
     <meta name="description" content="Aponte a câmera para as cartas e veja os bichos do Cerrado em 3D e realidade aumentada." />
     <title>CerRAdo | Fauna do Cerrado em realidade aumentada</title>
+    <script>
+      // Aplica o tema antes do primeiro desenho, para a página não piscar em
+      // claro quando a pessoa escolheu Noite (o React confirma depois).
+      try {
+        var saved = JSON.parse(localStorage.getItem('cerrado_ra_preferences') || '{}')
+        var theme = saved.theme === 'day' || saved.theme === 'night' ? saved.theme : 'auto'
+        if (theme === 'auto') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
+        }
+        document.documentElement.dataset.theme = theme
+        if (saved.highContrast === true) document.documentElement.dataset.contrast = 'high'
+      } catch (error) {
+        document.documentElement.dataset.theme = 'day'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

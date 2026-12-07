@@ -105,3 +105,65 @@ html[data-contrast='high'] {
   --focus: #000;
   --hover: rgba(19, 26, 11, 0.1);
 }
+
+/* ============================================================
+   Tema noite — "noite no Cerrado"
+   Céu anil da seca, texto de luar, ação em brasa, "encontrado" no
+   verde dos vaga-lumes dos cupinzeiros. Contrastes sobre --paper (#111827):
+   --ink 14,2:1 · --ink-brown 11,0:1 · --ink-soft 7,0:1 · --terracota 7,0:1
+   --terracota-deep 9,1:1 · --ocre 8,9:1 · --oliva 12,3:1 · --dourado 11,7:1
+   --on-accent sobre --terracota 7,0:1 · --rule-control 4,1:1 (contorno)
+   Os acentos ficam claros: o texto sobre eles (--on-accent) é escuro.
+   ============================================================ */
+html[data-theme='night'] {
+  color-scheme: dark;
+
+  --paper: #111827;          /* céu do planalto */
+  --paper-raised: #1a2236;   /* cartões, um degrau mais claro */
+  --paper-sunk: #0a0f1c;     /* palco do 3D e silhuetas */
+  --plate-ground: #2a3247;
+
+  --ink: #ebe6d6;            /* luar */
+  --ink-brown: #c9cbd6;
+  --ink-soft: #9aa3b8;
+  --on-accent: #111827;
+
+  --terracota: #ec8a52;      /* brasa */
+  --terracota-deep: #f6a777;
+  --ocre: #d8b26a;           /* capim seco ao luar */
+  --oliva: #c3e36a;          /* vaga-lume dos cupinzeiros */
+  --dourado: #f2cf63;        /* lua e estrelas */
+
+  --right: #c3e36a;
+  --right-bg: #1c2a1c;
+  --wrong: #f59a85;
+  --wrong-bg: #32202a;
+
+  --rule: rgba(235, 230, 214, 0.14);
+  --rule-strong: rgba(235, 230, 214, 0.32);
+  --rule-control: #6f7a94;
+  --focus: #ebe6d6;
+  --hover: rgba(235, 230, 214, 0.08);
+}
+
+/* Noite com alto contraste: céu mais fundo, luar mais branco, fios fortes. */
+html[data-theme='night'][data-contrast='high'] {
+  --paper: #05080f;
+  --paper-raised: #0f1522;
+  --paper-sunk: #000;
+  --ink: #fffaf0;
+  --ink-brown: #f0ede4;
+  --ink-soft: #dcdbd4;
+  --on-accent: #05080f;
+  --terracota: #ffa877;
+  --terracota-deep: #ffc29e;
+  --ocre: #f0cd8a;
+  --oliva: #d8f58a;
+  --right: #d8f58a;
+  --wrong: #ffb3a1;
+  --rule: rgba(255, 250, 240, 0.45);
+  --rule-strong: rgba(255, 250, 240, 0.7);
+  --rule-control: #dcdbd4;
+  --focus: #fff;
+  --hover: rgba(255, 250, 240, 0.12);
+}
