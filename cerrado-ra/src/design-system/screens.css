@@ -218,8 +218,18 @@ html[data-theme='night'] .trail__path path {
   justify-items: center;
   gap: 0.0625rem;
   padding: 0.125rem 0.5rem;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  /* Sem caixa por trás: um contorno da cor da página só em volta das letras
+     e das estrelas. O caminho pontilhado continua visível ao redor do
+     rótulo e só some onde cruza o texto (a caixa deixava os pontos
+     "apagados" por baixo dela). */
+  text-shadow:
+    0 0 2px var(--paper),
+    0 0 4px var(--paper),
+    0 0 6px var(--paper);
+}
+
+.trail__label .stars {
+  filter: drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 3px var(--paper));
 }
 
 .trail__number {
@@ -248,6 +258,7 @@ html[data-theme='night'] .trail__path path {
   font-size: var(--step--2);
   font-weight: 600;
   color: var(--on-accent);
+  text-shadow: none; /* o selo tem fundo próprio: sem o contorno do rótulo */
 }
 
 @media (min-width: 60rem) {
