@@ -3,6 +3,7 @@ import { useProgress } from './hooks/useProgress'
 import { useHashRoute } from './hooks/useHashRoute'
 import { usePreferences } from './hooks/usePreferences'
 import { RouteContext } from './lib/routeContext'
+import { ThemeContext } from './lib/themeContext'
 import { configureSound, unlockSound } from './lib/soundscape'
 import { getSpecies } from './lib/species'
 import Home from './screens/Home'
@@ -21,7 +22,17 @@ export default function App() {
   const routeState = useHashRoute()
   const { route, speciesId, missingId } = routeState
   const album = useProgress()
-  const { preferences, updatePreference } = usePreferences()
+  const { preferences, updatePreference, resolvedTheme } = usePreferences()
+
+  // O botão do cabeçalho troca entre dia e noite escolhidos de vez (sai do
+  // automático); a tela de Preferências continua oferecendo as três opções.
+  const themeValue = useMemo(
+    () => ({
+      theme: resolvedTheme,
+      toggleTheme: () => updatePreference('theme', resolvedTheme === 'night' ? 'day' : 'night'),
+    }),
+    [resolvedTheme, updatePreference]
+  )
   // parseHash só devolve rotas de espécie com um ID válido.
   const animal = speciesId ? getSpecies(speciesId) : null
 
@@ -137,13 +148,15 @@ export default function App() {
 
   return (
     <RouteContext.Provider value={routeValue}>
-      <a className="skip-link" href="#conteudo" onClick={skipToContent}>
-        Pular para o conteúdo
-      </a>
-      {/* Rota + espécie na chave: trocar de animal recria a tela e zera seus estados. */}
-      <div key={`${route}:${speciesId || missingId || ''}`} className="screen">
-        {screen}
-      </div>
+      <ThemeContext.Provider value={themeValue}>
+        <a className="skip-link" href="#conteudo" onClick={skipToContent}>
+          Pular para o conteúdo
+        </a>
+        {/* Rota + espécie na chave: trocar de animal recria a tela e zera seus estados. */}
+        <div key={`${route}:${speciesId || missingId || ''}`} className="screen">
+          {screen}
+        </div>
+      </ThemeContext.Provider>
     </RouteContext.Provider>
   )
 }

@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef } from 'react'
 import { RouteContext } from '../lib/routeContext'
 import Icon from './Icon'
+import ThemeToggle from './ThemeToggle'
 import Wordmark from './Wordmark'
 
 const PRIMARY = [
@@ -45,25 +46,28 @@ export default function Page({ back, variant = 'default', children }) {
           <a className="masthead__brand" href="#/" aria-label="CerRAdo, ir para o início">
             <Wordmark />
           </a>
-          <nav className="primary-nav" aria-label="Principal">
-            <ul>
-              {PRIMARY.map((item) => {
-                const current = isCurrent(item, route)
-                return (
-                  <li key={item.route}>
-                    <a
-                      href={item.href}
-                      className="primary-nav__link"
-                      aria-current={current ? 'page' : undefined}
-                    >
-                      <Icon name={item.icon} />
-                      <span>{item.label}</span>
-                    </a>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
+          <div className="masthead__end">
+            <nav className="primary-nav" aria-label="Principal">
+              <ul>
+                {PRIMARY.map((item) => {
+                  const current = isCurrent(item, route)
+                  return (
+                    <li key={item.route}>
+                      <a
+                        href={item.href}
+                        className="primary-nav__link"
+                        aria-current={current ? 'page' : undefined}
+                      >
+                        <Icon name={item.icon} />
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
