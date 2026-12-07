@@ -93,10 +93,18 @@
 .trail__path path {
   fill: none;
   stroke: var(--ocre);
-  stroke-width: 3;
+  /* Traço de comprimento zero com ponta redonda: cada ponto é um círculo
+     inteiro, todos com o mesmo brilho (traços de 1 unidade caíam entre
+     pixels e uns saíam mais apagados que outros). */
+  stroke-width: 3.5;
   stroke-linecap: round;
-  stroke-dasharray: 1 11;
-  opacity: 0.7;
+  stroke-dasharray: 0 12;
+  opacity: 0.75;
+}
+
+/* À noite os pontos da trilha brilham inteiros no céu. */
+html[data-theme='night'] .trail__path path {
+  opacity: 1;
 }
 
 .trail__stops {
