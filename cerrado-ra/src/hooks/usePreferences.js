@@ -25,7 +25,7 @@ function systemPrefersDark() {
 
 const DEFAULTS = {
   fontSize: 'normal',
-  theme: 'auto',
+  theme: 'day', // padrão claro; "Automático" fica como opção em Preferências
   highContrast: false,
   captions: false,
   muted: false,

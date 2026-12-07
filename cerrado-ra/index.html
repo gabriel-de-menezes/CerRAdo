@@ -12,7 +12,8 @@
       // claro quando a pessoa escolheu Noite (o React confirma depois).
       try {
         var saved = JSON.parse(localStorage.getItem('cerrado_ra_preferences') || '{}')
-        var theme = saved.theme === 'day' || saved.theme === 'night' ? saved.theme : 'auto'
+        // Sem escolha salva, o padrão é o claro (Dia).
+        var theme = saved.theme === 'night' || saved.theme === 'auto' ? saved.theme : 'day'
         if (theme === 'auto') {
           theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day'
         }
