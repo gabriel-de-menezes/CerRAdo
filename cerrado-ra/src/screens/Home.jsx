@@ -13,19 +13,17 @@ import { markTutorialSeen, tutorialSeen } from '../lib/tutorial'
 const HERO_CARDS = ['seriema', 'onca-pintada', 'lobo-guara'].map(getSpecies)
 
 // Posição horizontal de cada parada (em %), em zigue-zague, como uma trilha.
-const TRAIL_X = [50, 76, 50, 24]
+// Bem aberto (20/80) para as linhas retas passarem longe dos nomes.
+const TRAIL_X = [50, 80, 50, 20]
 const trailX = (index) => TRAIL_X[index % TRAIL_X.length]
 
-// Caminho tracejado ligando as paradas: cada parada ocupa 100 unidades de
-// altura no viewBox. Cada trecho sai pela lateral do círculo, na altura do
-// centro, e desce até o topo do próximo: assim não cruza o número e o nome,
-// que ficam embaixo de cada círculo.
+// Caminho pontilhado ligando as paradas: cada parada ocupa 100 unidades de
+// altura no viewBox; trechos retos de centro a centro (as quinas ficam
+// escondidas atrás dos círculos).
 function trailPath(total) {
   let d = `M ${trailX(0)} 50`
   for (let i = 1; i < total; i++) {
-    const fromY = (i - 1) * 100 + 50
-    const toX = trailX(i)
-    d += ` C ${toX} ${fromY}, ${toX} ${fromY}, ${toX} ${fromY + 100}`
+    d += ` L ${trailX(i)} ${i * 100 + 50}`
   }
   return d
 }

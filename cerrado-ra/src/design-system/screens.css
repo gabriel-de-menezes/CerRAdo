@@ -246,6 +246,16 @@ html[data-theme='night'] .trail__path path {
   line-height: 1.15;
 }
 
+/* No celular, nomes compostos quebram no hífen ("Lobo-/guará") e o nome
+   desce um passo na escala: o rótulo fica estreito e a linha reta entre as
+   paradas passa longe dele. */
+@media (max-width: 29.99rem) {
+  .trail__name {
+    width: min-content;
+    font-size: var(--step-0);
+  }
+}
+
 .trail__link:hover .trail__name {
   color: var(--terracota-deep);
 }
