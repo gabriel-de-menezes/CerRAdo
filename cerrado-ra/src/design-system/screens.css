@@ -2103,50 +2103,43 @@
 
 /* ---------- Tema noite: ambientação ---------- */
 
-/* Céu estrelado no cabeçalho: pontinhos de luar e duas estrelas douradas,
-   só com gradientes (sem imagem). Estáticos: não piscam. */
-html[data-theme='night'] .masthead {
-  --star: color-mix(in srgb, var(--ink) 70%, transparent);
-  --star-gold: color-mix(in srgb, var(--dourado) 85%, transparent);
+/* Céu estrelado na página inteira: pontinhos de luar e algumas estrelas
+   douradas, só com gradientes (sem imagem). Estáticos: não piscam.
+   Duas malhas de tamanhos diferentes (480 e 710 px) se alternam, para a
+   repetição não ficar aparente. */
+html[data-theme='night'] body {
+  --star: color-mix(in srgb, var(--ink) 65%, transparent);
+  --star-gold: color-mix(in srgb, var(--dourado) 80%, transparent);
   background-color: var(--paper);
   background-image:
-    radial-gradient(1px 1px at 6% 30%, var(--star) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 14% 72%, var(--star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 23% 18%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 6% 12%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 14% 72%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 23% 38%, var(--star) 50%, transparent 51%),
     radial-gradient(2px 2px at 31% 55%, var(--star-gold) 50%, transparent 51%),
-    radial-gradient(1px 1px at 39% 82%, var(--star) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 47% 25%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 39% 88%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 21%, var(--star) 50%, transparent 51%),
     radial-gradient(1px 1px at 56% 64%, var(--star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 64% 14%, var(--star) 50%, transparent 51%),
-    radial-gradient(1.5px 1.5px at 72% 48%, var(--star) 50%, transparent 51%),
-    radial-gradient(2px 2px at 81% 22%, var(--star-gold) 50%, transparent 51%),
-    radial-gradient(1px 1px at 88% 76%, var(--star) 50%, transparent 51%),
-    radial-gradient(1px 1px at 95% 38%, var(--star) 50%, transparent 51%);
+    radial-gradient(1px 1px at 64% 9%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 72% 46%, var(--star) 50%, transparent 51%),
+    radial-gradient(2px 2px at 81% 27%, var(--star-gold) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 79%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 95% 41%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 18% 94%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 67% 92%, var(--star) 50%, transparent 51%);
+  background-size:
+    480px 480px,
+    710px 710px;
 }
 
-/* Silhuetas de árvores tortas e capim no alto do rodapé. A forma vem de uma
-   máscara; a cor, do token --paper-sunk. */
-html[data-theme='night'] .colophon {
-  position: relative;
+/* O cabeçalho deixa o céu aparecer (a barra do rodapé no celular continua
+   opaca, por cima do conteúdo). */
+html[data-theme='night'] .masthead {
+  background: transparent;
 }
 
-html[data-theme='night'] .colophon::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 48px;
-  background: var(--paper-sunk);
-  --trees: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 48'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath stroke-width='3' d='M38 48C40 40 34 34 38 27C41 22 47 21 50 15'/%3E%3Cpath stroke-width='2' d='M38 30C32 27 28 24 24 18'/%3E%3Cpath stroke-width='1.5' d='M47 20C52 19 56 17 60 13'/%3E%3Cpath stroke-width='2.5' d='M170 48C168 41 173 36 170 30C168 26 162 24 160 19'/%3E%3Cpath stroke-width='1.6' d='M171 33C176 30 181 29 186 24'/%3E%3C/g%3E%3Cg fill='%23000'%3E%3Cellipse cx='50' cy='13' rx='13' ry='5'/%3E%3Cellipse cx='24' cy='17' rx='10' ry='4'/%3E%3Cellipse cx='61' cy='12' rx='8' ry='3.5'/%3E%3Cellipse cx='159' cy='17' rx='12' ry='4.5'/%3E%3Cellipse cx='187' cy='23' rx='9' ry='3.5'/%3E%3Cpath d='M0 48Q60 43 120 46T240 47V48Z'/%3E%3Cpath d='M96 48l2-8 1 8 2-10 1 10 2-7 1 7zM210 48l2-7 1 7 2-9 1 9 2-6 1 6z'/%3E%3C/g%3E%3C/svg%3E");
-  -webkit-mask: var(--trees) repeat-x left bottom / 240px 48px;
-  mask: var(--trees) repeat-x left bottom / 240px 48px;
-  pointer-events: none;
-}
-
-/* No alto contraste a silhueta não se distingue do céu: sai de cena. */
-html[data-theme='night'][data-contrast='high'] .colophon::before {
-  display: none;
+/* No alto contraste, nada atrás do texto: o céu fica liso. */
+html[data-theme='night'][data-contrast='high'] body {
+  background-image: none;
 }
 
 /* Próxima parada da trilha brilha como vaga-lume de cupinzeiro. O anel já
