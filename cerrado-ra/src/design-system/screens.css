@@ -2131,6 +2131,16 @@ html[data-theme='night'] body {
     710px 710px;
 }
 
+/* No celular a tela é estreita e quase toda coberta por cartões: malhas
+   menores deixam o céu cerca de 3 vezes mais estrelado. */
+@media (max-width: 47.99rem) {
+  html[data-theme='night'] body {
+    background-size:
+      260px 260px,
+      390px 390px;
+  }
+}
+
 /* O cabeçalho deixa o céu aparecer (a barra do rodapé no celular continua
    opaca, por cima do conteúdo). */
 html[data-theme='night'] .masthead {
