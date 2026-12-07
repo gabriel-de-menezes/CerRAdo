@@ -208,6 +208,28 @@ output {
   }
 }
 
+/* Troca de tema com View Transitions: a página nova cresce num círculo a
+   partir do botão (animação feita em ThemeToggle.jsx). O esmaecimento
+   padrão do navegador sai, para o círculo ter borda nítida. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Alternativa sem View Transitions: as cores mudam devagar por um instante. */
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition:
+    background-color 450ms ease,
+    border-color 450ms ease,
+    color 450ms ease,
+    fill 450ms ease,
+    stroke 450ms ease !important;
+}
+
 .wordmark {
   font-family: var(--font-display);
   font-size: 1.5rem;
