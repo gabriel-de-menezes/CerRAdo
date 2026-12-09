@@ -13,18 +13,17 @@ import { markTutorialSeen, tutorialSeen } from '../lib/tutorial'
 const HERO_CARDS = ['seriema', 'onca-pintada', 'lobo-guara'].map(getSpecies)
 
 // Posição horizontal de cada parada (em %), em zigue-zague, como uma trilha.
-const TRAIL_X = [50, 76, 50, 24]
+// Bem aberto (20/80) para as linhas retas passarem longe dos nomes.
+const TRAIL_X = [50, 80, 50, 20]
 const trailX = (index) => TRAIL_X[index % TRAIL_X.length]
 
-// Caminho tracejado ligando as paradas: cada parada ocupa 100 unidades de
-// altura no viewBox; curvas suaves entre os centros.
+// Caminho pontilhado ligando as paradas: cada parada ocupa 100 unidades de
+// altura no viewBox; trechos retos de centro a centro (as quinas ficam
+// escondidas atrás dos círculos).
 function trailPath(total) {
   let d = `M ${trailX(0)} 50`
   for (let i = 1; i < total; i++) {
-    const fromX = trailX(i - 1)
-    const toX = trailX(i)
-    const y = i * 100
-    d += ` C ${fromX} ${y}, ${toX} ${y}, ${toX} ${y + 50}`
+    d += ` L ${trailX(i)} ${i * 100 + 50}`
   }
   return d
 }
@@ -57,7 +56,12 @@ export default function Home({ count, isUnlocked, starsOf, nextId, preferences }
   const closeTutorial = (started) => {
     markTutorialSeen()
     setTutorial(false)
-    if (started && next) window.location.hash = speciesHref('ficha', next.id)
+    if (started && next) {
+      window.location.hash = speciesHref('ficha', next.id)
+      return
+    }
+    // O tutorial some e o foco não pode ficar perdido: volta ao título da página.
+    requestAnimationFrame(() => document.querySelector('#conteudo h1')?.focus())
   }
 
   return (

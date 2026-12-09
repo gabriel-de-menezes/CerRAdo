@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
-import { FONT_SIZES } from '../hooks/usePreferences'
+import { FONT_SIZES, THEMES } from '../hooks/usePreferences'
 import { speechSupported } from '../hooks/useSpeech'
 import { applySoundFromGesture, playEffect, webAudioSupported } from '../lib/soundscape'
 import { storageIsPersistent } from '../lib/storage'
@@ -135,10 +135,36 @@ export default function Settings({ preferences, updatePreference, albumCount, on
               </label>
             ))}
           </div>
+          <p className="setting__label" id="tema">
+            Tema
+          </p>
+          <div
+            className="segmented"
+            role="radiogroup"
+            aria-labelledby="tema"
+            aria-describedby="tema-nota"
+          >
+            {THEMES.map((theme) => (
+              <label key={theme.value} className="segmented__option">
+                <input
+                  type="radio"
+                  name="theme"
+                  value={theme.value}
+                  checked={preferences.theme === theme.value}
+                  onChange={() => updatePreference('theme', theme.value)}
+                />
+                <span>{theme.label}</span>
+              </label>
+            ))}
+          </div>
+          <p id="tema-nota" className="setting__note">
+            Noite deixa a tela escura, como o céu do Cerrado. Automático segue o modo claro ou
+            escuro do aparelho.
+          </p>
           <Check
             checked={preferences.highContrast}
             onChange={set('highContrast')}
-            hint="Texto mais escuro, fundo mais claro e contornos mais fortes."
+            hint="Texto e fundo ainda mais contrastantes e contornos mais fortes."
           >
             Alto contraste
           </Check>

@@ -93,10 +93,18 @@
 .trail__path path {
   fill: none;
   stroke: var(--ocre);
-  stroke-width: 3;
+  /* Traço de comprimento zero com ponta redonda: cada ponto é um círculo
+     inteiro, todos com o mesmo brilho (traços de 1 unidade caíam entre
+     pixels e uns saíam mais apagados que outros). */
+  stroke-width: 3.5;
   stroke-linecap: round;
-  stroke-dasharray: 1 11;
-  opacity: 0.7;
+  stroke-dasharray: 0 12;
+  opacity: 0.75;
+}
+
+/* À noite os pontos da trilha brilham inteiros no céu. */
+html[data-theme='night'] .trail__path path {
+  opacity: 1;
 }
 
 .trail__stops {
@@ -210,8 +218,18 @@
   justify-items: center;
   gap: 0.0625rem;
   padding: 0.125rem 0.5rem;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  /* Sem caixa por trás: um contorno da cor da página só em volta das letras
+     e das estrelas. O caminho pontilhado continua visível ao redor do
+     rótulo e só some onde cruza o texto (a caixa deixava os pontos
+     "apagados" por baixo dela). */
+  text-shadow:
+    0 0 2px var(--paper),
+    0 0 4px var(--paper),
+    0 0 6px var(--paper);
+}
+
+.trail__label .stars {
+  filter: drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 3px var(--paper));
 }
 
 .trail__number {
@@ -228,6 +246,16 @@
   line-height: 1.15;
 }
 
+/* No celular, nomes compostos quebram no hífen ("Lobo-/guará") e o nome
+   desce um passo na escala: o rótulo fica estreito e a linha reta entre as
+   paradas passa longe dele. */
+@media (max-width: 29.99rem) {
+  .trail__name {
+    width: min-content;
+    font-size: var(--step-0);
+  }
+}
+
 .trail__link:hover .trail__name {
   color: var(--terracota-deep);
 }
@@ -237,9 +265,10 @@
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
   background: var(--terracota);
-  font-size: 0.75rem;
+  font-size: var(--step--2);
   font-weight: 600;
   color: var(--on-accent);
+  text-shadow: none; /* o selo tem fundo próprio: sem o contorno do rótulo */
 }
 
 @media (min-width: 60rem) {
@@ -980,8 +1009,9 @@
   margin-top: 1.25rem;
 }
 
+/* Errou: barra tracejada, para não depender só da cor (acerto é barra cheia). */
 .quiz__steps .is-missed {
-  background: var(--wrong);
+  background: repeating-linear-gradient(90deg, var(--wrong) 0 6px, transparent 6px 10px);
 }
 
 /* Verdadeiro ou falso: dois botões lado a lado, texto centralizado. */
@@ -1166,7 +1196,7 @@
   border-radius: 999px;
   background: var(--terracota);
   font-family: var(--font-body, inherit);
-  font-size: 0.75rem;
+  font-size: var(--step--2);
   color: var(--on-accent);
 }
 
@@ -1390,7 +1420,7 @@
 
 .ar-view__icon[aria-expanded='true'] {
   background: var(--paper);
-  color: #2f3a22;
+  color: var(--ink);
 }
 
 .ar-view__icon:disabled {
@@ -2093,8 +2123,125 @@
   margin-bottom: 0.75rem;
   padding: 0.5rem 0.75rem;
   border-radius: 0.875rem;
-  background: rgba(250, 246, 238, 0.92);
+  /* Segue o tema: balão claro de dia, balão de céu à noite. */
+  background: color-mix(in srgb, var(--paper-raised) 92%, transparent);
   font-size: var(--step--1);
   font-weight: 600;
   color: var(--ink);
+}
+
+/* ---------- Tema noite: ambientação ---------- */
+
+/* Céu estrelado na página inteira: pontinhos de luar, só com gradientes
+   (sem imagem). Estáticos: não piscam. Nada de estrelas douradas: elas se
+   confundiam com os pontos da trilha.
+   Duas malhas de tamanhos diferentes (480 e 710 px) se alternam, para a
+   repetição não ficar aparente. */
+html[data-theme='night'] body {
+  --star: color-mix(in srgb, var(--ink) 65%, transparent);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(1px 1px at 6% 12%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 14% 72%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 23% 38%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 31% 55%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 39% 88%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 21%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 56% 64%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 9%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 72% 46%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 81% 27%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 79%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 95% 41%, var(--star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 18% 94%, var(--star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 67% 92%, var(--star) 50%, transparent 51%);
+  background-size:
+    480px 480px,
+    710px 710px;
+}
+
+/* No celular a tela é estreita e quase toda coberta por cartões: malhas
+   menores deixam o céu cerca de 3 vezes mais estrelado. */
+@media (max-width: 47.99rem) {
+  html[data-theme='night'] body {
+    background-size:
+      260px 260px,
+      390px 390px;
+  }
+}
+
+/* O cabeçalho deixa o céu aparecer (a barra do rodapé no celular continua
+   opaca, por cima do conteúdo). */
+html[data-theme='night'] .masthead {
+  background: transparent;
+}
+
+/* No alto contraste, nada atrás do texto: o céu fica liso. */
+html[data-theme='night'][data-contrast='high'] body {
+  background-image: none;
+}
+
+/* Próxima parada da trilha brilha como vaga-lume de cupinzeiro. O anel já
+   pulsa (e para com "reduzir movimento"); aqui ganha cor e brilho. */
+html[data-theme='night'] .trail__stop.is-next .trail__badge {
+  border-color: var(--oliva);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--oliva) 40%, transparent);
+}
+
+html[data-theme='night'] .trail__stop.is-next .trail__badge::after {
+  border-color: var(--oliva);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--oliva) 55%, transparent);
+}
+
+html[data-theme='night'] .trail__tag {
+  background: var(--oliva);
+}
+
+/* Ilustrações das cartas um pouco mais baixas, para não "acenderem" no escuro. */
+html[data-theme='night'] .plate__crop img,
+html[data-theme='night'] .home-cards img {
+  filter: brightness(0.88);
+}
+
+/* Figurinhas ainda não liberadas continuam apagadas, também mais baixas. */
+html[data-theme='night'] .trail__stop:not(.is-done) .trail__plate img {
+  filter: saturate(0.35) sepia(0.25) brightness(0.88);
+}
+
+html[data-theme='night'] .specimen:not(.is-found) .plate__crop img {
+  filter: grayscale(1) contrast(0.8) brightness(0.88);
+}
+
+/* ---------- Cores forçadas (alto contraste do Windows) ---------- */
+
+/* Marcas desenhadas só com cor de fundo somem quando o sistema troca as
+   cores: aqui elas ganham contorno e preenchimento com as cores do sistema. */
+@media (forced-colors: active) {
+  .progress__marks span,
+  .quiz__steps span,
+  .onboarding__dots li {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background: Canvas;
+  }
+
+  .progress__marks .is-filled,
+  .quiz__steps .is-done,
+  .onboarding__dots .is-current {
+    background: CanvasText;
+  }
+
+  .quiz__steps .is-current {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .quiz__steps .is-missed {
+    background: repeating-linear-gradient(90deg, CanvasText 0 6px, Canvas 6px 10px);
+  }
+
+  .trail__tag,
+  .challenge-row__tag {
+    border: 1px solid CanvasText;
+  }
 }

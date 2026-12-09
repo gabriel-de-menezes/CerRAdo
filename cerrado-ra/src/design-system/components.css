@@ -165,6 +165,71 @@ output {
   text-decoration: none;
 }
 
+/* Navegação + botão de tema, à direita. No celular a navegação vira a barra
+   do rodapé e o botão fica sozinho no cabeçalho. */
+.masthead__end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Botão de tema: sol de dia (ocre, 5,3:1), lua à noite (dourado, 11,7:1). */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 1px solid var(--rule-control);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ocre);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  background: var(--hover);
+}
+
+.theme-toggle[aria-pressed='true'] {
+  color: var(--dourado);
+}
+
+/* Ao trocar, o novo astro entra girando. Para com "reduzir movimento". */
+.theme-toggle__icon.is-switching {
+  animation: theme-toggle-in 420ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes theme-toggle-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.5);
+  }
+}
+
+/* Troca de tema com View Transitions: a página nova cresce num círculo a
+   partir do botão (animação feita em ThemeToggle.jsx). O esmaecimento
+   padrão do navegador sai, para o círculo ter borda nítida. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Alternativa sem View Transitions: as cores mudam devagar por um instante. */
+html.theme-fading,
+html.theme-fading *,
+html.theme-fading *::before,
+html.theme-fading *::after {
+  transition:
+    background-color 450ms ease,
+    border-color 450ms ease,
+    color 450ms ease,
+    fill 450ms ease,
+    stroke 450ms ease !important;
+}
+
 .wordmark {
   font-family: var(--font-display);
   font-size: 1.5rem;
@@ -1022,8 +1087,8 @@ p + p {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  min-height: 2.25rem;
-  padding: 0 0.75rem;
+  min-height: var(--touch);
+  padding: 0 0.875rem;
   border: 1px solid var(--rule-control);
   border-radius: 999px;
   background: transparent;

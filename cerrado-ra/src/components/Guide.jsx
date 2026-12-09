@@ -42,7 +42,6 @@ export default function Guide({
                 type="button"
                 className="guide__listen"
                 onClick={() => (speaking ? speech.stop() : speech.speak([say]))}
-                aria-pressed={speaking}
               >
                 <Icon name={speaking ? 'stop' : 'speaker'} size={18} />
                 {speaking ? 'Parar' : 'Ouvir'}

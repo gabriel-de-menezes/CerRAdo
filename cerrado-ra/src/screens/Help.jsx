@@ -1,6 +1,7 @@
 import Guide from '../components/Guide'
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
+import { PASS_SCORE, QUIZ_LENGTH } from '../hooks/useProgress'
 import { cardUrl } from '../lib/resources'
 import { storageIsPersistent } from '../lib/storage'
 import { cardFileName, SPECIES } from '../lib/species'
@@ -57,7 +58,7 @@ export default function Help({ preferences }) {
         <li>
           <h2 className="section-title">Leia a ficha e encare o desafio</h2>
           <p>
-            Cada animal tem cinco perguntas. Acertando três, a figurinha vai para o seu álbum. Errou?
+            Cada animal tem {QUIZ_LENGTH} perguntas. Acertando {PASS_SCORE}, a figurinha vai para o seu álbum. Errou?
             Dá para tentar de novo quantas vezes quiser.
           </p>
           <a className="text-button" href="#/quiz">

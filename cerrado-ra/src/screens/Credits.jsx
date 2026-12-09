@@ -1,5 +1,6 @@
 import Page, { PageTitle } from '../components/Page'
 import creditsData from '../data/credits.json'
+import { SPECIES_TOTAL } from '../lib/species'
 
 const TEAM_MEMBERS = [
   { name: 'João Victor Rikio Enomoto', role: 'Gestão, documentação e interface' },
@@ -45,7 +46,7 @@ export default function Credits() {
           Propósito
         </h2>
         <p>
-          Aproximar estudantes de dez animais do Cerrado com cartas, modelos 3D e conteúdo
+          Aproximar estudantes de {SPECIES_TOTAL} animais do Cerrado com cartas, modelos 3D e conteúdo
           educativo acessível direto no navegador.
         </p>
       </section>

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Guide from './Guide'
+import { SPECIES_TOTAL } from '../lib/species'
+import { PASS_SCORE, QUIZ_LENGTH } from '../hooks/useProgress'
 
 const STEPS = [
   {
@@ -8,11 +10,11 @@ const STEPS = [
   },
   {
     pose: 'point',
-    text: 'A trilha mostra os dez animais do safari. Toque em um deles para começar a lição.',
+    text: `A trilha mostra os ${SPECIES_TOTAL} animais do safari. Toque em um deles para começar a lição.`,
   },
   {
     pose: 'think',
-    text: 'Na lição, você gira o animal em 3D e descobre curiosidades. Depois vem o desafio: acerte 3 de 5 perguntas para ganhar a figurinha do álbum.',
+    text: `Na lição, você gira o animal em 3D e descobre curiosidades. Depois vem o desafio: acerte ${PASS_SCORE} de ${QUIZ_LENGTH} perguntas para ganhar a figurinha do álbum.`,
   },
   {
     pose: 'binoculars',
