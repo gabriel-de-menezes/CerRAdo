@@ -8,14 +8,12 @@ import Page, { PageTitle } from '../components/Page'
 import { cameraSupport } from '../ar/arLifecycle'
 import { AR_TARGETS, RECOGNIZABLE_IDS } from '../lib/arInventory'
 import { AR_TARGET_IN_BUILD, verifyArTarget } from '../lib/arTarget'
+import { CAMERA_TALK } from '../lib/falas'
 import { cardUrl } from '../lib/resources'
 import { cardFileName, getSpecies, SPECIES } from '../lib/species'
 
 // O motor de RA só é baixado quando a câmera é aberta de fato.
 const ArScene = lazy(() => import('../ar/ArScene'))
-
-const CAMERA_TALK =
-  'Coloque a carta retinha num lugar bem claro e aponte o celular para ela. Eu fico de olho com o binóculo! Lembre: a figurinha do álbum você ganha no desafio.'
 
 const PROBLEMS = {
   denied: {

@@ -76,10 +76,60 @@
 .trail__map {
   --row: 9.5rem;
   --badge: 5.75rem;
+
+  /* Paleta do cenário (TrailScene e SafariCart): de dia, o dourado e o oliva
+     do fundo das cartas. */
+  --scene-day-on: 1;
+  --scene-night-on: 0;
+  --scene-sky-top: #f2cc82;
+  --scene-sky-low: #f3dfae;
+  --scene-sun: #f6d98c;
+  --scene-moon: #f1ead2;
+  --scene-moon-shade: #d8cfb2;
+  --scene-star: #fff;
+  --scene-hill-far: #b9ab62;
+  --scene-hill-far-light: #c8bb74;
+  --scene-hill-near: #97904a;
+  --scene-hill-near-light: #a8a157;
+  --scene-ground-top: #ebdcb1;
+  --scene-ground-mid: #e6dab3;
+  --scene-ground-low: #d9d4a2;
+  --scene-patch: #8a8a45;
+  --scene-trunk: #6b5a34;
+  --scene-crown: #7d7a3c;
+  --scene-crown-light: #959249;
+  --scene-ipe: #d9a32b;
+  --scene-ipe-light: #ebbd45;
+  --scene-mound: #b07a45;
+  --scene-mound-dark: #946235;
+  --scene-water: #9fbcae;
+  --scene-water-light: #b9d0c2;
+  --scene-palm: #6f7a3a;
+  --scene-tuft: #8a8a45;
+  --scene-shadow: rgba(47, 58, 34, 0.16);
+  --scene-firefly: var(--oliva);
+  --scene-road: #f4e6c4;
+
   position: relative;
   max-width: 30rem;
   height: calc(var(--stops) * var(--row));
-  margin: var(--space-3) auto 0;
+  margin: var(--space-3) auto 2.5rem;
+}
+
+/* Cenário do Cerrado no fundo do mapa, como a prancha de uma carta: passa um
+   pouco das bordas do mapa para que as paradas laterais não encostem nelas,
+   e desce o bastante para abrigar o nome da última parada. */
+.trail__scene {
+  position: absolute;
+  top: -0.5rem;
+  left: -0.75rem;
+  width: calc(100% + 1.5rem);
+  max-width: none;
+  height: calc(100% + 3rem);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font-size: 1rem;
+  pointer-events: none;
 }
 
 .trail__path {
@@ -105,6 +155,121 @@
 /* À noite os pontos da trilha brilham inteiros no céu. */
 html[data-theme='night'] .trail__path path {
   opacity: 1;
+}
+
+/* Estrada de terra sob as pegadas, por onde passa o carrinho. */
+.trail__path .trail__road {
+  stroke: var(--scene-road);
+  stroke-width: 16;
+  stroke-dasharray: none;
+  opacity: 0.75;
+}
+
+/* Ipê: a mesma árvore do cenário, com a copa amarela. */
+.trail__scene .scene-ipe {
+  --scene-crown: var(--scene-ipe);
+  --scene-crown-light: var(--scene-ipe-light);
+}
+
+/* Noite no Cerrado: a mesma paisagem ao luar. Céu anil com lua cheia e
+   estrelas de luar (sem dourado, para não confundir com os pontos da
+   trilha), morros e copas azulados com facetas iluminadas pela lua, ipês
+   amarelo-velho, vaga-lumes nos cupinzeiros e os faróis do carrinho acesos. */
+html[data-theme='night'] .trail__map {
+  --scene-day-on: 0;
+  --scene-night-on: 1;
+  --scene-sky-top: #090e1c;
+  --scene-sky-low: #1b2540;
+  --scene-star: color-mix(in srgb, var(--ink) 80%, transparent);
+  --scene-hill-far: #232f45;
+  --scene-hill-far-light: #2d3b55;
+  --scene-hill-near: #1b2636;
+  --scene-hill-near-light: #26344a;
+  --scene-ground-top: #1a2438;
+  --scene-ground-mid: #172131;
+  --scene-ground-low: #14202a;
+  --scene-patch: #4a6a55;
+  --scene-trunk: #4c4437;
+  --scene-crown: #263a35;
+  --scene-crown-light: #3a534b;
+  --scene-ipe: #8a7434;
+  --scene-ipe-light: #a88d45;
+  --scene-mound: #4e3a2c;
+  --scene-mound-dark: #3b2c22;
+  --scene-water: #1b3145;
+  --scene-water-light: #2c4b63;
+  --scene-palm: #2b4434;
+  --scene-tuft: #4f6352;
+  --scene-shadow: rgba(0, 0, 0, 0.32);
+  --scene-road: #2e3648;
+}
+
+html[data-theme='night'] .trail__path .trail__road {
+  opacity: 0.9;
+}
+
+/* Sem View Transitions, o tema troca esmaecendo: o céu, o chão e as peças
+   da noite acompanham as outras cores. */
+html.theme-fading .trail__map *,
+html.theme-fading .trail__scene stop {
+  transition:
+    background-color 450ms ease,
+    border-color 450ms ease,
+    color 450ms ease,
+    fill 450ms ease,
+    stroke 450ms ease,
+    stop-color 450ms ease,
+    opacity 450ms ease !important;
+}
+
+/* Carrinho do safari: ancorado nas rodas, sobre a estrada. A posição vem do
+   SafariCart (Web Animations); aqui só o tamanho e o balanço. */
+.trail__cart {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3rem;
+  height: 1.875rem;
+  margin: -1.75rem 0 0 -1.5rem;
+  transform-origin: 50% 93%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.trail__cart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.trail__cart[data-state='moving'] .cart__body {
+  animation: cart-bump 0.9s ease-in-out infinite;
+}
+
+.trail__cart[data-state='moving'] .cart__wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cart-wheel 1.1s linear infinite;
+}
+
+@keyframes cart-bump {
+  50% {
+    transform: translateY(-0.6px);
+  }
+}
+
+@keyframes cart-wheel {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail__cart .cart__body,
+  .trail__cart .cart__wheel {
+    animation: none !important;
+  }
 }
 
 .trail__stops {
@@ -276,6 +441,11 @@ html[data-theme='night'] .trail__path path {
     --row: 10rem;
     --badge: 6.5rem;
   }
+}
+
+/* Alto contraste: o cenário recua para não competir com a tinta. */
+html[data-contrast='high'] .trail__scene {
+  opacity: 0.45;
 }
 
 .home-help {

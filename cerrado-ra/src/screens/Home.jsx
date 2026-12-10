@@ -5,48 +5,16 @@ import Onboarding from '../components/Onboarding'
 import Page, { PageTitle } from '../components/Page'
 import Plate from '../components/Plate'
 import Progress from '../components/Progress'
+import SafariCart from '../components/SafariCart'
 import Stars from '../components/Stars'
+import TrailScene from '../components/TrailScene'
 import { asset } from '../lib/assets'
+import { trailTalk } from '../lib/falas'
 import { getSpecies, SPECIES, SPECIES_TOTAL, speciesHref, speciesNumber } from '../lib/species'
+import { trailPath, trailX } from '../lib/trail'
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial'
 
 const HERO_CARDS = ['seriema', 'onca-pintada', 'lobo-guara'].map(getSpecies)
-
-// Posição horizontal de cada parada (em %), em zigue-zague, como uma trilha.
-// Bem aberto (20/80) para as linhas retas passarem longe dos nomes.
-const TRAIL_X = [50, 80, 50, 20]
-const trailX = (index) => TRAIL_X[index % TRAIL_X.length]
-
-// Caminho pontilhado ligando as paradas: cada parada ocupa 100 unidades de
-// altura no viewBox; trechos retos de centro a centro (as quinas ficam
-// escondidas atrás dos círculos).
-function trailPath(total) {
-  let d = `M ${trailX(0)} 50`
-  for (let i = 1; i < total; i++) {
-    d += ` L ${trailX(i)} ${i * 100 + 50}`
-  }
-  return d
-}
-
-// Fala do Lobito sobre a trilha, conforme o progresso.
-function trailTalk(count, next) {
-  if (!next) {
-    return {
-      pose: 'celebrate',
-      text: `Uau! Você completou o safari e colou as ${SPECIES_TOTAL} figurinhas. Que tal tentar 3 estrelas em todos?`,
-    }
-  }
-  if (count === 0) {
-    return {
-      pose: 'point',
-      text: `Primeira parada: ${next.nomeComum}. Toque nela na trilha para começar a lição!`,
-    }
-  }
-  return {
-    pose: 'wave',
-    text: `Mandou bem! Você já tem ${count} de ${SPECIES_TOTAL} figurinhas. Próxima parada: ${next.nomeComum}.`,
-  }
-}
 
 export default function Home({ count, isUnlocked, starsOf, nextId, preferences }) {
   const next = nextId ? getSpecies(nextId) : null
@@ -123,6 +91,8 @@ export default function Home({ count, isUnlocked, starsOf, nextId, preferences }
         </Guide>
 
         <div className="trail__map" style={{ '--stops': SPECIES_TOTAL }}>
+          {/* Camada de fundo: cenário, estrada e carrinho, atrás das paradas. */}
+          <TrailScene />
           <svg
             className="trail__path"
             viewBox={`0 0 100 ${SPECIES_TOTAL * 100}`}
@@ -130,8 +100,14 @@ export default function Home({ count, isUnlocked, starsOf, nextId, preferences }
             aria-hidden="true"
             focusable="false"
           >
+            <path
+              className="trail__road"
+              d={trailPath(SPECIES_TOTAL)}
+              vectorEffect="non-scaling-stroke"
+            />
             <path d={trailPath(SPECIES_TOTAL)} vectorEffect="non-scaling-stroke" />
           </svg>
+          <SafariCart total={SPECIES_TOTAL} />
 
           <ol className="trail__stops">
             {SPECIES.map((animal, index) => {

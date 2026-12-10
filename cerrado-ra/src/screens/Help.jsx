@@ -1,6 +1,7 @@
 import Guide from '../components/Guide'
 import Icon from '../components/Icon'
 import Page, { PageTitle } from '../components/Page'
+import { HELP_TALK } from '../lib/falas'
 import { PASS_SCORE, QUIZ_LENGTH } from '../hooks/useProgress'
 import { cardUrl } from '../lib/resources'
 import { storageIsPersistent } from '../lib/storage'
@@ -19,7 +20,7 @@ export default function Help({ preferences }) {
 
       <Guide
         pose="wave"
-        say="Quer que eu explique tudo de novo? É rapidinho!"
+        say={HELP_TALK}
         preferences={preferences}
         className="help-guide"
         actions={
@@ -28,7 +29,7 @@ export default function Help({ preferences }) {
           </button>
         }
       >
-        <p>Quer que eu explique tudo de novo? É rapidinho!</p>
+        <p>{HELP_TALK}</p>
       </Guide>
 
       <ol className="steps">

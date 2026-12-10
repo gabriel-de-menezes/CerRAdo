@@ -1,30 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { ONBOARDING_STEPS } from '../lib/falas'
 import Guide from './Guide'
-import { SPECIES_TOTAL } from '../lib/species'
-import { PASS_SCORE, QUIZ_LENGTH } from '../hooks/useProgress'
 
-const STEPS = [
-  {
-    pose: 'wave',
-    text: 'Oi! Eu sou o Lobito, um lobo-guará, e vou ser o seu guia neste safari pelo Cerrado.',
-  },
-  {
-    pose: 'point',
-    text: `A trilha mostra os ${SPECIES_TOTAL} animais do safari. Toque em um deles para começar a lição.`,
-  },
-  {
-    pose: 'think',
-    text: `Na lição, você gira o animal em 3D e descobre curiosidades. Depois vem o desafio: acerte ${PASS_SCORE} de ${QUIZ_LENGTH} perguntas para ganhar a figurinha do álbum.`,
-  },
-  {
-    pose: 'binoculars',
-    text: 'Tem as cartas impressas? Abra a câmera, aponte para uma carta e veja o bicho aparecer em cima da mesa!',
-  },
-  {
-    pose: 'celebrate',
-    text: 'Pronto! Bora começar a aventura?',
-  },
-]
+const STEPS = ONBOARDING_STEPS
 
 // Tutorial da primeira visita: falas do Lobito em sequência, sobre a página.
 // onClose(started): started = true quando a pessoa termina com "Começar".

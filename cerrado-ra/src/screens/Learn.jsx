@@ -7,50 +7,8 @@ import Page, { PageTitle } from '../components/Page'
 import SpeciesSwitcher from '../components/SpeciesSwitcher'
 import Stage3D from '../components/Stage3D'
 import { cardUrl } from '../lib/resources'
-import {
-  cardFileName,
-  speciesHref,
-  speciesSheet,
-  speciesSummary,
-  VIEW_LABELS,
-} from '../lib/species'
-
-// Falas do Lobito na lição.
-const LESSON_TALK = {
-  intro: 'Arraste o modelo para girar o bicho e use dois dedos para chegar pertinho. Quando quiser, toque em Continuar.',
-  observe: 'Pegue o binóculo! Use os botões para ver o bicho de lado e de frente.',
-  challenge: 'Você chegou ao fim da lição. Agora é com você: acerte 3 de 5 perguntas e a figurinha vai para o álbum!',
-}
-
-// Passos da lição: apresentação, "Repare bem" (com as vistas do modelo),
-// as seções da ficha, um por vez, e o convite para o desafio no fim.
-function lessonSteps(animal) {
-  const steps = [{ kind: 'intro', titulo: `Conheça: ${animal.nomeComum}` }]
-  if (animal.observar?.length || animal.hotspot) steps.push({ kind: 'observe', titulo: 'Repare bem' })
-  speciesSheet(animal).forEach((section) =>
-    steps.push({ kind: 'section', titulo: section.titulo, texto: section.texto })
-  )
-  steps.push({ kind: 'challenge', titulo: 'Hora do desafio!' })
-  return steps
-}
-
-function stepSegments(animal, step) {
-  switch (step.kind) {
-    case 'intro':
-      return [`${animal.nomeComum}.`, speciesSummary(animal)]
-    case 'observe':
-      return [
-        ...(animal.observar || []).map((item) => `${item.titulo}. ${item.texto}`),
-        animal.hotspot ? `${animal.hotspot.label}. ${animal.hotspot.info}` : '',
-      ]
-    case 'section':
-      return [`${step.titulo}. ${step.texto}`]
-    case 'challenge':
-      return [LESSON_TALK.challenge]
-    default:
-      return []
-  }
-}
+import { LESSON_TALK, lessonSteps, stepSegments } from '../lib/falas'
+import { cardFileName, speciesHref, speciesSummary, VIEW_LABELS } from '../lib/species'
 
 // Lição do animal: o modelo 3D fica no palco e o conteúdo avança em passos curtos.
 export default function Learn({ animal, stars, discovered, isUnlocked, preferences }) {

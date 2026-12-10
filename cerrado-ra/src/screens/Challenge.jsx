@@ -8,6 +8,7 @@ import Plate from '../components/Plate'
 import Stars from '../components/Stars'
 import quizData from '../data/quiz.json'
 import { PASS_SCORE, QUIZ_LENGTH } from '../hooks/useProgress'
+import { resultText } from '../lib/falas'
 import { playEffect } from '../lib/soundscape'
 import { SPECIES, speciesHref } from '../lib/species'
 
@@ -52,16 +53,6 @@ function resultTitle(result) {
   if (result.newSticker) return 'Figurinha liberada!'
   if (result.stars === 3) return 'Gabaritou!'
   return 'Mandou bem!'
-}
-
-function resultText(result) {
-  const score = `Você acertou ${result.correct} de ${QUIZ_LENGTH}.`
-  if (!result.passed) {
-    return `${score} Com ${PASS_SCORE} acertos a figurinha é sua. Que tal tentar de novo?`
-  }
-  if (result.newSticker) return `${score} A figurinha já está colada no seu álbum.`
-  if (result.improved) return `${score} Você ganhou mais estrelas!`
-  return score
 }
 
 // Desafio de um animal: 5 perguntas, 3 acertos liberam a figurinha.
