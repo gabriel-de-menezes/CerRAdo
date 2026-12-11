@@ -7,6 +7,19 @@
 // para a borda inferior da carta.
 export const MODEL_PIVOT_ROTATION_X = Math.PI / 2
 
+// Apresentação em três quartos, como a vista inicial da galeria 3D: de
+// frente para quem olha, bichos compridos e baixos (tamanduá, tatu, onça)
+// mostravam quase só o dorso visto de cima. Virado um pouco, aparece o
+// perfil e o rosto ao mesmo tempo. O encaixe na carta é medido já virado.
+export const MODEL_PRESENT_YAW = (30 * Math.PI) / 180
+
+// Só vale para bichos compridos (comprimento bem maior que a largura). Uma
+// sucuri enrolada ou um carcará de asas abertas não ganham nada virados e
+// ficariam menores para caber na carta.
+export function presentYaw(size) {
+  return size.x > 0 && size.z / size.x > 1.6 ? MODEL_PRESENT_YAW : 0
+}
+
 // Limites, em larguras de carta, no espaço do modelo (Y para cima):
 // x = largura da carta, z = altura da carta (1,4), y = altura acima do papel.
 export const CARD_FIT = { width: 0.9, depth: 1.25, height: 1 }

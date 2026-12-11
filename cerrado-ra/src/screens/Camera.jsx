@@ -10,10 +10,43 @@ import { AR_TARGETS, RECOGNIZABLE_IDS } from '../lib/arInventory'
 import { AR_TARGET_IN_BUILD, verifyArTarget } from '../lib/arTarget'
 import { CAMERA_TALK } from '../lib/falas'
 import { cardUrl } from '../lib/resources'
+import { playEffect } from '../lib/soundscape'
 import { cardFileName, getSpecies, SPECIES } from '../lib/species'
 
 // O motor de RA só é baixado quando a câmera é aberta de fato.
 const ArScene = lazy(() => import('../ar/ArScene'))
+
+// O rastreamento perde a carta por instantes o tempo todo (mão tremendo,
+// reflexo). Só depois deste tempo sem ela a tela avisa que a carta saiu:
+// sem isso a barra, a moldura e o Lobito ficavam piscando.
+const LOST_DELAY = 700
+
+// Dica dos gestos (girar e aproximar) na primeira vez que um modelo aparece
+// desde que o app abriu; depois disso a pessoa já sabe.
+const HINT_DURATION = 4000
+let gestureHintSeen = false
+
+// Pede ao navegador para não apagar a tela enquanto a câmera está aberta:
+// apontando para a carta ninguém toca na tela, e com a tela apagada a página
+// fica oculta e a câmera é desligada. Sem suporte (ou recusado), nada muda.
+function useScreenWakeLock(active) {
+  useEffect(() => {
+    if (!active || !navigator.wakeLock?.request) return undefined
+    let lock = null
+    let released = false
+    navigator.wakeLock.request('screen').then(
+      (sentinel) => {
+        if (released) sentinel.release().catch(() => {})
+        else lock = sentinel
+      },
+      () => {}
+    )
+    return () => {
+      released = true
+      lock?.release().catch(() => {})
+    }
+  }, [active])
+}
 
 const PROBLEMS = {
   denied: {
@@ -152,6 +185,10 @@ export default function Camera({ preferences }) {
   // (foto, compartilhamento) são ignorados.
   const sessionRef = useRef(0)
   const capturingRef = useRef(false)
+  const lostTimerRef = useRef(null)
+  const hintTimerRef = useRef(null)
+  const lastAnimalRef = useRef(null)
+  const [gestureHint, setGestureHint] = useState(false)
   const recognized = recognizedId ? getSpecies(recognizedId) : null
   const currentModelState = modelState?.id === recognizedId ? modelState.state : null
 
@@ -188,9 +225,13 @@ export default function Camera({ preferences }) {
       sessionRef.current += 1
       shareRunRef.current += 1
       capturingRef.current = false
+      clearTimeout(lostTimerRef.current)
+      clearTimeout(hintTimerRef.current)
     },
     []
   )
+
+  useScreenWakeLock(phase === 'running')
 
   // A câmera só é pedida aqui, depois do toque em "Abrir câmera"; o pedido
   // único acontece dentro da ArScene (MindAR), sem abrir e fechar antes.
@@ -215,11 +256,17 @@ export default function Camera({ preferences }) {
     setInfoOpen(false)
     resetPhoto()
     setPhotoFailed(false)
+    lastAnimalRef.current = null
+    clearTimeout(hintTimerRef.current)
+    setGestureHint(false)
     setPhase('running')
   }
 
   const closeCamera = useCallback(() => {
     sessionRef.current += 1
+    clearTimeout(lostTimerRef.current)
+    clearTimeout(hintTimerRef.current)
+    setGestureHint(false)
     capturingRef.current = false
     setCapturing(false)
     setInfoOpen(false)
@@ -352,6 +399,9 @@ export default function Camera({ preferences }) {
   const handleFailed = useCallback(
     (kind) => {
       sessionRef.current += 1
+      clearTimeout(lostTimerRef.current)
+      clearTimeout(hintTimerRef.current)
+      setGestureHint(false)
       capturingRef.current = false
       setCapturing(false)
       setInfoOpen(false)
@@ -362,16 +412,39 @@ export default function Camera({ preferences }) {
     [resetPhoto]
   )
   const handleStatus = useCallback((status) => {
+    clearTimeout(lostTimerRef.current)
+    if (status === 'lost') {
+      lostTimerRef.current = setTimeout(() => setArStatus('lost'), LOST_DELAY)
+      return
+    }
     setArStatus(status)
     setPhotoFailed(false)
   }, [])
   // Qualquer carta reconhecida passa a ser a selecionada; o painel aberto
   // troca de animal sem fechar a câmera.
-  const handleRecognized = useCallback((id) => setRecognizedId(id), [])
-  const handleModelState = useCallback((id, state) => setModelState({ id, state }), [])
+  const handleRecognized = useCallback((id) => {
+    setRecognizedId(id)
+    // Aviso de que achou um bicho: só quando muda de animal, não a cada vez
+    // que o rastreamento reencontra a mesma carta. O som segue "Efeitos
+    // sonoros" em Preferências; a vibração curta só existe em alguns Android.
+    if (lastAnimalRef.current === id) return
+    lastAnimalRef.current = id
+    playEffect('correct')
+    navigator.vibrate?.(35)
+  }, [])
+  const handleModelState = useCallback((id, state) => {
+    setModelState({ id, state })
+    if (gestureHintSeen || (state !== 'ready' && state !== 'placeholder')) return
+    gestureHintSeen = true
+    setGestureHint(true)
+    clearTimeout(hintTimerRef.current)
+    hintTimerRef.current = setTimeout(() => setGestureHint(false), HINT_DURATION)
+  }, [])
 
   if (phase === 'running') {
     const found = arStatus === 'found'
+    const ctaVisible = Boolean(recognized) && !infoOpen && !photo
+    const modelLoading = found && currentModelState === 'loading'
     return (
       <div className="ar-view" role="region" aria-label="Câmera com realidade aumentada">
         <LoadBoundary onError={() => handleFailed('error')}>
@@ -389,7 +462,11 @@ export default function Camera({ preferences }) {
         {(arStatus === 'searching' || arStatus === 'lost') && (
           <>
             <div className="ar-view__guide" aria-hidden="true" />
-            <div className="ar-view__lobito" aria-hidden="true">
+            {/* Com o botão "Saiba mais" no rodapé, o Lobito sobe para não cobri-lo. */}
+            <div
+              className={`ar-view__lobito${ctaVisible ? ' ar-view__lobito--raised' : ''}`}
+              aria-hidden="true"
+            >
               <Lobito pose="binoculars" size={64} />
               <p>Deixe a carta inteira e paradinha na tela.</p>
             </div>
@@ -407,6 +484,7 @@ export default function Camera({ preferences }) {
             <Icon name="close" size={20} />
           </button>
           <p className={`ar-view__status${found ? ' is-found' : ''}`} aria-hidden="true">
+            {modelLoading && !photoFailed && <span className="ar-view__spinner" />}
             {photoFailed
               ? 'A foto falhou. Tente de novo.'
               : shortStatus(arStatus, recognized, currentModelState)}
@@ -444,7 +522,14 @@ export default function Camera({ preferences }) {
             </div>
           )}
         </div>
-        {recognized && !infoOpen && !photo && (
+        {gestureHint && found && !infoOpen && !photo && (
+          // Leitores de tela já recebem a mesma orientação pelo status.
+          <p className="ar-view__hint" aria-hidden="true">
+            <Icon name="rotateRight" size={18} />
+            Arraste para girar · dois dedos para aproximar
+          </p>
+        )}
+        {ctaVisible && (
           // Ação principal depois do reconhecimento: no rodapé, ao alcance do
           // polegar, com o nome do animal para deixar claro o que será aberto.
           <button

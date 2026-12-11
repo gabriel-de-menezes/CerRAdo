@@ -5,6 +5,17 @@ import { arError } from './arLifecycle'
 
 const isAborted = (error) => error?.arKind === 'aborted'
 
+// Lente da câmera. O MindAR supõe 45° no eixo vertical da imagem, seja ele
+// o lado maior (celular em pé) ou o menor (deitado): a "lente" muda quando o
+// aparelho gira, e em pé fica bem mais fechada que a dos celulares. O que está
+// no plano da carta sai certo de qualquer jeito, mas o animal, que fica em pé
+// sobre ela, sai esticado ou deslocado. Aqui a lente é a mesma nas duas
+// orientações: ~64° no lado maior, como a câmera principal dos celulares
+// (equivalente a ~26 mm) e as webcams comuns.
+const CAMERA_FOV_LONG_SIDE = (64 * Math.PI) / 180
+const NEAR = 10
+const FAR = 100000
+
 function disposeTensor(tensor) {
   if (tensor && !tensor.isDisposed) tensor.dispose()
 }
@@ -27,10 +38,31 @@ export class SessionController extends Controller {
     this._inFrame = false
     this._waits = new Set()
     this.onError = onError
+    this._useCameraLens()
     this.worker.onerror = (event) => {
       event.preventDefault?.()
       this._rejectWaits(arError('error', event))
     }
+  }
+
+  // Refaz a matriz da câmera com a lente fixa. Precisa vir antes de
+  // loadTargets: o rastreador e o worker recebem a projeção ali.
+  _useCameraLens() {
+    const width = this.inputWidth
+    const height = this.inputHeight
+    const f = Math.max(width, height) / 2 / Math.tan(CAMERA_FOV_LONG_SIDE / 2)
+    this.projectionTransform = [
+      [f, 0, width / 2],
+      [0, f, height / 2],
+      [0, 0, 1],
+    ]
+    this.projectionMatrix = this._glProjectionMatrix({
+      projectionTransform: this.projectionTransform,
+      width,
+      height,
+      near: NEAR,
+      far: FAR,
+    })
   }
 
   // Versão síncrona de addImageTargets: recebe o .mind já baixado e validado.

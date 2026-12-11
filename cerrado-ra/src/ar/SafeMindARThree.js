@@ -18,7 +18,11 @@ const invisibleMatrix = new Matrix4().set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // - inicializa o rastreamento com o .mind já validado, sem executores async,
 //   propagando falhas e conferindo o encerramento entre etapas;
 // - o controlador (SessionController) é dono dos tensors e do worker da sessão;
-// - remove só o listener de resize e o <style> que o construtor original cria.
+// - remove só o listener de resize e o <style> que o construtor original cria;
+// - recria o rastreamento quando a imagem da câmera muda de formato (o
+//   celular virou): o original fica preso às dimensões do início e tenta
+//   compensar girando sempre +90°, o que deixava o modelo esticado e fora
+//   do lugar (e de cabeça para baixo, conforme o lado para onde se gira).
 //
 // Sobre o listener: o construtor faz
 //   window.addEventListener('resize', this.resize.bind(this))
@@ -59,6 +63,9 @@ export class SafeMindARThree extends MindARThree {
     this._ownStyle = insertedStyle()
     this._disposed = false
     this._pendingStream = null
+    this._targetBuffer = null
+    this._restarting = false
+    this._onVideoResize = () => this._restartIfReshaped()
     this.onError = null
 
     if (typeof ResizeObserver === 'function') {
@@ -69,9 +76,23 @@ export class SafeMindARThree extends MindARThree {
 
   // O resize original lê this.controller, que ainda não existe enquanto só a
   // câmera foi aberta; depois do dispose não há mais nada a ajustar.
+  //
+  // A tela costuma mudar de tamanho (celular virou) antes de o vídeo avisar
+  // que mudou de formato; e nem todo navegador avisa. Se o formato já não
+  // bate com o do rastreamento, ele é recomeçado aqui mesmo, com o modelo
+  // escondido, em vez de desenhar um quadro esticado.
   resize() {
     if (this._disposed || !this.controller || !this.video?.videoWidth) return
+    if (!this._restarting && this._reshaped()) {
+      this._restartIfReshaped()
+      return
+    }
     super.resize()
+  }
+
+  _reshaped() {
+    const { controller, video } = this
+    return controller.inputWidth !== video.videoWidth || controller.inputHeight !== video.videoHeight
   }
 
   // targetBuffer: conteúdo do .mind já baixado e validado.
@@ -156,11 +177,25 @@ export class SafeMindARThree extends MindARThree {
     this._throwIfDisposed()
     video.setAttribute('width', video.videoWidth)
     video.setAttribute('height', video.videoHeight)
+    // Dispara quando as dimensões da imagem mudam (ex.: o celular virou).
+    video.addEventListener('resize', this._onVideoResize)
   }
 
   // Equivalente a _startAR de three.js (1.2.5) com o buffer já validado.
   async _startAR(targetBuffer) {
     this._throwIfDisposed()
+    this._targetBuffer = targetBuffer
+    this._createController()
+
+    // Deixa o navegador processar saída de página/tempo limite antes do aquecimento.
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    this._throwIfDisposed()
+
+    this._runController()
+  }
+
+  // Controlador para as dimensões atuais do vídeo, com os alvos carregados.
+  _createController() {
     const video = this.video
     const controller = new SessionController({
       inputWidth: video.videoWidth,
@@ -170,9 +205,13 @@ export class SafeMindARThree extends MindARThree {
       warmupTolerance: this.warmupTolerance,
       missTolerance: this.missTolerance,
       maxTrack: this.maxTrack,
-      onUpdate: (data) => this._onControllerUpdate(data),
+      // Só o controlador atual fala com a cena: um antigo, ainda terminando
+      // o último quadro depois de substituído, é ignorado.
+      onUpdate: (data) => {
+        if (this.controller === controller) this._onControllerUpdate(data)
+      },
       onError: (error) => {
-        if (!this._disposed) this.onError?.(error)
+        if (!this._disposed && this.controller === controller) this.onError?.(error)
       },
     })
     // A partir daqui o dispose() alcança o controlador e seus recursos.
@@ -181,7 +220,7 @@ export class SafeMindARThree extends MindARThree {
 
     this.resize()
 
-    const { dimensions: imageTargetDimensions } = controller.loadTargets(targetBuffer)
+    const { dimensions: imageTargetDimensions } = controller.loadTargets(this._targetBuffer)
 
     this.postMatrixs = []
     for (let i = 0; i < imageTargetDimensions.length; i++) {
@@ -198,17 +237,50 @@ export class SafeMindARThree extends MindARThree {
       postMatrix.compose(position, quaternion, scale)
       this.postMatrixs.push(postMatrix)
     }
+    return controller
+  }
 
-    // Deixa o navegador processar saída de página/tempo limite antes do aquecimento.
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    this._throwIfDisposed()
-
+  _runController() {
+    const controller = this.controller
     controller.dummyRun(this.video)
     this._throwIfDisposed()
     this.ui.hideLoading()
     this.ui.showScanning()
-
     controller.processVideo(this.video)
+  }
+
+  // O vídeo mudou de formato (o celular virou): esconde o que estava na carta
+  // e recomeça o rastreamento nas dimensões novas, sem fechar a câmera.
+  _restartIfReshaped() {
+    const video = this.video
+    const controller = this.controller
+    if (this._disposed || this._restarting || !controller || !video?.videoWidth) return
+    if (!this._reshaped()) return
+    this._restarting = true
+    let restarted = false
+    try {
+      this.anchors.forEach((anchor) => {
+        anchor.group.visible = false
+        anchor.group.matrix = invisibleMatrix
+        if (anchor.visible) {
+          anchor.visible = false
+          anchor.onTargetLost?.()
+        }
+      })
+      controller.dispose()
+      video.setAttribute('width', video.videoWidth)
+      video.setAttribute('height', video.videoHeight)
+      this._createController()
+      this._runController()
+      restarted = true
+    } catch (error) {
+      if (!this._disposed && error?.arKind !== 'aborted') this.onError?.(error)
+    } finally {
+      this._restarting = false
+    }
+    // Girou de novo enquanto recomeçava: confere outra vez (só se deu certo,
+    // para uma falha não virar uma repetição sem fim).
+    if (restarted && !this._disposed && this._reshaped()) this._restartIfReshaped()
   }
 
   // onUpdate de three.js (1.2.5), sem mudanças.
@@ -292,6 +364,7 @@ export class SafeMindARThree extends MindARThree {
     this._pendingStream = null
     const video = this.video
     if (!video) return
+    video.removeEventListener('resize', this._onVideoResize)
     stopStream(video.srcObject)
     video.pause()
     video.srcObject = null

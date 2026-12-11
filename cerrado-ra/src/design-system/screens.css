@@ -1588,11 +1588,6 @@ html[data-contrast='high'] .trail__scene {
   background: rgba(0, 0, 0, 0.65);
 }
 
-.ar-view__icon[aria-expanded='true'] {
-  background: var(--paper);
-  color: var(--ink);
-}
-
 .ar-view__icon:disabled {
   opacity: 0.5;
   cursor: progress;
@@ -1622,18 +1617,131 @@ html[data-contrast='high'] .trail__scene {
   gap: 0.375rem;
 }
 
-/* Moldura da carta enquanto ela não é reconhecida. */
+/* Moldura da carta enquanto ela não é reconhecida: um visor com cantos
+   marcados, o resto da imagem um pouco mais escuro e uma linha de varredura
+   dourada que desce e sobe devagar (some com "reduzir movimento"). */
 .ar-view__guide {
+  --corner: rgba(243, 235, 221, 0.95);
+  --len: clamp(1.5rem, 9vw, 2.5rem);
+  --thick: 4px;
   position: absolute;
   top: 50%;
   left: 50%;
   z-index: 1;
-  width: min(62vw, 42dvh);
+  width: min(62vw, 42vh);
   aspect-ratio: 5 / 7;
-  border: 3px dashed rgba(243, 235, 221, 0.85);
-  border-radius: 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--corner), var(--corner)) top left / var(--len) var(--thick),
+    linear-gradient(var(--corner), var(--corner)) top left / var(--thick) var(--len),
+    linear-gradient(var(--corner), var(--corner)) top right / var(--len) var(--thick),
+    linear-gradient(var(--corner), var(--corner)) top right / var(--thick) var(--len),
+    linear-gradient(var(--corner), var(--corner)) bottom left / var(--len) var(--thick),
+    linear-gradient(var(--corner), var(--corner)) bottom left / var(--thick) var(--len),
+    linear-gradient(var(--corner), var(--corner)) bottom right / var(--len) var(--thick),
+    linear-gradient(var(--corner), var(--corner)) bottom right / var(--thick) var(--len);
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 0 0 1px rgba(243, 235, 221, 0.3),
+    0 0 0 100vmax rgba(0, 0, 0, 0.22);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+@supports (height: 1dvh) {
+  .ar-view__guide {
+    width: min(62vw, 42dvh);
+  }
+}
+
+.ar-view__guide::after {
+  content: '';
+  position: absolute;
+  top: 4%;
+  right: 8%;
+  left: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(242, 207, 99, 0.95), transparent);
+  box-shadow: 0 0 12px 1px rgba(242, 207, 99, 0.55);
+  animation: ar-scan 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes ar-scan {
+  to {
+    top: 96%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-view__guide::after {
+    display: none;
+  }
+}
+
+/* Dica dos gestos, logo abaixo da barra: aparece uma vez e some sozinha. */
+.ar-view__hint {
+  position: absolute;
+  top: calc(max(env(safe-area-inset-top), 0.5rem) + 3.75rem);
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: var(--step--1);
+  font-weight: 600;
+  line-height: 1.3;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: ar-hint 4s ease both;
+}
+
+/* Sem animação, a dica fica visível e sai pelo tempo (Camera.jsx): com a
+   regra global de movimento reduzido, o fim da animação a esconderia na hora. */
+@media (prefers-reduced-motion: reduce) {
+  .ar-view__hint {
+    animation: none !important;
+  }
+}
+
+@keyframes ar-hint {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Modelo 3D carregando: anel girando antes do nome, na barra. */
+.ar-view__spinner {
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: ar-spin 0.8s linear infinite;
+}
+
+@keyframes ar-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
 
 /* Chamada para as informações do animal reconhecido. É a ação principal da
@@ -1674,7 +1782,8 @@ html[data-contrast='high'] .trail__scene {
 }
 
 .ar-view__cta:active {
-  transform: translateX(-50%) scale(0.97);
+  /* scale, e não transform: a animação de entrada fixa o transform. */
+  scale: 0.97;
 }
 
 .ar-view__cta:focus-visible {
@@ -1740,8 +1849,12 @@ html[data-contrast='high'] .trail__scene {
   }
 }
 
-/* Painel de informações: não modal, ocupa só a parte de baixo. */
+/* Painel de informações: não modal. Abre na metade de baixo (o animal
+   continua à vista) e a alça o leva para quase a tela toda, deixando a barra
+   do alto (fechar câmera) aparecendo. Tudo rola junto; o cabeçalho gruda. */
 .ar-sheet {
+  --sheet-half: 60vh;
+  --sheet-full: calc(100vh - 3.75rem);
   position: absolute;
   right: 0;
   bottom: 0;
@@ -1749,65 +1862,281 @@ html[data-contrast='high'] .trail__scene {
   z-index: 3;
   display: flex;
   flex-direction: column;
-  /* Metade de baixo no máximo: o modelo, no centro, continua à vista. */
-  max-height: 45dvh;
+  height: var(--sheet-half);
   border-top: 3px solid var(--dourado);
-  border-radius: 10px 10px 0 0;
+  border-radius: 18px 18px 0 0;
   background: var(--paper-raised);
   color: var(--ink);
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.35);
+  transition: height 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: ar-sheet-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-.ar-sheet__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem 1rem;
-  padding: 1rem max(env(safe-area-inset-right), 1.25rem) 0.75rem
-    max(env(safe-area-inset-left), 1.25rem);
-  border-bottom: 1px solid var(--rule);
+@supports (height: 1dvh) {
+  .ar-sheet {
+    --sheet-half: 60dvh;
+    --sheet-full: calc(100dvh - 3.75rem - env(safe-area-inset-top));
+  }
 }
 
-.ar-sheet__title {
-  font-size: var(--step-3);
-  line-height: 1.2;
+.ar-sheet[data-size='full'] {
+  height: var(--sheet-full);
 }
 
-.ar-sheet__latin {
-  font-family: var(--font-display);
-  color: var(--ink-soft);
+/* Durante o arraste a altura segue o dedo, sem atraso. */
+.ar-sheet[data-dragging] {
+  transition: none;
 }
 
-.ar-sheet__close {
-  margin-right: -0.5rem;
+@keyframes ar-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
 }
 
-.ar-sheet__body {
+/* Alça: tocar alterna os tamanhos; arrastar escolhe (ou fecha, bem embaixo). */
+.ar-sheet__handle {
   display: grid;
-  gap: 1rem;
-  padding: 1rem max(env(safe-area-inset-right), 1.25rem) max(env(safe-area-inset-bottom), 1.25rem)
-    max(env(safe-area-inset-left), 1.25rem);
+  flex: none;
+  place-items: center;
+  width: 100%;
+  /* Área de toque confortável; o traço visível continua pequeno. */
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+
+.ar-sheet__handle:active {
+  cursor: grabbing;
+}
+
+.ar-sheet__handle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.ar-sheet__grip {
+  width: 2.75rem;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--rule-control);
+}
+
+.ar-sheet__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
 
+/* Cabeçalho compacto: nome, nome científico e o X; gruda no alto ao rolar. */
+.ar-sheet__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 max(env(safe-area-inset-right), 1.25rem) 0.75rem
+    max(env(safe-area-inset-left), 1.25rem);
+  border-bottom: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+
+.ar-sheet__heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ar-sheet__title {
+  font-size: var(--step-3);
+  line-height: 1.1;
+}
+
+.ar-sheet__latin {
+  margin-top: 0.125rem;
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.ar-sheet__close {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+  border: 1px solid var(--rule-control);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.ar-sheet__close:hover {
+  background: var(--hover);
+}
+
+.ar-sheet__body {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem max(env(safe-area-inset-right), 1.25rem)
+    calc(max(env(safe-area-inset-bottom), 1.25rem) + 0.5rem) max(env(safe-area-inset-left), 1.25rem);
+}
+
 .ar-sheet__body p {
+  line-height: 1.55;
   color: var(--ink-brown);
 }
 
+.ar-sheet .narration {
+  margin-top: 0;
+}
+
+/* Ilustração da carta com o selo de conservação por cima. */
+.ar-sheet__hero {
+  position: relative;
+}
+
+.ar-sheet__plate .plate__crop {
+  border-radius: 12px;
+}
+
+.ar-sheet__status {
+  --status: var(--rule-control);
+  position: absolute;
+  bottom: 0.625rem;
+  left: 0.625rem;
+  display: grid;
+  max-width: calc(100% - 1.25rem);
+  padding: 0.375rem 0.75rem;
+  border-left: 5px solid var(--status);
+  border-radius: 10px;
+  background: var(--paper-raised);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.ar-sheet__body .ar-sheet__status {
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.ar-sheet__status--ok {
+  --status: var(--oliva);
+}
+
+.ar-sheet__status--near {
+  --status: var(--dourado);
+}
+
+.ar-sheet__status--risk {
+  --status: var(--terracota);
+}
+
+.ar-sheet__status-label {
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.ar-sheet__body .ar-sheet__lead {
+  font-size: var(--step-1);
+  color: var(--ink);
+}
+
+/* Alimentação e habitat em cartõezinhos lado a lado (empilham no estreito). */
+.ar-sheet__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+}
+
+.ar-sheet__facts > div {
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.ar-sheet__facts dt {
+  font-size: var(--step--2);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ocre);
+}
+
+.ar-sheet__facts dd {
+  margin: 0.25rem 0 0;
+  line-height: 1.45;
+  color: var(--ink-brown);
+}
+
+.ar-sheet__highlight {
+  padding: 0.875rem 1rem;
+  border-left: 4px solid var(--dourado);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dourado) 14%, var(--paper-raised));
+}
+
 .ar-sheet__subtitle {
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.5rem;
   font-size: var(--step-1);
 }
 
-.ar-sheet__source {
-  font-size: var(--step--1);
+/* Curiosidades em cartões, com o losango dourado da lista do guia. */
+.ar-sheet__curious li {
+  padding: 0.625rem 0.875rem 0.625rem 2rem;
+  border-radius: 12px;
+  background: var(--paper);
+  line-height: 1.5;
+}
+
+.ar-sheet__curious li + li {
+  margin-top: 0.5rem;
+}
+
+.ar-sheet__curious li::before {
+  top: 1.05em;
+  left: 0.85rem;
+}
+
+.ar-sheet__footer {
+  display: grid;
+  justify-items: start;
+  gap: 0.625rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.ar-sheet__footer .button {
+  margin-top: 0.75rem;
 }
 
 .ar-sheet__body .ar-sheet__source {
+  font-size: var(--step--1);
   color: var(--ink-soft);
+}
+
+/* Tela larga: o painel fica centralizado, na largura de leitura. */
+@media (min-width: 48rem) {
+  .ar-sheet {
+    width: min(42rem, 100%);
+    margin: 0 auto;
+  }
 }
 
 /* Prévia da foto: acima do painel, com rolagem própria. */
@@ -1871,7 +2200,8 @@ html[data-contrast='high'] .trail__scene {
   }
 }
 
-/* Celular deitado: painéis à direita para não cobrir a carta. */
+/* Celular deitado: painéis à direita para não cobrir a carta. O painel de
+   informações já ocupa a altura toda (abaixo da barra) e dispensa a alça. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .ar-sheet,
   .ar-photo {
@@ -1882,6 +2212,22 @@ html[data-contrast='high'] .trail__scene {
     max-height: 72dvh;
     border-radius: 10px 0 0 0;
     transform: none;
+  }
+
+  .ar-sheet,
+  .ar-sheet[data-size='full'] {
+    height: var(--sheet-full);
+    max-height: none;
+    margin: 0;
+    border-radius: 18px 0 0 0;
+  }
+
+  .ar-sheet__handle {
+    display: none;
+  }
+
+  .ar-sheet__head {
+    padding-top: 0.75rem;
   }
 
   .ar-photo__image {
@@ -2280,6 +2626,7 @@ html[data-contrast='high'] .trail__scene {
 .ar-view__lobito {
   position: absolute;
   bottom: calc(1rem + env(safe-area-inset-bottom));
+  transition: bottom 200ms ease;
   left: 1rem;
   z-index: 2;
   display: flex;
@@ -2287,6 +2634,11 @@ html[data-contrast='high'] .trail__scene {
   gap: 0.5rem;
   max-width: min(20rem, calc(100% - 2rem));
   pointer-events: none;
+}
+
+/* Com o botão "Saiba mais" no rodapé, sobe para ficar acima dele. */
+.ar-view__lobito--raised {
+  bottom: calc(max(env(safe-area-inset-bottom), 1.25rem) + 4.5rem);
 }
 
 .ar-view__lobito p {

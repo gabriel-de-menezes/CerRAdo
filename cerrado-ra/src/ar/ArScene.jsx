@@ -3,13 +3,31 @@ import * as THREE from 'three'
 import { createGltfLoader } from '../lib/gltf'
 import { loadArTarget } from '../lib/arTarget'
 import { arError, classifyArError, withTimeout } from './arLifecycle'
+import { createContactShadowKit } from './contactShadow'
 import { setupGestures } from './gestures'
 import { createPlaceholderKit } from './placeholder'
-import { fitModelOnCard, MODEL_PIVOT_ROTATION_X } from './pose'
+import { fitModelOnCard, MODEL_PIVOT_ROTATION_X, presentYaw } from './pose'
 import { SafeMindARThree } from './SafeMindARThree'
 
 const MODEL_TIMEOUT = 45000
 const TARGET_TIMEOUT = 20000
+// O reconhecimento das cartas (TensorFlow.js) divide a placa de vídeo com o
+// 3D: acima de 2x a diferença não aparece na tela, mas pesa no celular.
+const MAX_PIXEL_RATIO = 2
+// Entrada do animal ao reconhecer a carta: cresce de leve, em ~0,4 s. Só
+// quando a carta estava fora há um tempo (não a cada piscada do rastreamento).
+const POP_DURATION = 420
+const POP_AFTER_LOST = 1200
+
+const prefersReducedMotion = () =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+
+// 0 -> 1 com um leve passo além do fim (easeOutBack suave).
+function popScale(t) {
+  const k = 1.4
+  const u = t - 1
+  return 0.6 + 0.4 * (1 + (k + 1) * u * u * u + k * u * u)
+}
 
 function disposeObject(root) {
   root.traverse((object) => {
@@ -65,8 +83,6 @@ function captureFrame(container, video, renderer, scene, camera) {
 // onRecognized(id): carta reconhecida (qualquer uma das compiladas).
 // onModelState(id, estado): loading | ready | placeholder | error, só para a
 //   carta atual e visível.
-// onModelShown(id): o GLB real carregou e a carta está visível (álbum).
-//   A forma neutra nunca conta.
 // Falhas da sessão enviadas por onFailed: veja classifyArError. Falha no
 // modelo não fecha a câmera: vira onModelState('error') e é tentada de novo
 // quando a carta voltar a ser reconhecida.
@@ -76,7 +92,6 @@ export default function ArScene({
   onFailed,
   onRecognized,
   onModelState,
-  onModelShown,
   controlsRef,
 }) {
   const containerRef = useRef(null)
@@ -89,9 +104,8 @@ export default function ArScene({
       onFailed,
       onRecognized,
       onModelState,
-      onModelShown,
     }
-  }, [onStatus, onFailed, onRecognized, onModelState, onModelShown])
+  }, [onStatus, onFailed, onRecognized, onModelState])
 
   useEffect(() => {
     const container = containerRef.current
@@ -103,6 +117,9 @@ export default function ArScene({
     let mindar = null
     let gestureControls = null
     let placeholders = null
+    let shadows = null
+    // Sombras de contato na cena: recursos do kit, liberados só por shadows.dispose().
+    const shadowMeshes = []
     // Formas neutras na cena: recursos do kit, liberados só por placeholders.dispose().
     const placeholderMeshes = []
     let loader = null
@@ -112,7 +129,6 @@ export default function ArScene({
     // Uma falha remove a entrada, para tentar de novo no próximo reconhecimento.
     const models = new Map()
     const timers = new Set()
-    const shown = new Set()
     const clock = new THREE.Clock()
     let activeId = null
 
@@ -137,6 +153,8 @@ export default function ArScene({
       models.clear()
       placeholderMeshes.forEach((mesh) => mesh.removeFromParent())
       placeholderMeshes.length = 0
+      shadowMeshes.forEach((mesh) => mesh.removeFromParent())
+      shadowMeshes.length = 0
       if (mindar) {
         mindar.dispose()
         disposeObject(mindar.scene)
@@ -144,6 +162,8 @@ export default function ArScene({
       }
       placeholders?.dispose()
       placeholders = null
+      shadows?.dispose()
+      shadows = null
       slots.clear()
       container.replaceChildren()
     }
@@ -176,13 +196,7 @@ export default function ArScene({
     }
 
     const announceReady = (id) => {
-      if (!isCurrent(id)) return
-      callbacks().onModelState?.(id, 'ready')
-      // Só conta para o álbum com o modelo real carregado e a carta reconhecida.
-      if (!shown.has(id)) {
-        shown.add(id)
-        callbacks().onModelShown?.(id)
-      }
+      if (isCurrent(id)) callbacks().onModelState?.(id, 'ready')
     }
 
     // GLB carregado só quando a carta é reconhecida, uma vez por sessão.
@@ -223,12 +237,22 @@ export default function ArScene({
               if ('roughness' in material) material.roughness = 1
             })
           })
-          const fit = fitModelOnCard(new THREE.Box3().setFromObject(model))
-          if (!fit) {
+          // Pegada do animal de frente (para a sombra) e, já virado em três
+          // quartos, a caixa que precisa caber na carta.
+          const upright = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3())
+          const yaw = presentYaw(upright)
+          model.rotation.y += yaw
+          const bounds = new THREE.Box3().setFromObject(model)
+          const fit = fitModelOnCard(bounds)
+          if (!fit || !Number.isFinite(upright.x) || !Number.isFinite(upright.z)) {
             disposeObject(model)
             failModel()
             return
           }
+          const shadow = shadows.create(upright.x * fit.scale, upright.z * fit.scale)
+          shadow.rotation.y = yaw
+          shadowMeshes.push(shadow)
+          slots.get(target.id).pivot.add(shadow)
           model.scale.multiplyScalar(fit.scale)
           model.position.set(
             model.position.x * fit.scale + fit.position.x,
@@ -258,6 +282,12 @@ export default function ArScene({
     const handleFound = (target) => {
       if (disposed) return
       activeId = target.id
+      const slot = slots.get(target.id)
+      const now = performance.now()
+      if (slot && !prefersReducedMotion() && (slot.lostAt === null || now - slot.lostAt > POP_AFTER_LOST)) {
+        slot.popStart = now
+        slot.pivot.scale.setScalar(popScale(0))
+      }
       callbacks().onRecognized?.(target.id)
       if (!target.modelUrl) {
         callbacks().onModelState?.(target.id, 'placeholder')
@@ -276,6 +306,8 @@ export default function ArScene({
     }
 
     const handleLost = (target) => {
+      const slot = slots.get(target.id)
+      if (slot) slot.lostAt = performance.now()
       if (disposed || activeId !== target.id) return
       callbacks().onStatus?.('lost')
     }
@@ -316,13 +348,19 @@ export default function ArScene({
       }
 
       const { renderer, scene, camera } = mindar
-      scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b5a3a, 1.1))
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1)
-      keyLight.position.set(0, -1, 2)
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
+      // A cena está no espaço da câmera (+Y = alto da tela, +Z = rumo a quem
+      // olha). A luz principal vem de cima, um pouco de lado e da frente, como
+      // luz do dia: ilumina o dorso, que é o mais visto, e dá volume. Antes ela
+      // vinha de baixo e deixava o dorso escuro e o modelo achatado.
+      scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b5a3a, 1.05))
+      const keyLight = new THREE.DirectionalLight(0xfff8ee, 1.15)
+      keyLight.position.set(0.7, 1.6, 1.4)
       scene.add(keyLight)
 
       loader = createGltfLoader()
       placeholders = createPlaceholderKit()
+      shadows = createContactShadowKit()
 
       // âncora (carta, Z para fora) > conteúdo (gestos) > pivô (Y-up -> +Z) > modelo
       targets.forEach((target) => {
@@ -334,12 +372,15 @@ export default function ArScene({
           const mesh = placeholders.create()
           placeholderMeshes.push(mesh)
           pivot.add(mesh)
+          const shadow = shadows.create(0.46, 0.4)
+          shadowMeshes.push(shadow)
+          pivot.add(shadow)
         }
         content.add(pivot)
         anchor.group.add(content)
         anchor.onTargetFound = () => handleFound(target)
         anchor.onTargetLost = () => handleLost(target)
-        slots.set(target.id, { anchor, content, pivot })
+        slots.set(target.id, { anchor, content, pivot, lostAt: null, popStart: null })
       })
 
       gestureControls = setupGestures(
@@ -357,8 +398,24 @@ export default function ArScene({
         return
       }
       if (disposed) return
+      // Sem carta à vista não há o que desenhar: a tela é limpa uma vez e o
+      // 3D descansa, deixando a placa de vídeo para o reconhecimento.
+      let clearedEmpty = false
       renderer.setAnimationLoop(() => {
         const delta = clock.getDelta()
+        if (!mindar.anchors.some((anchor) => anchor.visible)) {
+          if (!clearedEmpty) renderer.render(scene, camera)
+          clearedEmpty = true
+          return
+        }
+        clearedEmpty = false
+        const now = performance.now()
+        slots.forEach((slot) => {
+          if (slot.popStart == null) return
+          const t = Math.min(1, (now - slot.popStart) / POP_DURATION)
+          slot.pivot.scale.setScalar(t >= 1 ? 1 : popScale(t))
+          if (t >= 1) slot.popStart = null
+        })
         models.forEach((entry) => entry.mixer?.update(delta))
         renderer.render(scene, camera)
       })
