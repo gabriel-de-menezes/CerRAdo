@@ -70,6 +70,9 @@ export function setupGestures(domElement, target, options = {}) {
   domElement.addEventListener('pointermove', onPointerMove)
   domElement.addEventListener('pointerup', onPointerEnd)
   domElement.addEventListener('pointercancel', onPointerEnd)
+  // O sistema pode tomar o toque (notificação, gesto de borda) sem pointerup:
+  // sem isto o dedo ficaria "preso" e o giro e o zoom sairiam errados.
+  domElement.addEventListener('lostpointercapture', onPointerEnd)
 
   return {
     cleanup: () => {
@@ -77,6 +80,7 @@ export function setupGestures(domElement, target, options = {}) {
       domElement.removeEventListener('pointermove', onPointerMove)
       domElement.removeEventListener('pointerup', onPointerEnd)
       domElement.removeEventListener('pointercancel', onPointerEnd)
+      domElement.removeEventListener('lostpointercapture', onPointerEnd)
       pointers.clear()
     },
     resetTransform,

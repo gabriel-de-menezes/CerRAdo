@@ -1,8 +1,9 @@
 import { useSpeech } from '../hooks/useSpeech'
 import Icon from './Icon'
 
-// Leitura em voz alta da ficha com a voz sintetizada do navegador. As
-// legendas repetem exatamente o trecho que está sendo lido.
+// Leitura em voz alta da ficha: áudios gravados com voz neural, com a voz
+// sintetizada do navegador como reserva (useSpeech). As legendas repetem
+// exatamente o trecho que está sendo lido.
 export default function Narration({ segments, preferences, label = 'Ouvir a ficha' }) {
   const { muted, narrationVolume, captions } = preferences
   const speech = useSpeech({ volume: narrationVolume, muted })

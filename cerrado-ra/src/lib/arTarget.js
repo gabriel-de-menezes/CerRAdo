@@ -26,23 +26,49 @@ export function inspectTargetBuffer(buffer, contentType = '') {
   return 'available'
 }
 
+// O .mind é baixado inteiro uma vez por carregamento do app e fica guardado:
+// reabrir a câmera não baixa de novo (são ~2,8 MB, pesados no 4G).
+let cachedTarget = null
+
 // Baixa o alvo e devolve { status, buffer }. status: available | missing | invalid | outdated
 export async function loadArTarget(signal) {
   if (!AR_TARGET_IN_BUILD) return { status: 'missing', buffer: null }
+  if (cachedTarget) return cachedTarget
   try {
     const response = await fetch(AR_TARGET_URL, { signal })
     if (!response.ok) return { status: 'missing', buffer: null }
     const buffer = await response.arrayBuffer()
-    const status = inspectTargetBuffer(buffer, response.headers.get('content-type') || '')
-    return { status, buffer: status === 'available' ? buffer : null }
+    return keep(buffer, response.headers.get('content-type') || '')
   } catch (error) {
     if (error?.name === 'AbortError') throw error
     return { status: 'missing', buffer: null }
   }
 }
 
-// Confirma que o alvo existe no servidor e é um .mind utilizável.
+function keep(buffer, contentType) {
+  const status = inspectTargetBuffer(buffer, contentType)
+  const result = { status, buffer: status === 'available' ? buffer : null }
+  if (status === 'available') cachedTarget = result
+  return result
+}
+
+// Confirma que o alvo existe no servidor e é um .mind utilizável, pedindo só
+// o começo do arquivo: o botão "Abrir câmera" aparece sem esperar os 2,8 MB.
+// Servidor que ignora o pedido parcial manda o arquivo inteiro, que já fica
+// guardado para a câmera.
 export async function verifyArTarget(signal) {
-  const { status } = await loadArTarget(signal)
-  return status === 'available' ? 'available' : 'missing'
+  if (!AR_TARGET_IN_BUILD) return 'missing'
+  if (cachedTarget) return 'available'
+  try {
+    const response = await fetch(AR_TARGET_URL, { signal, headers: { Range: 'bytes=0-63' } })
+    if (!response.ok) return 'missing'
+    const buffer = await response.arrayBuffer()
+    const contentType = response.headers.get('content-type') || ''
+    const status =
+      response.status === 206 ? inspectTargetBuffer(buffer, contentType) : keep(buffer, contentType).status
+    return status === 'available' ? 'available' : 'missing'
+  } catch (error) {
+    if (error?.name === 'AbortError') throw error
+    return 'missing'
+  }
 }
