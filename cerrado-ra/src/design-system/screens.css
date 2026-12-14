@@ -68,6 +68,18 @@
   border-top: 1px solid var(--rule);
 }
 
+/* Ao fim do tutorial a página rola até aqui e o título recebe o foco só para o
+   leitor de tela anunciar a trilha: respiro acima dele e sem contorno, como o
+   .page-title. */
+.trail__title {
+  scroll-margin-top: var(--space-4);
+}
+
+.trail__title:focus,
+.trail__title:focus-visible {
+  outline: none;
+}
+
 .trail__lead {
   margin-top: 0.25rem;
   color: var(--ink-brown);

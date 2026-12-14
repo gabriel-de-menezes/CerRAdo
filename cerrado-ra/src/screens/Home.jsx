@@ -24,12 +24,19 @@ export default function Home({ count, isUnlocked, starsOf, nextId, preferences }
   const closeTutorial = (started) => {
     markTutorialSeen()
     setTutorial(false)
-    if (started && next) {
-      window.location.hash = speciesHref('ficha', next.id)
-      return
-    }
-    // O tutorial some e o foco não pode ficar perdido: volta ao título da página.
-    requestAnimationFrame(() => document.querySelector('#conteudo h1')?.focus())
+    requestAnimationFrame(() => {
+      // "Começar" leva à trilha do safari, onde a pessoa escolhe o animal.
+      // Pular ou Esc só fecha: o foco volta ao título da página.
+      const target = started
+        ? document.getElementById('trilha-titulo')
+        : document.querySelector('#conteudo h1')
+      if (!target) return
+      target.focus({ preventScroll: true })
+      if (started) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+        target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+      }
+    })
   }
 
   return (
@@ -80,7 +87,7 @@ export default function Home({ count, isUnlocked, starsOf, nextId, preferences }
       </div>
 
       <section className="trail" aria-labelledby="trilha-titulo">
-        <h2 id="trilha-titulo" className="section-title trail__title">
+        <h2 id="trilha-titulo" className="section-title trail__title" tabIndex={-1}>
           A trilha do safari
         </h2>
         <p className="trail__lead">
