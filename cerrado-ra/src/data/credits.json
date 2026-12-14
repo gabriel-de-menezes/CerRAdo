@@ -1,35 +1,35 @@
 [
   {
     "asset": "Lobo-guará (Ilustração)",
-    "origem": "Wikimedia Commons",
+    "origem": "foto original no Wikimedia Commons",
     "autor": "Jonathan Wilkins",
     "licenca": "CC BY-SA 3.0",
     "link": "https://commons.wikimedia.org/wiki/File:Lobo_Guar%C3%A1_andando.jpg"
   },
   {
     "asset": "Tamanduá-bandeira (Ilustração)",
-    "origem": "Wikimedia Commons",
+    "origem": "foto original no Wikimedia Commons",
     "autor": "Malene Thyssen",
     "licenca": "CC BY-SA 3.0",
     "link": "https://commons.wikimedia.org/wiki/File:Myresluger2.jpg"
   },
   {
     "asset": "Seriema (Ilustração)",
-    "origem": "Wikimedia Commons",
+    "origem": "foto original no Wikimedia Commons",
     "autor": "Giles Laurent",
     "licenca": "CC BY-SA 4.0",
     "link": "https://commons.wikimedia.org/wiki/File:174_Red-legged_seriema_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg"
   },
   {
     "asset": "Onça-pintada (Ilustração)",
-    "origem": "Wikimedia Commons",
+    "origem": "foto original no Wikimedia Commons",
     "autor": "USFWS",
     "licenca": "Domínio público",
     "link": "https://commons.wikimedia.org/wiki/File:Standing_jaguar.jpg"
   },
   {
     "asset": "Sucuri (Ilustração)",
-    "origem": "Wikimedia Commons",
+    "origem": "foto original no Wikimedia Commons",
     "autor": "MKAMPIS",
     "licenca": "CC BY-SA 4.0",
     "link": "https://commons.wikimedia.org/wiki/File:Sucuri_verde.jpg"
@@ -38,36 +38,50 @@
     "asset": "Capivara (Ilustração)",
     "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
     "autor": "Equipe CerRAdo",
-    "licenca": "",
+    "licenca": "CC BY-SA 4.0",
     "link": ""
   },
   {
     "asset": "Ema (Ilustração)",
     "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
     "autor": "Equipe CerRAdo",
-    "licenca": "",
+    "licenca": "CC BY-SA 4.0",
     "link": ""
   },
   {
     "asset": "Anta (Ilustração)",
     "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
     "autor": "Equipe CerRAdo",
-    "licenca": "",
+    "licenca": "CC BY-SA 4.0",
     "link": ""
   },
   {
     "asset": "Carcará (Ilustração)",
     "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
     "autor": "Equipe CerRAdo",
-    "licenca": "",
+    "licenca": "CC BY-SA 4.0",
     "link": ""
   },
   {
     "asset": "Tatu-canastra (Ilustração)",
     "origem": "modelo 3D do projeto (gerado com Meshy AI), renderizado e triangulado em low poly",
     "autor": "Equipe CerRAdo",
-    "licenca": "",
+    "licenca": "CC BY-SA 4.0",
     "link": ""
+  },
+  {
+    "asset": "Modelos 3D dos animais",
+    "origem": "gerados com Meshy AI e otimizados com glTF-Transform",
+    "autor": "Equipe CerRAdo",
+    "licenca": "",
+    "link": "https://www.meshy.ai"
+  },
+  {
+    "asset": "Narração",
+    "origem": "voz neural pt-BR do Microsoft Edge, gerada com edge-tts",
+    "autor": "Microsoft",
+    "licenca": "",
+    "link": "https://github.com/rany2/edge-tts"
   },
   {
     "asset": "MindAR",
@@ -82,5 +96,19 @@
     "autor": "Ricardo Cabello (Mr.doob)",
     "licenca": "MIT",
     "link": "https://github.com/mrdoob/three.js"
+  },
+  {
+    "asset": "React",
+    "origem": "npm / GitHub",
+    "autor": "Meta Platforms, Inc.",
+    "licenca": "MIT",
+    "link": "https://github.com/facebook/react"
+  },
+  {
+    "asset": "TensorFlow.js",
+    "origem": "npm / GitHub",
+    "autor": "Google",
+    "licenca": "Apache 2.0",
+    "link": "https://github.com/tensorflow/tfjs"
   }
 ]

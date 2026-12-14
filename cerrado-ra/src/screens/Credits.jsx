@@ -3,9 +3,9 @@ import creditsData from '../data/credits.json'
 import { SPECIES_TOTAL } from '../lib/species'
 
 const TEAM_MEMBERS = [
-  { name: 'João Victor Rikio Enomoto', role: 'Gestão, documentação e interface' },
-  { name: 'Isaac Joaquim Barbosa Andrade', role: 'Modelagem 3D e desenvolvimento' },
-  { name: 'Gabriel de Menezes Paulino', role: 'Modelagem 3D e desenvolvimento' },
+  { name: 'Gabriel de Menezes Paulino', role: 'Desenvolvimento' },
+  { name: 'Isaac Joaquim Barbosa Andrade', role: 'Desenvolvimento' },
+  { name: 'João Victor Rikio Enomoto', role: 'Documentação e acompanhamento do projeto' },
 ]
 
 export default function Credits() {
@@ -58,7 +58,8 @@ export default function Credits() {
         <p>
           As ilustrações das cartas 01 a 05 foram adaptadas em estilo low poly a partir das fotos
           abaixo, seguindo as licenças originais. As cartas 06 a 10 foram feitas pela equipe a
-          partir dos modelos 3D do próprio projeto, no mesmo estilo.
+          partir dos modelos 3D do próprio projeto, no mesmo estilo. Todas as dez cartas são
+          distribuídas sob a licença CC BY-SA 4.0.
         </p>
         <ul className="attribution-list">
           {creditsData.map((item) => (
@@ -83,8 +84,19 @@ export default function Credits() {
           Voz e sons
         </h2>
         <p>
-          A leitura das fichas usa a voz do seu navegador. O som ambiente e os efeitos são criados
-          no próprio aparelho.
+          A leitura das fichas usa narrações gravadas com voz neural. Se um trecho ainda não tiver
+          áudio, ele é lido pela voz do seu navegador. O som ambiente e os efeitos são criados no
+          próprio aparelho.
+        </p>
+      </section>
+
+      <section className="credits-section" aria-labelledby="licenca">
+        <h2 id="licenca" className="section-title">
+          Licença
+        </h2>
+        <p>
+          O código do CerRAdo é distribuído sob a licença MIT, e as cartas sob a licença CC BY-SA
+          4.0. Bibliotecas e materiais de terceiros seguem as próprias licenças, indicadas acima.
         </p>
       </section>
     </Page>

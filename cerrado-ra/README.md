@@ -2,7 +2,7 @@
 
 Aplicação web em React + Vite + Three.js + MindAR, desenvolvida para o Projeto Aplicado V (UnDF · 2026.2).
 
-O CerRAdo é um safari pelos bichos do Cerrado, pensado para crianças de 9 a 12 anos, em sala de aula ou em casa. O **Lobito**, um lobo-guará com roupa de safári, guia a criança por uma trilha de dez animais: em cada parada ela conhece o animal em 3D, aprende sobre ele numa lição curta e encara um desafio de cinco perguntas. Acertando pelo menos três, a figurinha do animal vai para o álbum. Com as cartas impressas, a câmera mostra o animal em realidade aumentada sobre a mesa.
+O CerRAdo é um safari pelos bichos do Cerrado, pensado para crianças de cerca de 6 a 12 anos, em sala de aula ou em casa. O **Lobito**, um lobo-guará com roupa de safári, guia a criança por uma trilha de dez animais: em cada parada ela conhece o animal em 3D, aprende sobre ele numa lição curta e encara um desafio de cinco perguntas. Acertando pelo menos três, a figurinha do animal vai para o álbum. Com as cartas impressas, a câmera mostra o animal em realidade aumentada sobre a mesa.
 
 | Recurso | Situação nesta versão |
 |---------|-----------------------|
@@ -10,14 +10,14 @@ O CerRAdo é um safari pelos bichos do Cerrado, pensado para crianças de 9 a 12
 | Reconhecimento das cartas pela câmera | As 10 cartas, compiladas em `public/targets/cartas.mind` |
 | Modelo 3D (lição, galeria e câmera) | As 10 espécies (`public/models/*.glb`) |
 | Lobito (tutorial e falas pelo app) | Em todas as telas principais |
-| Leitura em voz alta | Voz sintetizada pelo navegador (Web Speech), quando suportada |
+| Leitura em voz alta | Narrações gravadas em voz neural (`public/narracao/*.mp3`); a voz do navegador (Web Speech) cobre trechos sem áudio |
 | Som ambiente e efeitos | Sintetizados no aparelho com Web Audio; desligados por padrão |
 | Animações dos modelos | Pendentes (o app toca a primeira animação de um GLB, se ela existir) |
-| Som real dos animais e narração gravada | Pendentes (caminhos previstos em `animals.json`, sem arquivos em `public/`) |
+| Som real dos animais | Pendente (caminhos previstos em `animals.json`, sem arquivos em `public/`) |
 
 Espécies, na ordem da trilha: capivara, lobo-guará, tamanduá-bandeira, seriema, onça-pintada, sucuri, ema, anta, carcará e tatu-canastra.
 
-O app **não está publicado**: as instruções abaixo valem para execução local.
+O app está publicado em **<https://cerrado-ra.vercel.app>**. As instruções abaixo valem para execução local (Node.js 20.19+ ou 22.12+).
 
 ---
 
@@ -81,7 +81,7 @@ O modelo 3D é baixado só quando a carta é reconhecida pela primeira vez. Em c
 
 ## Som e acessibilidade
 
-- **Voz:** fichas, falas do Lobito e painel da câmera usam a voz sintetizada do navegador, só por toque da pessoa, com legendas opcionais.
+- **Voz:** fichas, falas do Lobito e painel da câmera tocam narrações gravadas em voz neural (pt-BR), só por toque da pessoa, com legendas opcionais. Cada áudio é baixado só quando é tocado; se um trecho não tiver áudio, ele é lido pela voz do navegador.
 - **Som ambiente e efeitos:** vento e toques curtos sintetizados com Web Audio, desligados por padrão e ativados em Preferências. Nada toca sozinho ao abrir o app.
 - **Leitura e contraste:** quatro tamanhos de texto e alto contraste, aplicados a todas as telas.
 - **Movimento:** as animações (Lobito, figurinhas, transições) respeitam o "reduzir movimento" do sistema, e o giro automático do modelo pode ser desligado.
@@ -132,6 +132,7 @@ cerrado-ra/
 ├── public/
 │   ├── cards/        # Artes das 10 cartas
 │   ├── models/       # Modelos 3D das 10 espécies (.glb)
+│   ├── narracao/     # Narrações em voz neural (.mp3), uma por trecho de texto
 │   └── targets/      # cartas.mind (10 alvos) e README do alvo
 └── src/
     ├── screens/      # Home, Learn, Challenge, Quiz, Album, Explore, Camera, PrintCards, Help, Settings, Credits
@@ -149,3 +150,4 @@ cerrado-ra/
 - `npm run build`: build de produção em `dist/`.
 - `npm run preview`: serve localmente o resultado do build.
 - `npm run lint`: verificação estática com ESLint.
+- `npm run narracoes`: gera as narrações que faltam em `public/narracao/` e atualiza `src/data/narracoes.json` (requer `edge-tts` e `ffmpeg` no PATH; a voz pode ser trocada com a variável `VOZ`).
