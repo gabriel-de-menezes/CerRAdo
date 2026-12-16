@@ -6,6 +6,8 @@ Projeto Aplicado V (Realidade Virtual e Aumentada) · Universidade do Distrito F
 
 **Acesse o app: <https://cerrado-ra.vercel.app>**
 
+**Entrega final:** [Vídeo demonstrativo (2 min)](video/CerRAdo_video_demonstrativo.mp4) · [Apresentação](https://claude.ai/artifact/5Nzum8JTgQn8oEiZweCJ27) · [Plano de Projeto Final](documentos/Plano%20de%20Projeto%20Final%20%E2%80%93%20CerRAdo.pdf) · [XRD Final](documentos/XRD%20Final%20%E2%80%93%20CerRAdo.pdf)
+
 Sem instalação, sem cadastro. Funciona no navegador do celular ou do computador; a realidade aumentada precisa de câmera e das cartas (impressas ou abertas em outra tela).
 
 ---
