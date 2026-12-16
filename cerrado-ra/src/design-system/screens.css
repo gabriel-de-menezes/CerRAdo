@@ -2474,6 +2474,70 @@ html[data-contrast='high'] .trail__scene {
   margin-top: 0.75rem;
 }
 
+/* Equipe: um cartão por integrante, com o avatar 3D. */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-4);
+  margin-top: 0.75rem;
+  list-style: none;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.team-card__frame {
+  position: relative;
+  height: clamp(15rem, 40dvh, 20rem);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--paper-sunk);
+}
+
+.team-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  background: var(--paper-sunk);
+}
+
+.team-card__body {
+  padding-top: 0.625rem;
+}
+
+.team-card__name {
+  font-weight: 700;
+}
+
+.team-card__role {
+  margin-top: 0.2rem;
+  color: var(--ink-brown);
+}
+
+.team-card__action {
+  margin-top: 0.375rem;
+}
+
+.team-card__action[aria-pressed='true'] {
+  color: var(--terracota-deep);
+}
+
+.team-grid__note {
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
 .attribution-list {
   list-style: none;
 }

@@ -1,11 +1,25 @@
 import Page, { PageTitle } from '../components/Page'
 import creditsData from '../data/credits.json'
 import { SPECIES_TOTAL } from '../lib/species'
+import TeamMember from '../components/TeamMember'
 
+// Avatares 3D da equipe, vindos do jogo UnDFight (convertidos de FBX para GLB).
 const TEAM_MEMBERS = [
-  { name: 'João Victor Rikio Enomoto', role: 'Gestão, documentação e interface' },
-  { name: 'Isaac Joaquim Barbosa Andrade', role: 'Modelagem 3D e desenvolvimento' },
-  { name: 'Gabriel de Menezes Paulino', role: 'Modelagem 3D e desenvolvimento' },
+  {
+    name: 'João Victor Rikio Enomoto',
+    role: 'Gestão, documentação e interface',
+    model: 'models/equipe/enomoto.glb',
+  },
+  {
+    name: 'Isaac Joaquim Barbosa Andrade',
+    role: 'Modelagem 3D e desenvolvimento',
+    model: 'models/equipe/isaac.glb',
+  },
+  {
+    name: 'Gabriel de Menezes Paulino',
+    role: 'Modelagem 3D e desenvolvimento',
+    model: 'models/equipe/gabriel.glb',
+  },
 ]
 
 export default function Credits() {
@@ -23,13 +37,15 @@ export default function Credits() {
         <h2 id="equipe" className="section-title">
           Equipe
         </h2>
-        <dl className="definition-list">
+        <ul className="team-grid">
           {TEAM_MEMBERS.map((member) => (
-            <div key={member.name}>
-              <dt>{member.name}</dt>
-              <dd>{member.role}</dd>
-            </div>
+            <TeamMember key={member.name} {...member} />
           ))}
+        </ul>
+        <p className="team-grid__note">
+          Avatares 3D da equipe criados para o jogo UnDFight. Arraste para girar.
+        </p>
+        <dl className="definition-list">
           <div>
             <dt>Orientação</dt>
             <dd>Profa. Cíntia da Costa Souza, Universidade do Distrito Federal (UnDF)</dd>

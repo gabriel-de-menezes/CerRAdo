@@ -71,10 +71,12 @@ function createPlaceholder() {
 }
 
 // src: URL do GLB. Sem src, mostra a forma neutra (placeholder).
+// framing > 1 aproxima a câmera inicial (útil para figuras altas e estreitas).
 export default function ModelViewer({
   src,
   label,
   autoRotate,
+  framing = 1,
   onStatus,
   onProgress,
   onClips,
@@ -84,6 +86,7 @@ export default function ModelViewer({
   const apiRef = useRef(null)
   const callbacksRef = useRef({ onStatus, onProgress, onClips })
   const autoRotateRef = useRef(autoRotate)
+  const framingRef = useRef(framing)
 
   useEffect(() => {
     callbacksRef.current = { onStatus, onProgress, onClips }
@@ -168,7 +171,7 @@ export default function ModelViewer({
       const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect)
       const fov = Math.min(verticalFov, horizontalFov)
       // A esfera envolvente garante o animal inteiro em qualquer ângulo de órbita.
-      fitDistance = (radius / Math.sin(fov / 2)) * 1.04
+      fitDistance = ((radius / Math.sin(fov / 2)) * 1.04) / framingRef.current
       controls.minDistance = radius * 1.25
       controls.maxDistance = fitDistance * 1.7
     }
@@ -318,6 +321,17 @@ export default function ModelViewer({
 
     // Normaliza o objeto para a esfera de raio 1 e o coloca em cena.
     const place = (object) => {
+      // Modelos com esqueleto: a caixa do SkinnedMesh usa as matrizes dos ossos,
+      // que só são preenchidas no primeiro render. Atualiza antes de medir.
+      object.updateMatrixWorld(true)
+      object.traverse((child) => {
+        if (!child.isSkinnedMesh) return
+        child.skeleton.update()
+        child.computeBoundingBox()
+        child.computeBoundingSphere()
+        // A animação pode levar braços e pernas para fora da esfera de repouso.
+        child.frustumCulled = false
+      })
       const bounds = new THREE.Box3().setFromObject(object)
       const size = bounds.getSize(new THREE.Vector3())
       const center = bounds.getCenter(new THREE.Vector3())
